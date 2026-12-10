@@ -1,16 +1,14 @@
 # App Store listing (draft)
 
-> **Nothing here has been filed or submitted.** The app record exists in App Store Connect and builds have been uploaded to TestFlight. Every line marked "verify" must be checked against Apple's current text on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply; the steps are in the [release checklist](../release-checklist.md).
+> **Filled in App Store Connect on 10 December 2026, not yet submitted.** Builds go up through TestFlight. Every line marked "verify" must be checked against Apple's current text on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply; the steps are in the [release checklist](../release-checklist.md).
 
 Each block that follows a `store-field` comment is text to paste into App Store Connect. It is written to the [writing style](../writing-style.md). `python3 tools/ci/check_ste.py` checks the words and the limits, and `--counts` prints the length of each field. Do not paste a block that still holds an `[OPEN: ...]` marker.
 
-## Settle before pasting
+## Before you submit
 
-1. **Create the Game Center leaderboard and add it to version 1.0** ([steps](../ios.md#the-leaderboard)). The description and the review notes say that it works.
-2. **iCloud sync is not yet proved in a signed build.** The profile used for the TestFlight build of 14 Nov had no iCloud entitlement, and the profile secret was replaced afterwards. If the release build shows no iCloud sync switch, delete the iCloud sync parts of the description (replace them as shown there), the review notes and [the landing page](../site/landing.md).
-3. **The privacy policy is still a draft.** It says so, and it has two open items (the effective date, and how to delete the iCloud copy). Apple rejects placeholder text and wants working addresses (guideline 2.1(a)). Settle both items and remove the draft note.
-4. **The addresses are not live.** See [URLs](#urls-and-other-fields). The About screen of the app must open the same privacy address.
-5. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
+1. **Attach the final build** to version 1.0, and add the **Best score** leaderboard to the same submission.
+2. **Test on a device**, including that the iCloud sync switch shows in the build you submit. If it does not, delete the iCloud sync parts of the description (replace them as shown there), the review notes and [the landing page](../site/landing.md).
+3. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
 
 ## Name
 
@@ -38,49 +36,59 @@ Add and subtract with a timer
 
 <!-- store-field: promotional-text -->
 ```text
-Answer the sum before the heart bomb pops into stars. A free maths game for children, with 12 levels and endless mode. No ads, no purchases and no accounts.
+Solve 10 sums before the time gets to zero. Each correct answer gives you more time. The game is free. It has no ads, no purchases and no accounts.
 ```
 
 ## Description
 
 <!-- store-field: description -->
 ```text
-Heart Boom Maths is a free mental arithmetic game for children. Add and subtract against a timer. If the time gets to zero, the heart bomb pops into a burst of stars.
+Heart Boom Maths is a mental arithmetic game for children. You have 60 seconds to solve 10 sums. If the time gets to zero, the heart bomb pops into a star burst.
 
 HOW TO PLAY
 
-1. Read the sum, for example 8 + ? = 13.
-2. Tap the correct answer. There are 4 answers.
-3. Answer 10 sums to complete the level.
+1. Read the sum, for example 12 + ? = 19.
+2. Tap the correct answer.
+3. Solve 10 sums to complete the level.
 
-A correct answer gives you points and a coin, and it adds time. A wrong answer removes 3 seconds, and the game shows you the correct answer.
+A correct answer gives you points, a coin and more time. A wrong answer removes 3 seconds. Then the game shows you the correct answer.
 
-THE GAME
+THE LEVELS
 
-- 12 levels. The first level adds numbers up to 5. The last level uses numbers up to 1,000.
-- Addition, subtraction, missing numbers, and sums with 3 or 4 numbers.
-- Endless mode after level 12.
-- More points for correct answers one after the other.
-- Hints. A hint costs 2 coins and removes 2 wrong answers. You get coins when you play. You cannot buy them.
-- As many as 4 players on one device, each with their own coins and best score.
-- A top 10 list of the best scores.
-- The game pauses and saves when you leave it.
+- The game has 12 levels.
+- Level 1 adds numbers up to 5.
+- Level 12 adds and subtracts numbers up to 1,000.
+- Some levels have a missing number, or sums with 3 or 4 numbers.
+- If you complete all 12 levels, you get 1,000 coins.
+- Then you can play endless mode.
 
-PLAY WITH THE SOUND OFF
+POINTS AND HINTS
 
-Each sound also has a picture on the screen. Colour is never the only signal. You can turn off the sound effects and the music.
+- If you give 3 correct answers in a row, you get 2 times the points.
+- If you give 6 correct answers in a row, you get 3 times the points.
+- A hint removes 2 wrong answers. It uses 2 coins.
+- You get coins when you play. You cannot buy them.
+- The game keeps a list of the top 10 scores.
 
-NO ADS AND NO PURCHASES
+FOR PARENTS
 
-The game has no ads, no purchases, no accounts, no chat, no analytics and no notifications. It has no server of its own. You can play without an internet connection. An adult must pass a parental gate before a link opens.
+- Your child can practise mental arithmetic.
+- One level is approximately 1 minute.
+- The game pauses and saves when your child leaves it.
+- A maximum of 4 players can use one device.
+- The game has no ads, no purchases, no accounts, no chat and no notifications.
+- You can play without an internet connection.
+- Each sound also has a picture on the screen.
+- Colour is never the only signal.
+- An adult must pass a parental gate before a link opens.
 
 GAME CENTER
 
-Game Center is optional, and it is off until an adult turns it on in Settings. The game then sends one number, the score, to the leaderboard Best score. Other players can see the Game Center nickname and the score there.
+Game Center is optional, and it is off when you install the game. An adult can turn it on in Settings. An adult can turn it off again at any time. When it is on, the game sends your score to the leaderboard Best score. Other players can see your Game Center nickname and your score. We can also see them.
 
 ICLOUD SYNC
 
-The game saves names and scores on your device. An adult can turn on iCloud sync, which is off until then. It puts a copy of the players and the top 10 in your own iCloud account, so that your devices show the same data. We cannot see it.
+The game saves names and scores on your device. An adult can turn on iCloud sync, which is off when you install the game. It puts a copy of the players and the top 10 in your iCloud account. Then all your devices show the same data. We cannot see it.
 
 OPEN SOURCE
 
@@ -154,7 +162,7 @@ The game makes no network requests of its own. It has no ads, analytics, crash r
 
 GAME CENTER
 
-Game Center is off by default, behind the parental gate. When it is on, the game sends one number, the final score, to the leaderboard Best score. The identifier is com.iainchesworthlabs.heartboommaths.leaderboard.highscore. The game does not read the name, picture or friends of the player. It has no chat, challenges or multiplayer.
+Game Center is off by default, behind the parental gate. An adult can turn it off again at any time, and no gate is necessary for that. When it is on, the game sends one number, the final score, to the leaderboard Best score. The identifier is com.iainchesworthlabs.heartboommaths.leaderboard.highscore. The game does not read the name, picture or friends of the player. It has no chat, challenges or multiplayer.
 
 The game does not show the leaderboard itself. To test it:
 
@@ -169,7 +177,7 @@ iCloud sync is off by default. It uses the iCloud key-value store of the Apple A
 
 CONTENT
 
-The bomb is a cartoon heart. When the timer gets to zero, it pops into a burst of stars. No person or animal gets hurt.
+The bomb is a cartoon heart. When the timer gets to zero, it pops into a star burst. No person or animal gets hurt.
 ```
 
 ## Screenshot captions
@@ -228,14 +236,12 @@ The goal is the lowest rating, 4+. Apple's questionnaire and rating levels chang
 
 ## App Privacy ("nutrition label")
 
-Answer **Data Not Collected**. The game has no analytics, advertising or accounts, and the app makes no network requests of its own, so no data is sent to the developer.
+Filed and published as **Data Not Collected** on 10 December 2026 ([Decisions](../DECISIONS.md)). The game has no analytics, advertising or accounts, and the app makes no network requests of its own.
 
-Check these points (verify):
+- Game Center. The game sends a score to Apple's own service, only when an adult turns the switch on. Apple says that a developer does not declare data that Apple collects. App Store Connect does show the developer the top scores with player nicknames, and Apple does not say whether that counts. If App Review asks for it, declare Gameplay Content, and make `PrivacyInfo.xcprivacy` and `verify_game_app.sh` say the same.
+- iCloud sync. The data stays in the person's own iCloud, where the developer cannot reach it, which on Apple's definition is not collected.
 
-- Game Center. The game sends a score to Apple's own service, only when an adult turns the switch on. Apple says that a developer does not declare data that Apple collects, but does declare data that the developer gets from Apple's services. App Store Connect shows the developer the top 100 scores with player names. The owner decides. The cautious answer is Gameplay Content, linked to the user, for app functionality, not used for tracking, and then `PrivacyInfo.xcprivacy` and `verify_game_app.sh` must say the same.
-- iCloud sync. The data stays in the person's own iCloud, where the developer cannot reach it, which on Apple's definition is not collected. Apple's page does not name iCloud, so the owner confirms this ([iOS](../ios.md)).
-
-Tracking: No. Required-reason APIs: confirm in the Xcode privacy report that the build, including Qt's own privacy manifest, lists no tracking domains (verify).
+Tracking: No.
 
 ## Kids Category
 

@@ -111,6 +111,10 @@ The project owner reports that the question of shipping this GPL-3.0-or-later ga
 
 The project owner chose the icon from three candidates: the smiling heart bomb on the game's yellow, drawn by `tools/icons/make_icons.py`. The App Store screenshots carry headline captions, whose words are in [the App Store listing](store/app-store.md).
 
+## App Privacy label (10 Dec 2026)
+
+The project owner filed the App Store privacy label as **Data Not Collected**. Apple says a developer does not declare data that Apple collects, and the game sends one score to Apple's Game Center only, with no server of its own. The developer can see the top scores and nicknames in App Store Connect, which Apple's page does not address, so App Review may read it differently. The privacy policy says plainly that the developer can see them, and that Game Center is off by default and can be turned off.
+
 ## Earlier decisions (7 and 14 Nov)
 
 Alert is the last 10 s of the 60 and gives no extra time. Correct answers keep adding time during the alert. Coins survive the bomb. Wrong answers cost time with clear feedback. When the bomb goes off the game is over, and a new game starts at level 1. 12 levels, then endless mode. Four answer tiles on every level, and a hint removes two wrong ones (removing one is the alternative to playtest). Look is Comic Pop. Name is Heart Boom Maths (first chosen as Star Bomb, then changed because Star Boom was already taken). The bomb is a pink heart (option A on the design canvas) and the explosion is a star burst. The game-over card shows a best score, and a high score earns a typed name on a top 10 that stays on the device. Settings (sound, music) and About exist. Game Center is integrated on Apple devices and assumed allowed at this rating. Target age rating is the lowest in each store. Diamonds, characters and the bonus animal are parked. The ESP32-P4 handheld is v2.
