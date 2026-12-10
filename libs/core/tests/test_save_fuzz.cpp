@@ -11,6 +11,7 @@
 #include <iterator>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 using namespace heart_boom_maths;
@@ -234,7 +235,7 @@ TEST_CASE("random garbage never crashes the reader", "[property][fuzz][save]")
         CAPTURE(SEED, i);
         const std::string text = random_bytes(rng, static_cast<std::size_t>(rng.below(300)));
         check_result(parse_save(text));
-        (void)json::parse(text);
+        std::ignore = json::parse(text);
     }
 }
 

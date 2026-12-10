@@ -138,7 +138,7 @@ which also runs the `perf` label. To leave it out, build the preset and run
 | clang-tidy | `.clang-tidy`: `bugprone`, `clang-analyzer`, `performance`, `portability`, and chosen `cert`, `concurrency`, `cppcoreguidelines`, `misc`, `modernize` and `readability` checks, plus the naming rules. The file says which noisy checks are left out and why | Bugs, ownership slips, wasted copies, names that break the conventions |
 | cppcheck | `--enable=warning,performance,portability --std=c++23 --inline-suppr`; suppressions in `tools/static-analysis/cppcheck-suppressions.txt` | A second opinion from a different engine: bad conditions, uninitialised members, arguments passed the wrong way |
 | GCC analyzer | `-fanalyzer` over `libs/core` (preset `linux-gcc-analyzer`) | Null dereference, use after free, leaks and uninitialised values on the paths the compiler follows |
-| MSVC analyze | `/analyze` with the C++ Core Guidelines checker (preset `windows-msvc-analyze`) | Buffer and arithmetic overflow, uninitialised use, Core Guidelines violations. Six rules that ask for the Guidelines Support Library (`gsl::not_null`, `gsl::span` and the like) are off, as the preset's description says |
+| MSVC analyze | `/analyze` with the C++ Core Guidelines checker (preset `windows-msvc-analyze`) | Buffer and arithmetic overflow, uninitialised use, Core Guidelines violations. Six rules that ask for the Guidelines Support Library (`gsl::not_null`, `gsl::span` and the like) are off, and so are three that suggest `noexcept` or `constexpr`, as the preset's description says |
 
 A tool's output is read by `tools/ci/static_analysis.py`. It counts findings per check and file (a count does not move
 when a line does) and compares them with `tools/static-analysis-baseline.json`, the findings that are accepted for now.
@@ -177,8 +177,8 @@ cmake --build --preset windows-msvc-analyze -- -k 0 2>&1 | Tee-Object msvc-analy
 python tools/ci/static_analysis.py check --tool msvc-analyze --log msvc-analyze.log
 ```
 
-The baseline was counted with Clang 19 (clang-tidy), cppcheck 2.17, GCC 16.2 and MSVC 14.51; the CI uses Clang 23 and the
-distribution's cppcheck, so the first night can differ. When the CI and a machine disagree, the CI is right: read its log artifact.
+The baseline is empty: any finding fails the night. The CI uses Clang 23, the distribution's cppcheck, GCC 16 and its own
+MSVC, which can differ from a machine's. When the CI and a machine disagree, the CI is right: read its log artifact.
 
 ### Dependencies
 

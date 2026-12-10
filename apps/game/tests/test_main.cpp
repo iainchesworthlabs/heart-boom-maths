@@ -4,9 +4,9 @@
 #include <QCoreApplication>
 #include <QString>
 #include <QtLogging>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iostream>
 
 namespace
 {
@@ -22,11 +22,11 @@ void abort_on_warning(QtMsgType type, const QMessageLogContext& context, const Q
     }
     if (context.category != nullptr && std::strcmp(context.category, "hbm.game") == 0)
     {
-        std::fprintf(stderr, "%s\n", message.toLocal8Bit().constData());
+        std::cerr << message.toLocal8Bit().constData() << '\n';
         return;
     }
-    std::fprintf(stderr, "Qt message that fails the test: %s\n", message.toLocal8Bit().constData());
-    std::fflush(stderr);
+    // std::cerr is unbuffered, so the text is out before the abort.
+    std::cerr << "Qt message that fails the test: " << message.toLocal8Bit().constData() << '\n';
     std::abort();
 }
 
@@ -36,6 +36,6 @@ int main(int argc, char* argv[])
 {
     qInstallMessageHandler(abort_on_warning);
     // The controller owns a QTimer, which needs an application object. No window system is involved.
-    QCoreApplication app(argc, argv);
+    const QCoreApplication app(argc, argv);
     return Catch::Session().run(argc, argv);
 }

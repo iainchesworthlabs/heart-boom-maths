@@ -358,7 +358,7 @@ void GameSession::clear_level()
     const int perfect_points = perfect ? t.perfect_level_bonus_points : 0;
     const int perfect_coins = perfect ? t.perfect_level_coins : 0;
     // Added in 64 bits: the two bonuses are ints, and their sum is added to a 64-bit score.
-    v.points += std::int64_t{time_bonus} + perfect_points;
+    v.points += static_cast<std::int64_t>(time_bonus) + perfect_points;
     v.wallet += perfect_coins;
 
     Event cleared = make_event(EventKind::LEVEL_CLEARED);
@@ -560,7 +560,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
         !in_range(values[6], 0, std::numeric_limits<std::int64_t>::max() / 2) || !in_range(values[7], 0, MAX_WALLET) ||
         !in_range(values[8], 0, SMALL_LIMIT) || !in_range(values[9], 1, top_step(t)) || !in_range(values[10], 0, 1) ||
         !in_range(values[11], 0, 1) || !in_range(values[12], 0, static_cast<std::int64_t>(GameOverReason::FINISH)) ||
-        !in_range(values[13], 0, (1 << c.question.tiles.size()) - 1))
+        !in_range(values[13], 0, (std::int64_t{1} << c.question.tiles.size()) - 1))
     {
         return false;
     }

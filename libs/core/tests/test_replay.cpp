@@ -241,6 +241,8 @@ TEST_CASE("Every replay action has a name and the names read back", "[replay][un
         CHECK(replay_action_from_name(name) == a);
     }
     CHECK_FALSE(replay_action_from_name("tick").has_value());
+    // A value outside the enum is the point of this check.
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
     CHECK(replay_action_name(static_cast<ReplayAction>(99)) == "unknown");
     CHECK(hash_to_hex(0) == "0000000000000000");
     CHECK(hash_to_hex(0xCBF29CE484222325ULL) == "cbf29ce484222325");
@@ -252,7 +254,7 @@ TEST_CASE("A replay file survives a write and a read", "[replay][unit]")
     replay.seed = 77;
     replay.wallet = 12;
     replay.won_once = true;
-    replay.note = "A note with \"quotes\" and a \\ backslash.";
+    replay.note = R"(A note with "quotes" and a \ backslash.)";
     replay.recipe = "--seed 77 --auto perfect";
     replay.commands = {{0, ReplayAction::START_GAME, -1}, {40, ReplayAction::ANSWER, 2}, {91, ReplayAction::PAUSE, -1}};
     replay.end_tick = 120;

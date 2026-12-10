@@ -35,7 +35,7 @@
 #include <QtLogging>
 #include <algorithm>
 #include <chrono>
-#include <cstdio>
+#include <iostream>
 #include <memory>
 #include <span>
 #include <string>
@@ -88,6 +88,8 @@ void wait_for_the_profiler(const profiling::Session& profiler, const profiling::
 
 } // namespace
 
+// Nothing could be done with an exception this late but to end the program, which letting it out does.
+// NOLINTNEXTLINE(bugprone-exception-escape)
 int main(int argc, char* argv[])
 {
     profiling::note_main_started();
@@ -95,8 +97,9 @@ int main(int argc, char* argv[])
     // Answered before Qt starts, so it works with no window system.
     if (has_argument(arguments, "--version"))
     {
-        std::printf("heart-boom-maths %s (%s)\n", std::string(heart_boom_maths::VERSION_STRING).c_str(),
-                    std::string(heart_boom_maths::game::platform::platform_name()).c_str());
+        // Not std::print: <print> is not in every standard library the game is built with.
+        std::cout << "heart-boom-maths " << heart_boom_maths::VERSION_STRING << " ("
+                  << heart_boom_maths::game::platform::platform_name() << ")\n";
         return 0;
     }
     const bool smoke_test = has_argument(arguments, "--smoke-test");
@@ -137,7 +140,7 @@ int main(int argc, char* argv[])
     const std::string qt_platform = QGuiApplication::platformName().toStdString();
     audio_options.qt_platform = qt_platform;
     audio_options.requires_unlock = QSysInfo::productType() == QStringLiteral("wasm");
-    game::AudioSelection audio = game::make_audio_service(audio_options);
+    const game::AudioSelection audio = game::make_audio_service(audio_options);
     qInfo("%s", std::string(game::describe(audio.choice)).c_str());
     game::FirstGestureFilter first_gesture(*audio.service);
     app.installEventFilter(&first_gesture);
@@ -175,9 +178,9 @@ int main(int argc, char* argv[])
     services.cloud = cloud.get();
     game::GameController controller(services, game::GameOptions::with_random_seed());
     // Leaving the Active state (background, lock screen, a window losing focus) pauses and saves.
-    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &controller,
-                     [&controller](Qt::ApplicationState state)
-                     { controller.on_application_state(state == Qt::ApplicationActive); });
+    QObject::connect(
+        &app, &QGuiApplication::applicationStateChanged, &controller, [&controller](Qt::ApplicationState state)
+        { controller.on_application_state(Qt::ApplicationStates(state).testFlag(Qt::ApplicationActive)); });
     // Qt's browser platform does not report a hidden tab as a change of application state, so the page's visibility
     // takes the same path. It does nothing off the web.
     game::platform::watch_page_visibility([&controller](bool visible) { controller.on_application_state(visible); });

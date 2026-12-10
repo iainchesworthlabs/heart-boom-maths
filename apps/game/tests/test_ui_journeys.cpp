@@ -44,7 +44,7 @@ std::string full_list_save()
     entries.reserve(10);
     for (int i = 0; i < 10; ++i)
     {
-        entries.push_back({names[i], 100 - 10 * i});
+        entries.push_back({names[i], 100 - 10 * static_cast<std::int64_t>(i)});
     }
     give_top10(data, std::move(entries));
     return *serialise(data);

@@ -428,7 +428,7 @@ public:
     }
 
 private:
-    [[nodiscard]] std::string describe(const Event& e, const SessionView& v) const
+    [[nodiscard]] static std::string describe(const Event& e, const SessionView& v)
     {
         switch (e.kind)
         {
@@ -781,7 +781,7 @@ bool write_all(const std::string& path, const std::string& text)
 
 std::string without_carriage_returns(std::string text)
 {
-    text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+    std::erase(text, '\r');
     return text;
 }
 
@@ -834,7 +834,7 @@ int run_directory(const std::string& dir, bool rewrite)
         std::cerr << "no replay files found in " << dir << "\n";
         return 1;
     }
-    std::sort(files.begin(), files.end());
+    std::ranges::sort(files);
 
     int bad = 0;
     for (const auto& file : files)
@@ -964,7 +964,8 @@ int run(const std::vector<std::string>& args)
 
 } // namespace
 
-// NOLINTNEXTLINE(misc-const-correctness): the signature of main.
+// The signature of main, and a test tool that throws should end with the exception.
+// NOLINTNEXTLINE(misc-const-correctness,bugprone-exception-escape)
 int main(int argc, char** argv)
 {
     std::vector<std::string> args;

@@ -405,13 +405,13 @@ Item {
     CHECK(property_of(short_card, "spoken").toString() == "8 plus what equals 13");
     CHECK(property_of(long_card, "spoken").toString() == "250 plus 480 minus 130 equals what");
     // The second line, "= ?", is centred under the terms, and so is the first: both lines share the card's middle.
-    std::vector<QQuickItem*> lines;
-    std::vector<QQuickItem*> pending{h.find_item("long")};
+    std::vector<const QQuickItem*> lines;
+    std::vector<const QQuickItem*> pending{h.find_item("long")};
     while (!pending.empty())
     {
-        QQuickItem* item = pending.back();
+        const QQuickItem* item = pending.back();
         pending.pop_back();
-        for (QQuickItem* kid : item->childItems())
+        for (const QQuickItem* kid : item->childItems())
         {
             pending.push_back(kid);
         }

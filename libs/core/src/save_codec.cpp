@@ -690,12 +690,12 @@ ParseResult parse_save(std::string_view text, const Tuning& tuning, const SaveSc
     }
     for (int version = file_version; version < schema.current_version; ++version)
     {
-        const MigrationStep step = schema.steps[static_cast<std::size_t>(version - 1)];
+        const MigrationStep step = schema.steps[static_cast<std::size_t>(version) - 1];
         if (step == nullptr || !step(root))
         {
             return damaged(SaveError::MIGRATION_FAILED, file_version);
         }
-        root.set("version", Value::integer(version + 1));
+        root.set("version", Value::integer(static_cast<std::int64_t>(version) + 1));
     }
 
     auto data = read_fields(root, tuning, schema.current_version);

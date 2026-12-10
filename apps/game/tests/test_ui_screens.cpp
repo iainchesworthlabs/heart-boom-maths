@@ -344,8 +344,6 @@ TEST_CASE("With a saved run the title offers CONTINUE and NEW GAME and says what
 
     SECTION("CONTINUE goes to the pause screen with the saved run")
     {
-        const int points = static_cast<int>(s.rig.controller.session_view().points);
-        (void)points;
         s.tap("continueButton");
         CHECK(s.rig.controller.state() == State::Paused);
         CHECK(s.rig.controller.level() == 1);
@@ -1091,7 +1089,7 @@ TEST_CASE("Screenshots of the title, settings, about and gate screens for the ha
 
     struct Size
     {
-        const char* name;
+        const char* name = nullptr;
         QSize size;
     };
     for (const Size& size : {Size{"phone", PHONE}, Size{"tablet", TABLET}, Size{"desktop", DESKTOP}})

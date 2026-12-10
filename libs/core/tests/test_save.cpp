@@ -452,7 +452,7 @@ TEST_CASE("text that is not a save is damaged", "[unit][save]")
     require_damaged(R"({"version":2,"version":2})", SaveError::NOT_JSON);
     require_damaged(std::string(20, '\0'), SaveError::NOT_JSON);
     require_damaged(std::string("\xFF\xFE\x00\x01", 4), SaveError::NOT_JSON);
-    require_damaged(std::string(300 * 1024, ' '), SaveError::NOT_JSON);
+    require_damaged(std::string(std::size_t{300} * 1024, ' '), SaveError::NOT_JSON);
     require_damaged("[]", SaveError::NOT_AN_OBJECT);
     require_damaged("5", SaveError::NOT_AN_OBJECT);
     require_damaged("\"save\"", SaveError::NOT_AN_OBJECT);
@@ -988,8 +988,8 @@ TEST_CASE("names are normalised and checked", "[unit][save][scores]")
     REQUIRE(normalise_name("ada") == "ADA");
     REQUIRE(normalise_name("a d-a 9!") == "A DA ");
     REQUIRE(normalise_name("abcdefghijklmnop") == "ABCDEFGHIJKL");
-    REQUIRE(normalise_name("\xC3\xA9") == "");
-    REQUIRE(normalise_name("") == "");
+    REQUIRE(normalise_name("\xC3\xA9").empty());
+    REQUIRE(normalise_name("").empty());
 }
 
 TEST_CASE("ids are 16 lowercase hex digits, or `first` for a player", "[unit][save][ids]")
@@ -1046,7 +1046,7 @@ TEST_CASE("a score ranks by the SPEC leaderboard rules", "[unit][save][scores]")
     {
         for (int i = 0; i < tuning.top10_size; ++i)
         {
-            top10.push_back({"A", 1000 - i * 100});
+            top10.push_back({"A", 1000 - static_cast<std::int64_t>(i) * 100});
         }
         REQUIRE(top10.back().score == 100);
         REQUIRE_FALSE(rank_for_score(top10, 100).has_value()); // equal to the tenth: the older one stays
@@ -1095,7 +1095,7 @@ TEST_CASE("inserting a score keeps the list in order and at ten", "[unit][save][
     {
         for (int i = 0; i < 6; ++i)
         {
-            REQUIRE(insert_score(top10, {"X", 100 + i}).has_value());
+            REQUIRE(insert_score(top10, {"X", 100 + static_cast<std::int64_t>(i)}).has_value());
         }
         REQUIRE(top10.size() == static_cast<std::size_t>(tuning.top10_size));
         REQUIRE(top10.back().score == 100);

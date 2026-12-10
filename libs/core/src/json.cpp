@@ -199,6 +199,8 @@ private:
         }
     }
 
+    // The parser recurses once per level of nesting, and parse_array and parse_object stop at m_Limits.max_depth.
+    // NOLINTNEXTLINE(misc-no-recursion)
     std::expected<Value, Error> parse_value(int depth)
     {
         skip_whitespace();
@@ -273,7 +275,7 @@ private:
         {
             while (!at_end() && peek() >= '0' && peek() <= '9')
             {
-                const auto digit = static_cast<std::uint64_t>(peek() - '0');
+                const auto digit = static_cast<std::uint64_t>(peek()) - static_cast<std::uint64_t>('0');
                 if (magnitude > (std::numeric_limits<std::uint64_t>::max() - digit) / 10)
                 {
                     return fail(ErrorCode::NUMBER_OUT_OF_RANGE);
@@ -482,6 +484,7 @@ private:
         }
     }
 
+    // NOLINTNEXTLINE(misc-no-recursion): bounded by max_depth
     std::expected<Value, Error> parse_array(int depth)
     {
         if (depth > m_Limits.max_depth)
@@ -524,6 +527,7 @@ private:
         return Value::array(items.take());
     }
 
+    // NOLINTNEXTLINE(misc-no-recursion): bounded by max_depth
     std::expected<Value, Error> parse_object(int depth)
     {
         if (depth > m_Limits.max_depth)
@@ -686,6 +690,8 @@ void append_integer(std::string& out, std::int64_t value)
 namespace
 {
 
+// Recurses once per level of the document, which the game builds itself or reads through the depth-limited parser.
+// NOLINTNEXTLINE(misc-no-recursion)
 void write_value(std::string& out, const Value& value)
 {
     switch (value.kind())
