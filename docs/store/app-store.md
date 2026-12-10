@@ -38,52 +38,59 @@ Add and subtract with a timer
 
 <!-- store-field: promotional-text -->
 ```text
-The fuse is lit! Solve the sum and tap the answer to win more time. 12 levels, then endless mode. Free, with no ads, no purchases and no accounts.
+Solve 10 sums before the time gets to zero. Each correct answer gives you more time. The game is free. It has no ads, no purchases and no accounts.
 ```
 
 ## Description
 
 <!-- store-field: description -->
 ```text
-10 sums. 60 seconds. Beat the bomb!
-
-Solve each sum to win more time. Get 3 in a row to double your points. If you are too slow, the heart bomb pops into a star burst.
+Heart Boom Maths is a mental arithmetic game for children. You have 60 seconds to solve 10 sums. If the time gets to zero, the heart bomb pops into a star burst.
 
 HOW TO PLAY
 
 1. Read the sum, for example 12 + ? = 19.
-2. Tap the correct answer. There are 4 answers.
-3. Solve 10 sums to clear the level.
+2. Tap the correct answer.
+3. Solve 10 sums to complete the level.
 
-A correct answer gives you points, a coin and more time. A wrong answer costs 3 seconds, and the game shows you the correct one.
+A correct answer gives you points, a coin and more time. A wrong answer removes 3 seconds. Then the game shows you the correct answer.
 
-HOW FAR CAN YOU GET?
+THE LEVELS
 
-- It starts easy. Level 1 adds numbers up to 5.
-- It does not stay easy. Level 12 uses numbers up to 1,000.
-- On the way, you find missing numbers and solve sums with 3 or 4 numbers.
-- Clear all 12 levels to win 1,000 coins. Then try endless mode.
-- Get 6 correct answers in a row to triple your points.
-- Stuck? A hint costs 2 coins and removes 2 wrong answers.
-- Put your name in the top 10.
+- The game has 12 levels.
+- Level 1 adds numbers up to 5.
+- Level 12 adds and subtracts numbers up to 1,000.
+- Some levels have a missing number, or sums with 3 or 4 numbers.
+- If you complete all 12 levels, you get 1,000 coins.
+- Then you can play endless mode.
 
-WHY YOU CAN SAY YES
+POINTS AND HINTS
 
-- Your child gets real practice in mental arithmetic.
-- A level takes about 1 minute, so it is easy to stop.
-- As many as 4 players can share one device.
-- There are no ads, no purchases, no accounts, no chat and no notifications.
+- If you give 3 correct answers in a row, you get 2 times the points.
+- If you give 6 correct answers in a row, you get 3 times the points.
+- A hint removes 2 wrong answers. It uses 2 coins.
+- You get coins when you play. You cannot buy them.
+- The game keeps a list of the top 10 scores.
+
+FOR PARENTS
+
+- Your child can practise mental arithmetic.
+- One level is approximately 1 minute.
+- The game pauses and saves when your child leaves it.
+- A maximum of 4 players can use one device.
+- The game has no ads, no purchases, no accounts, no chat and no notifications.
 - You can play without an internet connection.
-- Each sound also has a picture, and colour is never the only signal.
+- Each sound also has a picture on the screen.
+- Colour is never the only signal.
 - An adult must pass a parental gate before a link opens.
 
 GAME CENTER
 
-Game Center is optional, and it is off until an adult turns it on in Settings. The game then sends one number, the score, to the leaderboard Best score. Other players can see the Game Center nickname and the score there.
+Game Center is optional, and it is off when you install the game. An adult can turn it on in Settings. An adult can turn it off again at any time. When it is on, the game sends your score to the leaderboard Best score. Other players can see your Game Center nickname and your score. We can also see them.
 
 ICLOUD SYNC
 
-The game saves names and scores on your device. An adult can turn on iCloud sync, which is off until then. It puts a copy of the players and the top 10 in your own iCloud account, so that your devices show the same data. We cannot see it.
+The game saves names and scores on your device. An adult can turn on iCloud sync, which is off when you install the game. It puts a copy of the players and the top 10 in your iCloud account. Then all your devices show the same data. We cannot see it.
 
 OPEN SOURCE
 
@@ -157,7 +164,7 @@ The game makes no network requests of its own. It has no ads, analytics, crash r
 
 GAME CENTER
 
-Game Center is off by default, behind the parental gate. When it is on, the game sends one number, the final score, to the leaderboard Best score. The identifier is com.iainchesworthlabs.heartboommaths.leaderboard.highscore. The game does not read the name, picture or friends of the player. It has no chat, challenges or multiplayer.
+Game Center is off by default, behind the parental gate. An adult can turn it off again at any time, and no gate is necessary for that. When it is on, the game sends one number, the final score, to the leaderboard Best score. The identifier is com.iainchesworthlabs.heartboommaths.leaderboard.highscore. The game does not read the name, picture or friends of the player. It has no chat, challenges or multiplayer.
 
 The game does not show the leaderboard itself. To test it:
 
