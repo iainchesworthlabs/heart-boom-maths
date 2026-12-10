@@ -1,16 +1,14 @@
 # App Store listing (draft)
 
-> **Nothing here has been filed or submitted.** The app record exists in App Store Connect and builds have been uploaded to TestFlight. Every line marked "verify" must be checked against Apple's current text on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply; the steps are in the [release checklist](../release-checklist.md).
+> **Filled in App Store Connect on 10 December 2026, not yet submitted.** Builds go up through TestFlight. Every line marked "verify" must be checked against Apple's current text on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply; the steps are in the [release checklist](../release-checklist.md).
 
 Each block that follows a `store-field` comment is text to paste into App Store Connect. It is written to the [writing style](../writing-style.md). `python3 tools/ci/check_ste.py` checks the words and the limits, and `--counts` prints the length of each field. Do not paste a block that still holds an `[OPEN: ...]` marker.
 
-## Settle before pasting
+## Before you submit
 
-1. **Create the Game Center leaderboard and add it to version 1.0** ([steps](../ios.md#the-leaderboard)). The description and the review notes say that it works.
-2. **iCloud sync is not yet proved in a signed build.** The profile used for the TestFlight build of 14 Nov had no iCloud entitlement, and the profile secret was replaced afterwards. If the release build shows no iCloud sync switch, delete the iCloud sync parts of the description (replace them as shown there), the review notes and [the landing page](../site/landing.md).
-3. **The privacy policy is still a draft.** It says so, and it has two open items (the effective date, and how to delete the iCloud copy). Apple rejects placeholder text and wants working addresses (guideline 2.1(a)). Settle both items and remove the draft note.
-4. **The addresses are not live.** See [URLs](#urls-and-other-fields). The About screen of the app must open the same privacy address.
-5. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
+1. **Attach the final build** to version 1.0, and add the **Best score** leaderboard to the same submission.
+2. **Test on a device**, including that the iCloud sync switch shows in the build you submit. If it does not, delete the iCloud sync parts of the description (replace them as shown there), the review notes and [the landing page](../site/landing.md).
+3. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
 
 ## Name
 
@@ -238,14 +236,12 @@ The goal is the lowest rating, 4+. Apple's questionnaire and rating levels chang
 
 ## App Privacy ("nutrition label")
 
-Answer **Data Not Collected**. The game has no analytics, advertising or accounts, and the app makes no network requests of its own, so no data is sent to the developer.
+Filed and published as **Data Not Collected** on 10 December 2026 ([Decisions](../DECISIONS.md)). The game has no analytics, advertising or accounts, and the app makes no network requests of its own.
 
-Check these points (verify):
+- Game Center. The game sends a score to Apple's own service, only when an adult turns the switch on. Apple says that a developer does not declare data that Apple collects. App Store Connect does show the developer the top scores with player nicknames, and Apple does not say whether that counts. If App Review asks for it, declare Gameplay Content, and make `PrivacyInfo.xcprivacy` and `verify_game_app.sh` say the same.
+- iCloud sync. The data stays in the person's own iCloud, where the developer cannot reach it, which on Apple's definition is not collected.
 
-- Game Center. The game sends a score to Apple's own service, only when an adult turns the switch on. Apple says that a developer does not declare data that Apple collects, but does declare data that the developer gets from Apple's services. App Store Connect shows the developer the top 100 scores with player names. The owner decides. The cautious answer is Gameplay Content, linked to the user, for app functionality, not used for tracking, and then `PrivacyInfo.xcprivacy` and `verify_game_app.sh` must say the same.
-- iCloud sync. The data stays in the person's own iCloud, where the developer cannot reach it, which on Apple's definition is not collected. Apple's page does not name iCloud, so the owner confirms this ([iOS](../ios.md)).
-
-Tracking: No. Required-reason APIs: confirm in the Xcode privacy report that the build, including Qt's own privacy manifest, lists no tracking domains (verify).
+Tracking: No.
 
 ## Kids Category
 
