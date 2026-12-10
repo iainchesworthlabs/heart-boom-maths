@@ -31,7 +31,7 @@ constexpr QSize PHONE{390, 844};
 constexpr QSize TABLET{820, 1180};
 constexpr QSize DESKTOP{1280, 800};
 
-const QString PRIVACY_URL = QStringLiteral("https://iainchesworthlabs.github.io/heart-boom-maths/privacy-policy/");
+const QString PRIVACY_URL = QStringLiteral("https://iainchesworthlabs.com/heart-boom-maths/privacy/");
 const QString REPOSITORY_URL = QStringLiteral("https://github.com/iainchesworthlabs/heart-boom-maths");
 
 /// A save with a best score of 1,640 and 61 coins, as the Title board shows.
