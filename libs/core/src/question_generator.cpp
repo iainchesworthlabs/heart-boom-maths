@@ -125,7 +125,7 @@ LevelInfo make_level_info(const Tuning& tuning, int level)
     level = std::max(level, 1);
     if (level <= tuning.campaign_levels)
     {
-        const LevelSpec& spec = tuning.levels[static_cast<std::size_t>(level - 1)];
+        const LevelSpec& spec = tuning.levels[static_cast<std::size_t>(level) - 1];
         info.largest = spec.largest_number;
         set_kinds(info, spec.shape, spec.operations);
     }
@@ -272,7 +272,15 @@ LevelInfo make_level_info(const Tuning& tuning, int level)
 
     Question q;
     q.shape = static_cast<QuestionShape>(shape);
-    q.term_count = q.shape == QuestionShape::THREE_TERM ? 3 : (q.shape == QuestionShape::FOUR_TERM ? 4 : 2);
+    q.term_count = 2;
+    if (q.shape == QuestionShape::THREE_TERM)
+    {
+        q.term_count = 3;
+    }
+    else if (q.shape == QuestionShape::FOUR_TERM)
+    {
+        q.term_count = 4;
+    }
     for (std::size_t i = 0; i < q.terms.size(); ++i)
     {
         q.terms[i] = static_cast<int>((key >> (KEY_TERM_BITS * static_cast<int>(i))) & MAX_TERM);
@@ -302,7 +310,9 @@ LevelInfo make_level_info(const Tuning& tuning, int level)
     return q;
 }
 
-// Lists every question of one kind, in a fixed order, until `cap` questions are in `out`.
+// Lists every question of one kind, in a fixed order, until `cap` questions are in `out`. It recurses once per term,
+// so never deeper than the four a question can hold.
+// NOLINTNEXTLINE(misc-no-recursion)
 void walk_terms(const LevelInfo& info, int depth, int running, Question& q, std::size_t cap, std::vector<Question>& out)
 {
     // The clamp tells the compiler the recursion never indexes past the four terms, which it cannot prove from
@@ -314,7 +324,7 @@ void walk_terms(const LevelInfo& info, int depth, int running, Question& q, std:
         out.push_back(q);
         return;
     }
-    const bool adding = q.operators[static_cast<std::size_t>(depth - 1)] == Operator::ADD;
+    const bool adding = q.operators[static_cast<std::size_t>(depth) - 1] == Operator::ADD;
     for (int term = info.minimum; term <= info.largest && out.size() < cap; ++term)
     {
         const int value = adding ? running + term : running - term;
@@ -443,7 +453,7 @@ constexpr DealShape deal_shape_of(QuestionKind kind) noexcept
     {
         return ways;
     }
-    const std::int64_t k = static_cast<std::int64_t>(shape.parts - 1) * minimum + 1;
+    const std::int64_t k = (static_cast<std::int64_t>(shape.parts) - 1) * minimum + 1;
     return shape.parts * choose(n + shape.parts, shape.parts + 1) + k * ways;
 }
 
@@ -546,7 +556,8 @@ void deal_side(NearMisses& near, int need, int answer, int step, int largest, Rn
     {
         for (int i = 0; i < need; ++i)
         {
-            const auto j = static_cast<int>(rng.below(static_cast<std::uint64_t>(near.count - i))) + i;
+            const auto j =
+                static_cast<int>(rng.below(static_cast<std::uint64_t>(near.count) - static_cast<std::uint64_t>(i))) + i;
             std::swap(near.values[static_cast<std::size_t>(i)], near.values[static_cast<std::size_t>(j)]);
         }
         near.count = need;
@@ -750,8 +761,8 @@ Question QuestionGenerator::next(Rng& rng)
             // More questions were asked than the level has. Deal the whole list again in a new order.
             begin_level(m_Level, rng);
         }
-        const bool decoded = decode_key(m_Keys[m_DeckPos++], q);
-        (void)decoded; // the keys were encoded from valid questions, so this cannot fail
+        // The keys were encoded from valid questions, so this cannot fail.
+        [[maybe_unused]] const bool decoded = decode_key(m_Keys[m_DeckPos++], q);
     }
     else
     {

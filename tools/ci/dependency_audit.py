@@ -31,6 +31,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -191,9 +192,15 @@ def licences(args: argparse.Namespace) -> int:
 # Freshness
 
 
+def takes_github_token(url: str) -> bool:
+    # The host and the scheme, not a substring: the token must not follow a URL that only mentions GitHub.
+    parts = urllib.parse.urlsplit(url)
+    return parts.scheme == "https" and parts.hostname == "api.github.com"
+
+
 def fetch(url: str) -> str:
     headers = {"User-Agent": "dependency-audit", "Accept": "application/vnd.github+json"}
-    if "github.com" in url and os.environ.get("GITHUB_TOKEN"):
+    if takes_github_token(url) and os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]  # a public API, but the anonymous limit is low
     request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 - fixed https URLs
@@ -288,6 +295,10 @@ def self_test() -> int:
     expect("unknown exception", not licence_ok("Apache-2.0 WITH Made-up-exception")[0])
     expect("empty", not licence_ok("")[0])
     expect("Apache-2.0 WITH LLVM-exception", licence_ok("Apache-2.0 WITH LLVM-exception")[0])
+    expect("the token goes to the GitHub API", takes_github_token("https://api.github.com/repos/a/b"))
+    expect("the token stays off other hosts", not takes_github_token("https://example.com/api.github.com"))
+    expect("the token stays off a look-alike host", not takes_github_token("https://api.github.com.example.com/x"))
+    expect("the token stays off plain http", not takes_github_token("http://api.github.com/x"))
     with tempfile.TemporaryDirectory() as tmp:
         ports = Path(tmp)
         for name, body in {

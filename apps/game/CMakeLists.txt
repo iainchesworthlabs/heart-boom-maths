@@ -487,6 +487,14 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
         DISCOVERY_MODE PRE_TEST
         PROPERTIES LABELS unit TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    # MSVC's /analyze (preset windows-msvc-analyze) cannot see that a Catch2 REQUIRE ends the test when an optional is
+    # empty, so its two unchecked-optional rules are off for the tests, as tests/.clang-tidy does for clang-tidy.
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        foreach(hbm_program IN ITEMS heart_boom_maths_game_tests heart_boom_maths_ui_tests)
+            target_compile_options(${hbm_program} PRIVATE /wd26830 /wd26860)
+        endforeach()
+    endif()
+
     # What the sanitizers must be told about the libraries the programs run on: one leak of the system's fontconfig, and
     # that Qt is not instrumented (tests/sanitizer_defaults.cpp). The application is one of them: game.smoke runs it.
     if(ICL_SANITIZERS MATCHES "address|thread")

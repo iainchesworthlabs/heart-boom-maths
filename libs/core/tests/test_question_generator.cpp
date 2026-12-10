@@ -107,11 +107,19 @@ std::string problem_with(const Question& q, int level)
     const int minimum = tuning().operand_minimum;
 
     const bool campaign = level <= tuning().campaign_levels;
-    if (campaign && q.shape != tuning().levels[static_cast<std::size_t>(level - 1)].shape)
+    if (campaign && q.shape != tuning().levels[static_cast<std::size_t>(level) - 1].shape)
     {
         return "shape does not match the level table";
     }
-    const int expected_terms = q.shape == QuestionShape::THREE_TERM ? 3 : (q.shape == QuestionShape::FOUR_TERM ? 4 : 2);
+    int expected_terms = 2;
+    if (q.shape == QuestionShape::THREE_TERM)
+    {
+        expected_terms = 3;
+    }
+    else if (q.shape == QuestionShape::FOUR_TERM)
+    {
+        expected_terms = 4;
+    }
     if (q.term_count != expected_terms)
     {
         return "term count does not match the shape";
@@ -162,7 +170,7 @@ std::string problem_with(const Question& q, int level)
 
     if (campaign)
     {
-        const Operations operations = tuning().levels[static_cast<std::size_t>(level - 1)].operations;
+        const Operations operations = tuning().levels[static_cast<std::size_t>(level) - 1].operations;
         for (std::size_t i = 0; i + 1 < static_cast<std::size_t>(q.term_count); ++i)
         {
             if (operations == Operations::ADD && q.operators[i] != Operator::ADD)
@@ -210,6 +218,7 @@ std::vector<Question> deal_level(int level, std::uint64_t seed, int count)
     Rng rng(seed);
     gen.begin_level(level, rng);
     std::vector<Question> questions;
+    questions.reserve(static_cast<std::size_t>(count));
     for (int i = 0; i < count; ++i)
     {
         questions.push_back(gen.next(rng));
@@ -256,7 +265,7 @@ TEST_CASE("Generator deals every level's own shape", "[unit][generator]")
 {
     for (int level = 1; level <= 12; ++level)
     {
-        const LevelSpec& spec = tuning().levels[static_cast<std::size_t>(level - 1)];
+        const LevelSpec& spec = tuning().levels[static_cast<std::size_t>(level) - 1];
         std::set<int> operators_seen;
         for (std::uint64_t seed = 1; seed <= 50; ++seed)
         {
@@ -1225,7 +1234,7 @@ TEST_CASE("A level's possible questions are the sum of the counts of its kinds",
     constexpr int CAP = 200'000;
     for (int level = 1; level <= tuning().campaign_levels; ++level)
     {
-        const LevelSpec& spec = tuning().levels[static_cast<std::size_t>(level - 1)];
+        const LevelSpec& spec = tuning().levels[static_cast<std::size_t>(level) - 1];
         std::int64_t sum = 0;
         for (const QuestionKind kind : kinds_of(spec))
         {

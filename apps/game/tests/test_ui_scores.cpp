@@ -55,9 +55,10 @@ std::vector<ScoreEntry> full_list()
     std::vector<ScoreEntry> entries;
     const char* const names[] = {"BOMB SQUAD", "ROCKET", "DAD",  "MUM",   "SPARKY",
                                  "NINJA",      "CAT",    "ALEX", "SUNNY", "TINY"};
+    entries.reserve(std::size(names));
     for (int i = 0; i < 10; ++i)
     {
-        entries.push_back({names[i], 100 - 10 * i});
+        entries.push_back({names[i], 100 - 10 * static_cast<std::int64_t>(i)});
     }
     return entries;
 }
@@ -83,7 +84,7 @@ struct Shell
         shorten_holds();
     }
 
-    void shorten_holds()
+    void shorten_holds() const
     {
         QObject* feedback = h.find("answerFeedback");
         REQUIRE(feedback != nullptr);
@@ -152,7 +153,7 @@ struct Shell
     }
 
     /// Every named item lies inside the window.
-    void check_inside(std::initializer_list<const char*> names)
+    void check_inside(std::initializer_list<const char*> names) const
     {
         const QRectF window(QPointF(0, 0), QSizeF(h.root()->width(), h.root()->height()));
         for (const char* name : names)
@@ -167,7 +168,7 @@ struct Shell
     }
 
     /// The items, from top to bottom, do not overlap one another.
-    void check_stacked(std::initializer_list<const char*> names)
+    void check_stacked(std::initializer_list<const char*> names) const
     {
         const char* previous = nullptr;
         for (const char* name : names)

@@ -237,13 +237,13 @@ TEST_CASE("The digits of the question and its slot share one centre line at ever
     REQUIRE(slot != nullptr);
     const double slot_centre = slot->mapToScene(QPointF(0, slot->height() / 2)).y();
     // The terms are delegates of a Repeater, so they hang from the card's visual tree.
-    std::vector<QQuickItem*> pending{card};
+    std::vector<const QQuickItem*> pending{card};
     int terms = 0;
     while (!pending.empty())
     {
         const QQuickItem* item = pending.back();
         pending.pop_back();
-        for (QQuickItem* child : item->childItems())
+        for (const QQuickItem* child : item->childItems())
         {
             pending.push_back(child);
         }

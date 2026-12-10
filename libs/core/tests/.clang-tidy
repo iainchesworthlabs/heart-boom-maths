@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The root .clang-tidy, less one check that is wrong for test code: a Catch2 REQUIRE(value.has_value()) ends the test
+# when the optional is empty, which the check cannot see, so it reports the access on the next line.
+InheritParentConfig: true
+Checks: '-bugprone-unchecked-optional-access'

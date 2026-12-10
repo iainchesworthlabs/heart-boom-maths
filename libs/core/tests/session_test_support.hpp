@@ -87,8 +87,7 @@ inline void tick_n(GameSession& s, int count)
 inline std::vector<Event> events_of(const std::vector<Event>& events, EventKind kind)
 {
     std::vector<Event> out;
-    std::copy_if(events.begin(), events.end(), std::back_inserter(out),
-                 [kind](const Event& e) { return e.kind == kind; });
+    std::ranges::copy_if(events, std::back_inserter(out), [kind](const Event& e) { return e.kind == kind; });
     return out;
 }
 

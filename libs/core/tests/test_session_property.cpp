@@ -47,8 +47,6 @@ void apply_and_check(GameSession& s, const Command& cmd, Coverage& cover)
     case Cmd::TICK:
     case Cmd::TICK_BURST:
     case Cmd::PAUSE:
-        accepted = playing;
-        break;
     case Cmd::ANSWER_RIGHT:
         accepted = playing;
         break;

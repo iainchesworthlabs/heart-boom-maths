@@ -45,7 +45,7 @@ QStringList parts_for(const Question& q)
     {
         if (i > 0)
         {
-            parts << (q.operators[static_cast<std::size_t>(i - 1)] == Operator::ADD ? QStringLiteral("+")
+            parts << (q.operators[static_cast<std::size_t>(i) - 1] == Operator::ADD ? QStringLiteral("+")
                                                                                     : QString::fromUtf8(MINUS_SIGN));
         }
         parts << QString::number(q.terms[static_cast<std::size_t>(i)]);
@@ -876,9 +876,15 @@ void GameController::finish_game(const Event& event)
     forget_own_saved_run();
     emit savedRunChanged();
 
-    m_EndReason = event.reason == GameOverReason::BOMB   ? EndReason::Bomb
-                  : event.reason == GameOverReason::QUIT ? EndReason::Quit
-                                                         : EndReason::Finish;
+    m_EndReason = EndReason::Finish;
+    if (event.reason == GameOverReason::BOMB)
+    {
+        m_EndReason = EndReason::Bomb;
+    }
+    else if (event.reason == GameOverReason::QUIT)
+    {
+        m_EndReason = EndReason::Quit;
+    }
     m_FinalScore = event.total_points;
     m_FinalLevel = event.level;
 
@@ -1003,9 +1009,8 @@ void GameController::save_now()
     switch (outcome)
     {
     case SaveOutcome::SAVED:
+    case SaveOutcome::REFUSED_NEWER: // the file of a newer build is left as it is
         break;
-    case SaveOutcome::REFUSED_NEWER:
-        break; // the file of a newer build is left as it is
     case SaveOutcome::NOT_LOADED:
     case SaveOutcome::INVALID:
     case SaveOutcome::STORE_FAILED:
@@ -1739,6 +1744,7 @@ QString GameController::gate_url() const
     return to_qstring(m_GateUrl);
 }
 
+// NOLINTNEXTLINE(readability-convert-member-functions-to-static): QML reads it as a property of the object
 int GameController::gate_digits() const
 {
     return GATE_NUMBER_DIGITS;
@@ -1767,6 +1773,8 @@ QVariantMap GameController::build_info() const
     };
 }
 
+// QML reads these three as properties of the object, so they stay members.
+// NOLINTBEGIN(readability-convert-member-functions-to-static)
 QString GameController::notices() const
 {
     return notices_text();
@@ -1781,5 +1789,6 @@ QString GameController::repository_url() const
 {
     return QString::fromLatin1(REPOSITORY_URL);
 }
+// NOLINTEND(readability-convert-member-functions-to-static)
 
 } // namespace heart_boom_maths::game

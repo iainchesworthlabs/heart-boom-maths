@@ -277,7 +277,7 @@ std::expected<int, ScoreError> insert_score(std::vector<ScoreEntry>& top10, Scor
     {
         return std::unexpected(ScoreError::NAME_INVALID);
     }
-    top10.insert(top10.begin() + (*rank - 1), std::move(entry));
+    top10.insert(top10.begin() + (static_cast<std::ptrdiff_t>(*rank) - 1), std::move(entry));
     if (top10.size() > static_cast<std::size_t>(tuning.top10_size))
     {
         top10.resize(static_cast<std::size_t>(tuning.top10_size));

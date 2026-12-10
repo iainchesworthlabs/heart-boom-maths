@@ -65,7 +65,7 @@ public:
 
     bool activate_session() override
     {
-        m_World.events.push_back(m_World.session_available ? "session" : "session-failed");
+        m_World.events.emplace_back(m_World.session_available ? "session" : "session-failed");
         return m_World.session_available;
     }
 
@@ -426,7 +426,11 @@ TEST_CASE("Every clip of the table can be read from the resources, and a name th
         const auto bytes = read_audio_clip(clip);
         REQUIRE(bytes.has_value());
         REQUIRE(bytes->size() > 44);
-        const std::string header(reinterpret_cast<const char*>(bytes->data()), 4);
+        std::string header;
+        for (std::size_t i = 0; i < 4; ++i)
+        {
+            header += static_cast<char>((*bytes)[i]);
+        }
         CHECK(header == "RIFF");
     }
     CHECK_FALSE(read_audio_clip(AudioClip{"there_is_no_such_file.wav", false, 50}).has_value());

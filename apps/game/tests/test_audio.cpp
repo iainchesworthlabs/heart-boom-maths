@@ -46,7 +46,7 @@ public:
 
     void stop_all_effects() override
     {
-        m_Log.push_back("stop_effects");
+        m_Log.emplace_back("stop_effects");
     }
 
     void play_music(MusicId id, const AudioClip&) override
@@ -56,7 +56,7 @@ public:
 
     void stop_music() override
     {
-        m_Log.push_back("stop_music");
+        m_Log.emplace_back("stop_music");
     }
 
 private:
@@ -80,7 +80,7 @@ std::unique_ptr<BackedAudioService> make_service(Log& log, bool requires_unlock 
     return std::make_unique<BackedAudioService>(std::make_unique<RecordingBackend>(log), requires_unlock);
 }
 
-std::uint32_t le32(const QByteArray& bytes, int offset)
+std::uint32_t le32(const QByteArray& bytes, qsizetype offset)
 {
     return static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[offset])) |
            (static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[offset + 1])) << 8U) |
@@ -114,8 +114,11 @@ TEST_CASE("Every sound and music bed has a clip, and nothing else has", "[unit][
     }
     CHECK(all_sounds().size() == 7);
     CHECK_FALSE(clip_for(MusicId::NONE).has_value());
+    // A value outside the enum is the point of these checks.
+    // NOLINTBEGIN(clang-analyzer-optin.core.EnumCastOutOfRange)
     CHECK_FALSE(clip_for(static_cast<SoundId>(200)).has_value());
     CHECK_FALSE(clip_for(static_cast<MusicId>(200)).has_value());
+    // NOLINTEND(clang-analyzer-optin.core.EnumCastOutOfRange)
     // Only the ticking runs until it is stopped: it lasts as long as the timer is in the alert zone.
     CHECK(clip_for(SoundId::TICKING)->looping);
     CHECK_FALSE(clip_for(SoundId::FANFARE)->looping);
@@ -187,8 +190,10 @@ TEST_CASE("An id that is no sound is ignored, and a stop always goes through", "
     Log log;
     auto service = make_service(log);
 
+    // NOLINTBEGIN(clang-analyzer-optin.core.EnumCastOutOfRange): values outside the enums
     service->play_effect(static_cast<SoundId>(200));
     service->play_music(static_cast<MusicId>(200));
+    // NOLINTEND(clang-analyzer-optin.core.EnumCastOutOfRange)
     CHECK(log.empty());
 
     // The ticking may stop while sound is off, because it can have begun before the switch was turned off.
@@ -407,6 +412,7 @@ TEST_CASE("Each choice has its own description", "[unit][audio]")
         seen.insert(QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size())));
     }
     CHECK(seen.size() == static_cast<qsizetype>(choices.size()));
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): a value outside the enum
     CHECK(describe(static_cast<AudioChoice>(99)) == "audio: unknown");
 }
 

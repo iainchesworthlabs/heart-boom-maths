@@ -6,7 +6,8 @@ name: Nightly
 #   sanitizers      the whole test suite (every label but perf and fuzz, ui tests on the offscreen platform) under
 #                   AddressSanitizer at -O1, UBSan alone, ThreadSanitizer, GCC's ASan and UBSan, MSVC's AddressSanitizer
 #                   and Apple Clang's ASan and UBSan. One matrix, one job per leg, so one red leg hides no other.
-#   clang-tidy      the curated check set of .clang-tidy over libs/core and apps/game
+#   clang-tidy      the curated check set of .clang-tidy over libs/core and apps/game (the tests' own .clang-tidy
+#                   files drop the one check that cannot read a Catch2 REQUIRE)
 #   cppcheck        warning, performance and portability checks
 #   gcc-analyzer    GCC -fanalyzer over libs/core
 #   msvc-analyze    MSVC /analyze (PREfast and the C++ Core Guidelines checker), build only
@@ -300,7 +301,7 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('clang-tidy.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: clang-tidy.sarif
           category: clang-tidy
@@ -372,7 +373,7 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('cppcheck.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: cppcheck.sarif
           category: cppcheck
@@ -427,7 +428,7 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('gcc-analyzer.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: gcc-analyzer.sarif
           category: gcc-analyzer
@@ -493,7 +494,7 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('msvc-analyze.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: msvc-analyze.sarif
           category: msvc-analyze

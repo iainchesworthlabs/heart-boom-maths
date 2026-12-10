@@ -32,7 +32,7 @@ std::string level_blurb(const Tuning& tuning, int level)
     {
         return "endless, with less time and harder sums";
     }
-    const LevelSpec& spec = tuning.levels[static_cast<std::size_t>(std::max(level, 1) - 1)];
+    const LevelSpec& spec = tuning.levels[static_cast<std::size_t>(std::max(level, 1)) - 1];
     switch (spec.shape)
     {
     case QuestionShape::TWO_TERM:
