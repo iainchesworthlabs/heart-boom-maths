@@ -17,12 +17,12 @@
 .icl-hero--app .icl-button:hover { text-decoration: underline; }
 .icl-hero--app .icl-button:active { transform: translate(0.25rem, 0.25rem); box-shadow: none; }
 .icl-hero--app .icl-button.hbm-big { min-height: 3.5rem; padding-inline: var(--icl-space-6); font-size: var(--icl-step-1); }
-.icl-hero--app h1 { max-width: none; margin-bottom: var(--icl-space-5); font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem); font-weight: 850; line-height: 1.12; }
+.icl-hero--app h1 { max-width: none; margin-bottom: var(--icl-space-5); font-size: clamp(2.1rem, 1.35rem + 3vw, 3.6rem); font-weight: 850; line-height: 1.12; }
 .icl-hero--app h1 span { display: block; }
-/* The last line of the headline is a sticker, like the name of the game on its title screen. */
+/* The last words of the headline are a sticker, like the name of the game on its title screen. */
 .icl-hero--app h1 .hbm-punch { width: fit-content; margin-top: var(--icl-space-3); padding: 0.05em 0.3em 0.12em; background: var(--app-primary); color: var(--app-on-primary); border: 3px solid var(--app-on-gradient); border-radius: var(--icl-radius-s); box-shadow: 0.3rem 0.3rem 0 var(--app-on-gradient); transform: rotate(-2deg); }
 .icl-hero--app .icl-lead { max-width: 38ch; font-weight: 560; }
-.icl-hero__meta { font-weight: 650; }
+.icl-hero__meta { max-width: 52ch; font-weight: 650; }
 @media (min-width: 52rem) { .icl-hero--app .icl-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .icl-hero--app .icl-hero__grid > div { min-width: 0; }
 
@@ -39,8 +39,6 @@
 
 /* Headings and the line under a heading. */
 .hbm-center { text-align: center; }
-/* A sentence of a heading that does not break in the middle while there is room for it on a line of its own. */
-.hbm-line { display: inline-block; }
 .hbm-intro { max-width: 52ch; margin: calc(-1 * var(--icl-space-4)) 0 var(--icl-space-6); font-size: var(--icl-step-1); color: var(--icl-fg-muted); text-wrap: balance; }
 .hbm-center .hbm-intro { margin-inline: auto; }
 

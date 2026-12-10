@@ -4,24 +4,23 @@
   The text of the product landing page at https://iainchesworthlabs.com/heart-boom-maths/. It is a copy deck: the page
   takes its words from here, and its layout comes from the site. "##" headings name a part of the page. "###" headings
   and paragraphs are words on the page. Comments are for the person who builds the page and are not part of it. The
-  rules for the words are in docs/writing-style.md, and tools/ci/check_ste.py checks them.
+  rules for the words are in docs/writing-style.md, and tools/ci/check_ste.py checks some of them. A person must check
+  the others.
 
-  The order is deliberate. Show the fun first (the headline, then one level from the first sum to the BOOM), then the
+  The order is deliberate. Show the game first (the headline, then one level from the first sum to the end), then the
   reasons to play again, then what a parent wants to know, then where to play and the questions. Talk to the player as
   "you" in the first half and to the parent about "your child" in the second.
 -->
 
 ## Hero
 
-<!-- The headline is the line on the title screen of the game (apps/game/qml/TitleScreen.qml). -->
+Heart Boom Maths
 
-A free maths game for ages 5 to 12
+### Solve 10 sums before the heart bomb pops!
 
-### 10 sums. 60 seconds. Beat the bomb!
+You have 60 seconds. Each correct answer gives you more time. Be fast! If the time gets to zero, the heart bomb pops into a star burst.
 
-The fuse is lit. Solve the sum and tap the answer to win more time. Too slow? BOOM! The heart bomb pops into a star burst.
-
-No ads · No purchases · No accounts
+The game is free, and it has no ads, no purchases and no accounts. It is for children from 5 to 12 years old.
 
 ## Buttons
 
@@ -32,62 +31,67 @@ No ads · No purchases · No accounts
 
 | Button | Label | Target |
 |---|---|---|
-| Web version | Play now for free | `app/` |
-| App Store | Get it on the App Store | Open item: the App Store address is not yet known |
+| Web version | Play the free game | `app/` |
+| App Store | App Store version | Open item: the App Store address is not yet known |
 | Support | Get help | `/heart-boom-maths/support/` |
 | Privacy | Read the privacy policy | `/heart-boom-maths/privacy/` |
 
 ## One level, in five pictures
 
-### Tick, tick, BOOM!
+<!--
+  "10 sums. 60 seconds. Beat the bomb!" is the line on the title screen of the game
+  (apps/game/qml/TitleScreen.qml). It is not in full sentences, so use it only as a quotation of that screen.
+-->
 
-A level is 10 sums and takes about a minute. This is what happens.
+### How to play a level
 
-### Here comes a sum
+A level is approximately 1 minute long. The title screen of the game gives you your task: "10 sums. 60 seconds. Beat the bomb!"
 
-12 plus what makes 19? Tap 1 of the 4 answers. If you are correct, you get points, a coin and more time.
+### Read the sum
 
-### You build a streak
+What number do you add to 12 to get 19? Tap 1 of the 4 answers. If your answer is correct, you get points, 1 coin and more time.
 
-Get 3 correct answers in a row and your points double. Get 6 in a row and they triple!
+### Get more points
 
-### The heart turns red
+If you give 3 correct answers in a row, you get 2 times the points. If you give 6 correct answers in a row, you get 3 times the points!
 
-Only 10 seconds left! The screen tells you to hurry. One quick, correct answer can save you.
+### Be fast!
 
-### BOOM!
+When you have only 10 seconds, the screen shows "HURRY!" and the heart bomb becomes red. A correct answer gives you more time.
 
-If the time gets to zero, the heart pops into a big star burst. Your coins stay safe. Tap PLAY AGAIN!
+### The heart bomb pops
 
-### Or you clear it!
+If the time gets to zero, the heart bomb pops into a star burst, and the game stops. You keep your coins. Tap PLAY AGAIN to start a new game.
 
-Answer all 10 sums before the BOOM. The seconds that are left turn into points. Then comes the next level.
+### Complete the level
+
+Solve 10 sums to complete the level. You get 10 points for each second that you did not use. Then the next level starts.
 
 ## Reasons to play again
 
-### How far can you get?
+### Play again and get a better score
 
-### Climb the top 10
+### Top 10 scores
 
-Put your name on the list. As many as 4 players can share one device, so see who gets to the top.
+The game keeps a list of the top 10 scores. A maximum of 4 players can use 1 device. Who can get the best score?
 
 ### Win 1,000 coins
 
-Clear all 12 levels and you win the game. Your prize is 1,000 coins.
+Complete all 12 levels to win the game. Your first win gives you 1,000 coins.
 
-### Then try endless mode
+### Endless mode
 
-After level 12, the levels get shorter and harder. They continue until the heart pops.
+After level 12, you can play endless mode. The levels become shorter and more difficult until the heart bomb pops.
 
-### Stuck? Use a hint
+### Hints
 
-Spend 2 coins and 2 wrong answers disappear. You get coins when you play. Nobody can buy them.
+A hint removes 2 wrong answers. It uses 2 coins. You get coins when you play, and you cannot buy them.
 
 ## The levels
 
-### It starts easy. It does not stay easy.
+### The sums become more difficult
 
-Level 1 adds numbers up to 5. Level 12 uses numbers up to 1,000. On the way up, you get missing numbers and longer sums.
+Level 1 adds numbers up to 5. Level 12 adds and subtracts numbers up to 1,000. Some levels have a missing number, or sums with 3 or 4 numbers.
 
 ### Level 1
 
@@ -99,7 +103,7 @@ Add numbers up to 5.
 
 9 − 4
 
-Add and subtract up to 10.
+Add and subtract numbers up to 10.
 
 ### Level 5
 
@@ -111,105 +115,105 @@ Find the missing number.
 
 24 + 17 − 9
 
-Solve 3 numbers in one sum.
+Solve a sum with 3 numbers.
 
 ### Level 10
 
 24 + 31 + 8 − 15
 
-Solve 4 numbers in one sum.
+Solve a sum with 4 numbers.
 
 ### Level 12
 
 640 − 275
 
-Add and subtract up to 1,000.
+Add and subtract numbers up to 1,000.
 
 ## For parents
 
-### Why you can say yes
+### Information for parents
 
-You want your child to practise maths. You do not want ads, a shop or a chat with strangers. Here is what you get.
+Your child can practise mental arithmetic with no ads, no shop and no chat.
 
-### Real practice in mental maths
+### Practice in mental arithmetic
 
-The wrong answers are easy mistakes, such as 10 too many or 2 digits in the wrong order. Your child must solve each sum to be sure.
+The wrong answers are usually near the correct answer. For example, a wrong answer can be 1 less or 10 more than the correct answer. Your child must solve each sum to be sure.
 
-### A mistake shows the answer
+### Help after a wrong answer
 
-The game says NOT QUITE and shows the correct answer at once. Then the next sum comes, with a new chance.
+If your child taps a wrong answer, the screen shows "NOT QUITE!" and the correct answer. Then the game shows the next sum.
 
 ### Easy to stop
 
-A level takes about a minute. If your child leaves the game, it pauses and saves. It sends no notifications and gives no daily rewards.
+A level is approximately 1 minute long. If your child leaves the game, the game pauses and saves the level. It sends no notifications and gives no daily rewards.
 
-### Nothing to buy
+### No ads and no purchases
 
-The game has no ads, no purchases, no accounts and no chat. A parental gate protects each link out of the game.
+The game has no ads, no purchases, no accounts and no chat. An adult must pass a parental gate before a link opens.
 
-### Private from the start
+### No personal information
 
-The game collects no personal information. Features that send data from your device stay off until an adult turns them on.
+The game collects no personal information. The functions that send data from your device are off until an adult turns them on.
 
-### Good with the sound off
+### Play with the sound off
 
-Play in a quiet room and miss nothing. Each sound also has a picture on the screen, and colour is never the only signal.
+Each sound also has a picture on the screen. Colour is never the only signal.
 
 ### iCloud sync, if you want it
 
 <!-- Show this part only if the released iPhone and iPad app has the iCloud sync switch (docs/store/app-store.md). -->
 
-An adult can turn on iCloud sync on an iPhone or iPad. The players and the top 10 are then the same on all devices that use your Apple Account. It is off until you turn it on.
+An adult can turn on iCloud sync on an iPhone or iPad. Then all devices that use your Apple Account show the same players and top 10. It is off until an adult turns it on.
 
 ## Where to play
 
-### Play it today
+### Where you can play
 
 ### Web browser
 
-Ready now
+Available now
 
-Play free in a recent version of Chrome, Edge, Firefox or Safari, with nothing to install. The web version has no sound. It saves your game in the browser, apart from the app.
+You can play in a recent version of Chrome, Edge, Firefox or Safari. The game is free, and you do not install it. The web version has no sound. It saves your game in your browser.
 
 ### iPhone and iPad
 
-Coming soon
+Not available yet
 
-A free app with sound effects and music. It needs iOS 18 or iPadOS 18, or a later version. You can play without an internet connection.
+The app will be free, with sound effects and music. You must have iOS 18 or iPadOS 18, or a later version. You can play without an internet connection.
 
 ## Questions
 
 ### Questions from parents
 
-### What does it cost?
+### Is the game free?
 
-Nothing. The game is free, with no ads and no purchases. It is also open source software.
+Yes, the game is free. It has no ads and no purchases. It is also open source software.
 
-### My child is 5. Is it too hard?
+### My child is 5. Is the game too difficult?
 
-Level 1 only adds numbers up to 5, and each correct answer adds time. The timer is always on, so sit together for the first game.
+Level 1 has only addition, with numbers up to 5. Each correct answer gives your child more time. The timer is always on, so we recommend that you play the first game together.
 
-### Is the bomb scary?
+### What does my child see when the time gets to zero?
 
-No. It is a pink cartoon heart. When it pops, you see a star burst, 2 little hearts and the word BOOM. Nobody gets hurt.
+The cartoon heart bomb pops into a star burst. The screen shows 2 small hearts and the word "BOOM!" in large letters. No person or animal gets an injury.
 
-### Does it have times tables?
+### Does the game have times tables?
 
-No. The game has addition and subtraction only.
+No, the game has only addition and subtraction.
 
-### Is there sound?
+### Does the game have sound?
 
-The iPhone and iPad app has sound effects and music, and you can turn each one off. The web version has no sound.
+The iPhone and iPad app has sound effects and music, and you can turn them off. The web version has no sound.
 
 ### Does the web version save my game?
 
-Yes, in your browser, on that device. A private window does not keep it after you close the window.
+Yes, your browser saves the game on your device. A private window deletes the saved game when you close the window.
 
 ## Last call
 
-### The fuse is lit.
+### Can you complete all 12 levels?
 
-Can you clear all 12 levels?
+Start with level 1 now!
 
 ## Footer line
 

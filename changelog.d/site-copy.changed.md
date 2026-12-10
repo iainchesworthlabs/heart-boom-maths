@@ -1,1 +1,1 @@
-**The website tells you why the game is fun.** The home page now shows one level in five pictures, from the first sum to the BOOM, a real sum from six of the levels, what a parent needs to know and answers to common questions.
+**The website has a new home page.** It uses 5 pictures to show how to play a level. It also shows example sums, gives information for parents and answers their questions.
