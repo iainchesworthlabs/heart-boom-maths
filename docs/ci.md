@@ -17,6 +17,7 @@ commit SHA. Dependabot proposes the SHA bump; the pull request also needs
 | Pull request that changes the site | Pages build and checks, and a preview (`docs.yml`, not required) ([The site](#the-site)) |
 | Push to `develop` that changes a site file, or a manual run | Publish the site, after an approval (`publish-site.yml`) |
 | Push to `site` | Guard, build of the pages and the web game, deploy (`docs.yml`) |
+| A manual run only | Game Center in App Store Connect (`game-center.yml`): says what would change; `apply=true` on `develop` makes the changes after an approval ([iOS](ios.md#the-leaderboard)) |
 | Nightly | CodeQL (`codeql.yml`), `nightly.yml` (sanitizers, static analysis and the dependency audit, below), and the performance tests (`perf.yml`, not required; also by hand) |
 | Tag `v*` | Release |
 
@@ -126,7 +127,8 @@ Emscripten release of `.github/toolchain-versions.json` (the one Qt's kit demand
 tools, WebAssembly). The build of the game is the composite action `.github/actions/web-build`, which the publish of the
 site uses too. `docs/web.md` has the detail. The Project rules job of `ci.yml` also checks that the page template
 reaches nothing outside itself, that the public copy keeps the writing rules (`tools/ci/check_ste.py`,
-`docs/writing-style.md`), and that the site is wired the shared way (`tools/tests/test_publish_site.py`).
+`docs/writing-style.md`), that the site is wired the shared way (`tools/tests/test_publish_site.py`), and that the Game
+Center sync script and its record are in order (`tools/tests/test_game_center_sync.py`).
 
 ## The site
 

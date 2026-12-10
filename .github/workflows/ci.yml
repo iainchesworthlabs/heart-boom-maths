@@ -145,7 +145,7 @@ jobs:
         run: |
           python3 tools/ci/check_ste.py --self-test
           python3 tools/ci/check_ste.py
-      - name: The site is published the shared way
+      - name: The site is published the shared way, and the Game Center sync works
         run: python3 -m unittest discover -s tools/tests -v
 
   build-fast:

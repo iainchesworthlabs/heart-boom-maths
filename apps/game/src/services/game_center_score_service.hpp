@@ -12,11 +12,11 @@
 namespace heart_boom_maths::game
 {
 
-/// The identifier of the leaderboard the score goes to. A PLACEHOLDER: no leaderboard of this name exists. The owner
-/// creates the leaderboard in App Store Connect (Game Center, Leaderboards) and replaces this one constant with its ID.
-/// Until then a submission fails at Apple's end and the backend logs and swallows it (docs/ios.md).
+/// The identifier of the leaderboard the score goes to. It must equal the one in ios/game-center/leaderboards.json, the
+/// record that tools/game-center/sync_app_store_connect.py makes App Store Connect match; a test there compares the two.
+/// Until the leaderboard exists, a submission fails at Apple's end and the backend logs and swallows it (docs/ios.md).
 inline constexpr std::string_view GAME_CENTER_LEADERBOARD_ID =
-    "com.iainchesworthlabs.heartboommaths.highscore.placeholder";
+    "com.iainchesworthlabs.heartboommaths.leaderboard.highscore";
 
 /// The score service of an Apple device. The rules live here, in plain C++; GameKit sits behind GameCenterBackend.
 ///

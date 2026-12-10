@@ -27,7 +27,7 @@ Text inside the game and the Google Play short description are not covered.
 - No would, could, might, should, shall or may. Use must, can, will or an `if` clause.
 - No e.g., i.e., etc., vs, via or and/or. No semicolon and no long dash.
 - None of the words and phrases of `AVOID` in the script, which says what to write instead.
-- App Store: each field is there and within its limit, and no field outside the review notes says that the app is for children.
+- App Store: each field is there and within its limit.
 
 A label that the game shows, quoted exactly, goes in `tools/docs/ste_exceptions.json` with the reason. Sentence and paragraph length have no exceptions.
 
@@ -55,8 +55,8 @@ Whether each word is in the STE dictionary, with the approved meaning and part o
 
 These stay as they are, whether or not the dictionary has them.
 
-- Products and platforms: Heart Boom Maths, Iain Chesworth Labs, App Store, iPhone, iPad, iOS, iPadOS, Apple Account, iCloud, iCloud Backup, Game Center, Android, GitHub, Chrome, Edge, Firefox, Safari, Screen Time, Downtime, Family Link, Digital Wellbeing, COPPA, GDPR, GPL-3.0-or-later.
-- The game: heart bomb, burst of stars, timer, level, sum, answer, tile, coin, hint, points, endless mode, top 10, player, player card, parental gate, iCloud sync, haptics, title screen, gear button.
+- Products and platforms: Heart Boom Maths, Iain Chesworth Labs, App Store, iPhone, iPad, iOS, iPadOS, Apple Account, Apple Games, iCloud, iCloud Backup, Game Center, Android, GitHub, Chrome, Edge, Firefox, Safari, Screen Time, Downtime, Family Link, Digital Wellbeing, COPPA, GDPR, GPL-3.0-or-later.
+- The game: Best score (the name of the Game Center leaderboard), heart bomb, burst of stars, timer, level, sum, answer, tile, coin, hint, points, endless mode, top 10, player, player card, parental gate, iCloud sync, haptics, title screen, gear button.
 - Labels on screen, written as the game shows them: PLAY, NEW GAME, CONTINUE, RESUME, QUIT, ADD PLAYER, REMOVE, OPEN, TURN ON, ABOUT, Settings, Sound effects, Music, Privacy policy, Source code, ASK A GROWN-UP, WHO'S PLAYING.
 - Technical verbs: tap, add, subtract, download, install, upload, sync, delete, back up, sign in.
 

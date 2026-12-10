@@ -8,6 +8,11 @@
     },
     {
       "file": "docs/store/app-store.md",
+      "phrase": "Kids Category",
+      "reason": "Apple's name for the category of the App Store (App Review Guidelines 1.3)."
+    },
+    {
+      "file": "docs/store/app-store.md",
       "phrase": "WHO'S PLAYING",
       "reason": "The title of the players screen, quoted exactly (apps/game/qml/PlayersScreen.qml)."
     }

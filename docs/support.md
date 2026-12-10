@@ -72,7 +72,16 @@ iCloud sync is on iPhone and iPad only. The switch shows when the device is sign
 
 ### Where is my score in Game Center?
 
-Game Center has no leaderboard for this game yet. Your scores stay in the top 10 in the game.
+Game Center is on iPhone and iPad only, and it is off until an adult turns it on. The game does not show the leaderboard. To see it, do these steps:
+
+1. On the title screen, tap the gear button.
+2. Turn on **Game Center**. An adult must pass the parental gate.
+3. If your device asks you, sign in to Game Center.
+4. Play a game until it is over.
+5. Open the Apple Games app and find Heart Boom Maths.
+6. Open the leaderboard with the name **Best score**.
+
+The Apple Games app comes with iOS 26, iPadOS 26 and later versions. Your scores also stay in the top 10 in the game.
 
 ### I cannot find the Haptics switch
 

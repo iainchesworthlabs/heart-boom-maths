@@ -117,9 +117,9 @@ What the owner does in Apple's developer portal and App Store Connect, once per 
 4. TestFlight tab: an Internal Testing group with the testers.
 5. Add the repository to the selected repositories of the organisation secrets above, and set `SIGN_IOS_UPLOAD` to `true`.
 6. For the game's Game Center score (not needed for a first TestFlight build): turn the **Game Center** capability on for the
-   App ID, make the App Store profile again and set the secret again, create the leaderboard in App Store Connect and put
-   its identifier into `GAME_CENTER_LEADERBOARD_ID`. Also still to come before the store, not TestFlight: the real app
-   icon, and the privacy and support pages live at their addresses ([The site](#the-site)).
+   App ID, make the App Store profile again and set the secret again, then create the leaderboard with the `Game Center`
+   workflow and add it to the app version (`docs/ios.md`, "The leaderboard"). Also still to come before the store, not
+   TestFlight: the real app icon, and the privacy and support pages live at their addresses ([The site](#the-site)).
 7. For iCloud sync (not needed for a first TestFlight build): turn the **iCloud** capability on for the App ID with
    **Key-value storage** ticked (no iCloud Documents or CloudKit), make the App Store profile again (once, after Game Center
    and iCloud are both on) and set the secret again. Then the two-device and child-account tests of `docs/ios.md`.

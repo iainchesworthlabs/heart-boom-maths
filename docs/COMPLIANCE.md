@@ -20,11 +20,38 @@ Heart Boom Maths targets the lowest age rating in each store: 4+ on the App Stor
 | No permissions beyond what a store lists for a game with no data | Haptics use `performHapticFeedback` on Android, which needs none (never `Vibrator.vibrate()` and its VIBRATE permission), the UIKit feedback generators on iOS and `navigator.vibrate` in a browser. They collect and send nothing. See [Haptics](haptics.md) |
 | No listening socket in a shipped build unless asked | The desktop release builds carry the Tracy client dormant: it starts only for `--profile` or `HBM_PROFILE=1`, and then listens on the loopback interface only. The web, Android and iOS builds have no Tracy, and CI checks that. See [Profiling](profiling.md) |
 
-Entering the App Store Kids Category is a separate decision. It adds the parental gate and no-third-party-analytics rules, which this list already follows.
+The iPhone and iPad app also goes in the App Store Kids Category ([below](#apple-kids-category)).
+
+## Apple Kids Category
+
+Decided on 10 December 2026: the Kids Category, age band 6 to 8. Apple does not let this be undone once the app is approved, and every later update must keep to the category's rules.
+
+Checked that day against the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (page dated 16 October 2026), Apple's [kids page](https://developer.apple.com/kids/) and the App Store Connect help. This is our reading, not Apple's approval.
+
+| Rule | What it asks | Heart Boom Maths | State |
+|---|---|---|---|
+| 1.3 | No links out, purchases or distractions unless behind a parental gate | Two links (privacy policy, source code), both behind the gate. CI counts one URL call. No purchases | Meets |
+| 1.3, 5.1.4(a) | No third-party analytics or advertising. No personal or device information to third parties | None. Game Center and iCloud are Apple's own services, off until an adult passes the gate | Meets (see Game Center below) |
+| Kids page, parental gates | An "adult-level task" | A number from 100 to 999 in words, typed in digits. A wrong answer deals a new number. One of Apple's own pictures of a gate is "tap four, six, and three" | The form meets it (see below) |
+| 5.1.4(b), 5.1.1(i) | A privacy policy, in the listing and in the app, that says what is collected, kept and deleted | Written, and linked from About behind the gate | **Not yet**: it is a draft and not live |
+| 2.1(a) | Final text, no placeholders, working addresses | | **Not yet**: the draft privacy policy, the pages not live, and the placeholder icon ([iOS](ios.md)) |
+| 1.5 | The app and its Support URL give an easy way to contact the developer | The support page and the privacy policy give an email address. The app itself shows none: it is two taps and the gate away, in the privacy policy | **Weak** |
+| 2.3.8 | "For kids" and "for children" only in the Kids Category | The listing says it is for children | Meets |
+| 2.3.6 | Honest age rating, and Made for Kids needs 4+ or 9+ | 4+ expected | Meets |
+| 4.5.3, 4.5.5 | Do not exploit or show Game Center player data | The game reads none | Meets |
+| Game Center, iCloud | No guideline forbids either in the Kids Category | Both optional, off by default and gated | No rule against them found. Apple does not say in so many words that they are allowed |
+| App Store Connect help | A Kids Category app is not offered on visionOS | | Owner turns Apple Vision Pro off |
+
+Where App Review could object:
+
+- **The gate and a child who reads well.** A 7 or 8 year old who reads numbers in words can pass it, and this is a maths game. It matches Apple's own example, but Apple's words are "adult-level". A harder task changes a screen and the spec, so the owner decides.
+- **No contact address in the app (1.5).** The fix is a line on the About screen, which is the owner's to approve.
+- **Game Center and a child's information.** The score goes to Apple under the player's Game Center account, and other players can see the nickname. Apple's kids page says not to send personally identifiable information to third parties unless a parent explicitly consents, and does not say that this covers Game Center. The gate is not consent under privacy law (5.1.4(b)). If App Review objects, remove score submission (`NullScoreService` on every platform) and keep the local top 10.
+- **GameKit's own screens.** With the switch on and nobody signed in, Apple's sign-in sheet can appear at a later start with no gate. GameKit also shows its own welcome banner. Whether either leads out of the game is not tested on a device.
 
 ## Data
 
-v1 sends no personal data to the developer or to anyone outside the family. There are two optional data paths, both Apple devices only, both off by default and behind the parental gate: the Game Center score, which carries one number, and iCloud sync, which keeps the players and the top 10 in the family's own iCloud account.
+The game sends nothing to the developer. There are two optional data paths, both Apple devices only, both off by default and behind the parental gate: the Game Center score, which carries one number, and iCloud sync, which keeps the players and the top 10 in the family's own iCloud account. A Game Center score goes to a leaderboard that other players can see, and App Store Connect shows the developer its top 100 scores with player names.
 
 | Topic | Platform behaviour for children | Heart Boom Maths |
 |---|---|---|
@@ -34,7 +61,7 @@ v1 sends no personal data to the developer or to anyone outside the family. Ther
 | Activity sharing | In the United States, under-13s share with friends only or nobody | Does not read or change it |
 | Android | Supervised accounts have no Play Games followers feature. Games aimed at under-13s need not use Play Games Services | v1 Android does not use Play Games Services |
 
-Game Center on Apple devices is a Settings switch, off by default, behind the parental gate. With the switch off the game never contacts Game Center and never shows a sign-in sheet. The working assumption is that Game Center is allowed at this age rating. Confirm it against Apple's Kids Category rules before submission. If it is not allowed, remove score submission (`NullScoreService` on every platform) and keep the local top 10.
+Game Center on Apple devices is a Settings switch, off by default, behind the parental gate. With the switch off the game never contacts Game Center and never shows a sign-in sheet. It ships in v1.0 with one leaderboard ([Apple Kids Category](#apple-kids-category)).
 
 ### iCloud sync
 
@@ -78,6 +105,7 @@ Each item is a task for M5 or M7, and the result goes in the PRD.
 - [ ] Same iPhone with Game Center multiplayer and adding friends set to Don't Allow: confirm score submission still behaves.
 - [ ] Android with Family Link: test a daily limit, an app limit and bedtime, and confirm the game pauses and saves each time.
 - [ ] Find out how a child's account appears on a global leaderboard before score submission is turned on.
+- [ ] With the Game Center switch on: tap GameKit's welcome banner, and start the game signed out of Game Center. Record whether either leads out of the game without the gate.
 - [ ] Research Windows and Linux parental controls, and test the pause on focus loss.
 - [ ] Write the privacy policy: no data collected, no accounts, no ads. Link it from both stores and from About, behind the parental gate.
 - [ ] Read the Children's Online Privacy Code once registered and confirm the game's scope.
@@ -89,11 +117,14 @@ Each item is a task for M5 or M7, and the result goes in the PRD.
 - [ ] iCloud signed out, and iCloud Drive off while signed in: the row is not offered, nothing crashes, and signing back in resumes sync.
 - [ ] Find where a parent can delete the game's iCloud data in the iCloud settings, and write the exact path into the privacy policy.
 - [ ] On a desktop release package: with no flag and no `HBM_PROFILE`, nothing listens on port 8086 (`netstat`), and `TracyClient.dll` or the Tracy library is listed in the notices.
-- [ ] Parental gate form checked against the current Apple and Google rules for children's apps.
+- [x] Parental gate form checked against Apple's current rules (10 December 2026, above).
+- [ ] Parental gate form checked against Google's current rules for children's apps.
 
 ## References
 
 - Apple, Kids category: https://developer.apple.com/kids/
+- Apple, App Review Guidelines (1.3, 5.1.4): https://developer.apple.com/app-store/review/guidelines/
+- Apple, setting an age rating and Made for Kids: https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/
 - Google Play, Families policy: https://support.google.com/googleplay/android-developer/answer/9893335
 - Google Play, target audience and content: https://support.google.com/googleplay/android-developer/answer/9867159
 - Apple, Game Center and privacy: https://www.apple.com/legal/privacy/data/en/game-center/

@@ -218,7 +218,7 @@ Diamonds, the party cat, the bonus animal, Say and Write input, skip-ahead for r
 
 | Question | Working answer |
 |---|---|
-| Is Game Center allowed at the target age rating? | Assume yes. Confirm against Apple's Kids Category rules before submission. If not, remove score submission. |
+| Is Game Center allowed at the target age rating? | No Apple rule against it in the Kids Category was found (`COMPLIANCE.md`). If App Review objects, remove score submission. |
 | Is the endless ramp right? | Playtest (M6) |
 | Is the 7 s and 3 s balance right for a 5-year-old on level 1? | Playtest (M6) |
 | Skip-ahead for returning players | Later. No design. |
