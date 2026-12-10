@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The game's own art as SVG, for the icon candidates and the store pictures. Not run by itself.
+"""The game's own art as SVG, for the app icon and the store pictures. Not run by itself.
 
 The heart bomb is drawn with the path data of apps/game/qml/HeartBomb.qml, the star burst with the same sum as
 StarBurst.qml, and the colours are read from Theme.qml. `game_art_drift()` says when a path here is no longer in the game,

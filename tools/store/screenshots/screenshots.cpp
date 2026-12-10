@@ -90,6 +90,27 @@ std::string demo_save()
     player.name_rev = 1;
     player.best = 5480;
     check(record_wallet(player, data.device.id, 61).has_value(), "the demo wallet was refused");
+
+    // Three more players, which makes as many as one device takes. `player` is not used past this point, because
+    // adding to the list can move it.
+    struct Other
+    {
+        const char* id;
+        const char* name;
+        int best;
+        int wallet;
+    };
+    for (const Other& other :
+         {Other{"0001000000000001", "ZIGGY", 6910, 44}, Other{"0002000000000002", "COMET", 4720, 28},
+          Other{"0003000000000003", "PIXEL", 3860, 15}})
+    {
+        check(add_player(data.shared, other.id).has_value(), "a demo player was refused");
+        check(rename_player(data.shared, other.id, other.name).has_value(), "a demo name was refused");
+        Player* added = find_player(data.shared, other.id);
+        check(added != nullptr, "a demo player is missing");
+        added->best = other.best;
+        check(record_wallet(*added, data.device.id, other.wallet).has_value(), "a demo wallet was refused");
+    }
     const auto text = serialise(data);
     check(text.has_value(), "the demo save is not a valid save");
     return *text;
@@ -387,6 +408,21 @@ void scene_top10(const Device& device)
     game.grab(device, "05-top10");
 }
 
+/// WHO'S PLAYING with four players, opened by a tap on the player card of the title.
+void scene_players(const Device& device)
+{
+    Game game(device);
+    wait_ms(600);
+    QObject* card = game.find(QStringLiteral("playerChip"));
+    check(card != nullptr, "no player card on the title");
+    check(QMetaObject::invokeMethod(card, "clicked"), "the player card could not be tapped");
+    game.settle();
+    wait_ms(900);
+    check(game.find(QStringLiteral("playerCard3")) != nullptr, "WHO'S PLAYING does not show four players");
+    game.grab(device, "06-players");
+}
+
+/// The title screen. It is in the plain set only: the listing has no caption for it.
 void scene_title(const Device& device)
 {
     Game game(device);
@@ -415,6 +451,7 @@ int main(int argc, char* argv[])
     scene_alert(device);
     scene_level_clear(device);
     scene_top10(device);
+    scene_players(device);
     scene_title(device);
     return 0;
 }

@@ -102,10 +102,10 @@ The files are in `apps/game/ios/`, applied by `ios.cmake` to the game target.
 | `Assets.xcassets` | The launch colour and the app icon |
 | `verify_game_app.sh` | The check of the built bundle (see above) |
 
-The **app icon is a placeholder**. It is a flat heart with a fuse, drawn by `tools/assets/make_placeholder_icon.py` from a
-formula with no outside art, and the test `game.icon_placeholder` keeps the file equal to the script. The real icon has not
-been designed; a designer's 1024 x 1024 picture (no transparency) replaces `AppIcon-1024.png`, and the script and its test
-are then removed.
+The **app icon** is the heart bomb with its face on the yellow page. `tools/icons/make_icons.py` draws it from the game's
+own art and writes `AppIcon-1024.png` (1024 x 1024, no transparency), along with the Android and website icons. CI does
+not run the script, because it needs Python packages that CI does not install. After a change to the character, the
+colours or the script, run it and commit the files; `python3 tools/icons/make_icons.py --check` says whether they match.
 
 ## What the spike found
 
@@ -332,7 +332,7 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
 | The iCloud sync rules: no payload, a later version, an unreadable payload, a merge that is refused, a write the store does not take, a made-up player, and two devices settling on the same data (players, coins, a rename, a removal, top 10 entries) | Every desktop, in CI | `game.*` tests in `tests/test_cloud_sync.cpp`, over a fake store |
 | The sync in the controller: the gate to turn on, no gate to turn off, no store call of any kind while the switch is off, each trigger, an owed sync running at the next allowed moment, a name pending, the current player removed elsewhere, the coins of another device never booked as spent | Every desktop, in CI | `game.*` tests in `tests/test_cloud_controller.cpp` |
 | The Settings row of iCloud sync and its gate, at both size classes | Every desktop, in CI | `ui.*` tests in `tests/test_ui_cloud.cpp` |
-| The icon equals its script | Every desktop, in CI | `game.icon_placeholder` |
+| The icon files equal the drawing | By hand, not in CI | `python3 tools/icons/make_icons.py --check` |
 | The game compiles and links for a device against static Qt, and the bundle has the right keys, entitlement file, GameKit and none of the forbidden frameworks | A `macos-26` runner | `ios-game-build.yml` |
 | The sound rules: the clips loaded at start-up, volumes, looping, the session activated by the first sound, interruption and reset, a clip that fails to load | Every desktop, in CI | `game.*` tests in `tests/test_clip_audio.cpp`, over a fake host and fake players |
 | The sound files are in the executable, and AVFoundation is linked | A `macos-26` runner | `verify_game_app.sh` |
@@ -352,8 +352,8 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
    `SIGN_IOS_UPLOAD` are in [Releasing](releasing.md).
 2. The **leaderboard** (App Store Connect, the app, Game Center, Leaderboards: a single score, highest first, the best
    score). Put its identifier into `GAME_CENTER_LEADERBOARD_ID`.
-3. The real **app icon** (a 1024 x 1024 picture, no transparency, replacing `AppIcon-1024.png`) and a **privacy policy
-   URL** for App Store Connect (the game collects nothing, and the page says so: [Compliance](COMPLIANCE.md)).
+3. A **privacy policy URL** for App Store Connect (the game collects nothing, and the page says so:
+   [Compliance](COMPLIANCE.md)).
 4. For **iCloud sync**: turn the **iCloud capability with Key-value storage** on for the same App ID, make the App Store
    profile again (one profile can hold Game Center and iCloud, so do both before making it) and set the secret again.
    Until then builds are signed without the entitlement and the Settings row is not offered. Then **review the App

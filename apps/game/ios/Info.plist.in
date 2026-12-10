@@ -26,8 +26,7 @@
          version, so the release workflow gives the number of its run (HEART_BOOM_MATHS_IOS_BUILD_NUMBER). -->
     <key>CFBundleVersion</key>
     <string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
-    <!-- The icon: the AppIcon set of ios/Assets.xcassets, a placeholder that a designer replaces
-         (tools/assets/make_placeholder_icon.py). -->
+    <!-- The icon: the AppIcon set of ios/Assets.xcassets, drawn by tools/icons/make_icons.py. -->
     <key>CFBundleIconName</key>
     <string>AppIcon</string>
     <!-- The game uses no encryption of its own and makes no network request of its own, and what the system gives it is

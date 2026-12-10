@@ -16,7 +16,7 @@ description: "Answer the sum before the heart bomb pops. A free mental arithmeti
 ---
 <section class="icl-hero icl-hero--app"><div class="icl-wrap"><div class="icl-hero__grid">
 <div>
-<img class="icl-hero__icon" src="assets/img/icon.png" width="80" height="80" alt="The icon of Heart Boom Maths: a red heart with a fuse on a yellow square.">
+<img class="icl-hero__icon" src="assets/img/icon.png" width="80" height="80" alt="The icon of Heart Boom Maths: a smiling pink heart bomb with a lit fuse on a yellow square.">
 <h1>Heart Boom Maths</h1>
 <p class="hbm-tagline">Answer the sum before the heart bomb pops.</p>
 <p class="icl-lead">Heart Boom Maths is a free mental arithmetic game for children from 5 to 12 years old. Add and subtract against a timer. If the time gets to zero, the heart bomb pops into a burst of stars.</p>
