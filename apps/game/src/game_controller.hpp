@@ -372,6 +372,9 @@ public:
     [[nodiscard]] int seconds_per_wrong_answer() const;
     [[nodiscard]] int correct_answers() const;
     [[nodiscard]] int question_number() const;
+    /// The number in the view before the command or tick being processed. At `gameOver` it is the question that was on
+    /// screen: the view of a finished game counts only the questions answered.
+    [[nodiscard]] int question_number_before() const;
     [[nodiscard]] QString question_text() const;
     [[nodiscard]] QStringList question_parts() const;
     [[nodiscard]] QList<int> tiles() const;

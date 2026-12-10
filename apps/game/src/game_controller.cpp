@@ -1405,6 +1405,11 @@ int GameController::question_number() const
     return m_Session.view().question_number;
 }
 
+int GameController::question_number_before() const
+{
+    return m_Before.question_number;
+}
+
 QStringList GameController::question_parts() const
 {
     const SessionView& v = m_Session.view();
