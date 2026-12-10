@@ -25,7 +25,7 @@ Iain accepted all twelve proposals from the Implementation Plan. The PRD and the
 |---|---|
 | Gaps G1 to G8 | All eight accepted as suggested below. M0 writes each into the PRD and pins it with a test |
 | Repository layout | The organisation template's: `libs/core` for the rules and `apps/game` for the Qt and QML application, not the handover's five top-level folders |
-| What is published | Neutral documentation is committed and published through GitHub Pages. The design spec, boards and handover notes stay local in `private/`, which Git ignores |
+| What is published | Neutral documentation is committed and published through GitHub Pages. The design spec, boards and handover notes stay local in `private/`, which Git ignores. The publishing part was replaced on 10 Dec 2026 (Hosting, below) |
 
 ## Approved differences from the design boards (15 Nov 2026)
 
@@ -106,6 +106,19 @@ The rules are in `SPEC.md`, Question generation. Every golden replay is regenera
 ## Earlier decisions (7 and 14 Nov)
 
 Alert is the last 10 s of the 60 and gives no extra time. Correct answers keep adding time during the alert. Coins survive the bomb. Wrong answers cost time with clear feedback. When the bomb goes off the game is over, and a new game starts at level 1. 12 levels, then endless mode. Four answer tiles on every level, and a hint removes two wrong ones (removing one is the alternative to playtest). Look is Comic Pop. Name is Heart Boom Maths (first chosen as Star Bomb, then changed because Star Boom was already taken). The bomb is a pink heart (option A on the design canvas) and the explosion is a star burst. The game-over card shows a best score, and a high score earns a typed name on a top 10 that stays on the device. Settings (sound, music) and About exist. Game Center is integrated on Apple devices and assumed allowed at this rating. Target age rating is the lowest in each store. Diamonds, characters and the bonus animal are parked. The ESP32-P4 handheld is v2.
+
+## Hosting (10 Dec 2026)
+
+The project owner asked for a product site for the game, with the playable web version on it, released on its own, the way
+the organisation's other apps do it.
+
+| Item | Decided |
+|---|---|
+| Address | `https://iainchesworthlabs.com/heart-boom-maths/`, with the privacy policy at `privacy/`, support at `support/` and the web version of the game at `app/`. `privacy/` and `support/` never move |
+| Host | The company site (S3 and CloudFront, `icl-site`). GitHub Pages is no longer used |
+| What is public | The landing, privacy and support pages. The developer documentation is read in the repository |
+| When it changes | The branch `site` is what is live. A final release moves it. A change to the pages alone goes to it between releases after the owner approves it. The web game therefore stays at the last final release ([Continuous integration](ci.md#the-site)) |
+| The web game's download | The module is stored gzipped and the page unpacks it, because CloudFront does not compress a file over 10 MB ([Browser build](web.md#size)) |
 
 ## Gaps found while writing this pack
 

@@ -21,7 +21,26 @@
    detached GPG signatures, an SPDX SBOM and build provenance, creates the GitHub Release, and for a
    final release fast-forwards `main` to the tag.
 
-`main` only ever moves by that fast-forward. The docs site is deployed from the push to `main`.
+`main` only ever moves by that fast-forward. A final release then moves the branch `site` to the tag, which publishes
+the site.
+
+## The site
+
+The live site (<https://iainchesworthlabs.com/heart-boom-maths/>) shows the latest **final** release, and the web version
+of the game under `app/` is that release's. After the publish job has made the release, the job `Move the site branch`
+moves `site` to the tag, and `docs.yml` builds the pages and the game of that tag and deploys them. A pre-release (a tag
+with a suffix, such as `v1.0.0-rc.1`) does not move `site`. Check the run of `Docs` that the push to `site` started.
+
+The move is always a fast-forward. Between releases a change to the pages alone can go live without a release
+([Publishing the site between releases](ci.md#publishing-the-site-between-releases)), which puts commits on `site` that the
+tag does not have. The job compares the tag with `site`:
+
+- No branch: it is created at the tagged commit.
+- The tag is ahead of `site`, or the same: `site` moves to the tagged commit.
+- Both have commits the other lacks (after a pages-only publish): a merge commit with the tree of the tag, with `site` and
+  the tag as its parents, and `site` moves to it. The pages published in between are in the tag already, because they came
+  from `develop`.
+- `site` is already past the tag (a re-run of an old release): it is left alone, and the job says so.
 
 ## Verifying a download
 
@@ -100,7 +119,7 @@ What the owner does in Apple's developer portal and App Store Connect, once per 
 6. For the game's Game Center score (not needed for a first TestFlight build): turn the **Game Center** capability on for the
    App ID, make the App Store profile again and set the secret again, create the leaderboard in App Store Connect and put
    its identifier into `GAME_CENTER_LEADERBOARD_ID`. Also still to come before the store, not TestFlight: the real app
-   icon and a privacy policy URL.
+   icon, and the privacy and support pages live at their addresses ([The site](#the-site)).
 7. For iCloud sync (not needed for a first TestFlight build): turn the **iCloud** capability on for the App ID with
    **Key-value storage** ticked (no iCloud Documents or CloudKit), make the App Store profile again (once, after Game Center
    and iCloud are both on) and set the secret again. Then the two-device and child-account tests of `docs/ios.md`.

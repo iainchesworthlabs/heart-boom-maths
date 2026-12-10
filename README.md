@@ -17,4 +17,6 @@ ctest --preset linux-debug
 The Qt application is built when a Qt 6 kit is found (`ICL_QT_ROOT`); without one only the core is built and tested.
 Documentation is in `docs/`. Start with `docs/SPEC.md` for the rules and `docs/building.md` for the build.
 
+The game's site, with the web version of the game, is <https://iainchesworthlabs.com/heart-boom-maths/>.
+
 Licence: GPL-3.0-or-later. Contributions need a DCO sign-off (`git commit -s`).

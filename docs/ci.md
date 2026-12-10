@@ -14,6 +14,9 @@ commit SHA. Dependabot proposes the SHA bump; the pull request also needs
 | Change to what the iOS build reads (a path filter), or a manual run | iOS compile checks (`ios-build.yml` for the stub, `ios-game-build.yml` for the game; not required) |
 | Change to what the Android build reads (a path filter), or a manual run | Android compile check (`android-build.yml`, not required) |
 | Change to what the browser build reads (a path filter), or a manual run | WebAssembly build (`wasm-build.yml`, not required) |
+| Pull request that changes the site | Pages build and checks, and a preview (`docs.yml`, not required) ([The site](#the-site)) |
+| Push to `develop` that changes a site file, or a manual run | Publish the site, after an approval (`publish-site.yml`) |
+| Push to `site` | Guard, build of the pages and the web game, deploy (`docs.yml`) |
 | Nightly | CodeQL (`codeql.yml`), `nightly.yml` (sanitizers, static analysis and the dependency audit, below), and the performance tests (`perf.yml`, not required; also by hand) |
 | Tag `v*` | Release |
 
@@ -118,10 +121,143 @@ per-test JSON, `summary.json` and `summary.csv`. The jobs of `ci.yml` never buil
 the shared test runner's optional `perf` phase finds nothing to run there.
 `wasm-build.yml` is separate for the same reason. Its three jobs build the rules for Node and compare eight games with
 the native build, build the game for the browser and check the site and its size against a budget
-(`WASM_GZIP_BUDGET_BYTES`, a placeholder to confirm), and open the site in Chrome. It installs two Emscripten releases
-(the repository pin for the rules, the one Qt's kit demands for the game) and two Qt kits (desktop for the host tools,
-WebAssembly). `docs/web.md` has the detail. The Project rules job of `ci.yml` also checks that the page template
-reaches nothing outside itself.
+(`gzip-budget-bytes` of the `web-build` action, a placeholder to confirm), and open the site in Chrome. It installs the
+Emscripten release of `.github/toolchain-versions.json` (the one Qt's kit demands) and two Qt kits (desktop for the host
+tools, WebAssembly). The build of the game is the composite action `.github/actions/web-build`, which the publish of the
+site uses too. `docs/web.md` has the detail. The Project rules job of `ci.yml` also checks that the page template
+reaches nothing outside itself, that the public copy keeps the writing rules (`tools/ci/check_ste.py`,
+`docs/writing-style.md`), and that the site is wired the shared way (`tools/tests/test_publish_site.py`).
+
+## The site
+
+<https://iainchesworthlabs.com/heart-boom-maths/> is the project's part of the company site: the landing page, the
+privacy policy at `privacy/`, the support page at `support/`, and the web version of the game at `app/`. The privacy and
+support addresses are in the store listing and the app opens the first, so they never move.
+
+**What it is made of.** `mkdocs.yml` publishes three pages of `docs/` (`index.md`, `privacy.md`, `support.md`); every
+other page is in `exclude_docs` and stays in the repository. The pages use the template `tools/docs/theme/marketing.html`,
+which ships no script, inside the company's header and footer. Those and `icl.css` are a pinned copy of the company kit in
+`tools/docs/site-kit/v1/`. `docs/theme.css` holds the eight colours, and `docs/icl-app.json` is the card the company site
+shows for the game. The words of the landing page come from `docs/site/landing.md`.
+
+**What is checked.** The composite action `.github/actions/docs-site` runs `mkdocs build --strict`, then
+`tools/ci/check_site_kit.py` (the kit is unedited, the palette passes the company's contrast check),
+`tools/ci/check_site_pages.py` (no script, nothing from another host, links and pictures, the words of the copy deck) and
+`tools/ci/check_ste.py`. To look at the site on your computer:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements/docs.txt
+mkdocs serve
+```
+
+**How it goes live.** `docs.yml`, from the branch `site` only:
+
+1. `guard` (the shared `site-guard.yml`) checks that the push changed site files and nothing else, or is a release.
+2. `web` builds the game with `.github/actions/web-build`, or takes it from the cache when nothing it is built from changed.
+3. `assemble` builds the pages and puts the game under `app/`.
+4. `deploy` (the shared `docs-deploy-aws.yml`) syncs the result to `heart-boom-maths/` of the company bucket in
+   `us-east-1` and invalidates CloudFront. It needs the repository secrets `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`,
+   `DOCS_BUCKET` and `DOCS_DISTRIBUTION_ID`; without them it warns and does nothing.
+
+A pull request from this repository gets a preview of the pages at
+`https://iainchesworthlabs.com/_preview/heart-boom-maths/pr-<n>/`.
+
+Two things move `site`, both with the release bot's App token: a final release ([Releasing](releasing.md#the-site)) and
+the workflow below.
+
+### Publishing the site between releases
+
+A release moves `site`, so a fix to a page would wait for the next release. `publish-site.yml` puts a change that touches
+only site files live without a release and without the application CI. The whole flow is the shared one of
+`icl-common-infra` (`docs/using.md`, "Publishing the site between releases"), the same in every repository that has a site.
+
+**The site paths.** `tools/docs/site_paths.json` is the one list of what the pages are made of. The `paths:` of the push
+trigger in `publish-site.yml` is the same list. `tools/tests/test_publish_site.py` fails when the two differ, when a file
+that MkDocs publishes is missing from them, and when they take in the game, its build or a developer page. A new page goes
+in both. The game, the build files, the workflows and the changelog are not site paths, so the web game on the site stays
+at the last release.
+
+**What the workflow does.** A push to `develop` that changes a site path starts it, and so does a run by hand:
+
+```bash
+gh workflow run publish-site.yml --ref develop
+```
+
+1. `plan` lists the files that would change in the job summary. When nothing differs the run ends. While the branch `site`
+   does not exist it says so and does nothing.
+2. `release` waits in the environment `site-release` until the owner approves it, then makes one commit of the site files
+   on top of `site` and pushes it, never forced.
+3. The push starts `docs.yml`.
+
+**A workflow reaches `site` with a release.** A push to `site` runs `docs.yml` as it is on `site`, so a change to
+`docs.yml` or to an action takes effect at the next release, not at the next publish.
+
+### Setting it up
+
+Done once, by the owner, in this order. The agent does none of it.
+
+1. In `icl-site`, add the app to `infra/lib/apps.ts` and deploy the stack:
+   `{ slug: 'heart-boom-maths', repo: 'iainchesworthlabs/heart-boom-maths', repoId: 1457426901, roleName: 'icl-site-deploy-heart-boom-maths', publishRef: 'site' }`.
+2. Customise this repository's OIDC subject claim the way the other apps' are:
+
+   ```bash
+   echo '{"use_default":false,"include_claim_keys":["repo","context","event_name"]}' | gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/actions/oidc/customization/sub --input -
+   ```
+
+3. Set the four secrets from the outputs of the stack (PowerShell):
+
+   ```powershell
+   $o = aws cloudformation describe-stacks --stack-name IclSite --region us-east-1 --query "Stacks[0].Outputs" --output json | ConvertFrom-Json
+   function Out($k) { ($o | Where-Object OutputKey -eq $k).OutputValue }
+   $r = "iainchesworthlabs/heart-boom-maths"
+   Out DeployRoleArnHeartBoomMaths  | gh secret set DOCS_ROLE_ARN --repo $r
+   Out PreviewRoleArnHeartBoomMaths | gh secret set DOCS_PREVIEW_ROLE_ARN --repo $r
+   Out BucketName                   | gh secret set DOCS_BUCKET --repo $r
+   Out DistributionId               | gh secret set DOCS_DISTRIBUTION_ID --repo $r
+   ```
+
+4. Create the environment `site-release` with a required reviewer, **before** the workflows are merged. Without a reviewer
+   the environment does not wait, and the workflow publishes at once (PowerShell):
+
+   ```powershell
+   $id = gh api user --jq .id
+   $body = ConvertTo-Json -Compress -Depth 5 -InputObject @{ reviewers = @(@{ type = "User"; id = [int]$id }); deployment_branch_policy = $null }
+   $body | gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/environments/site-release --input -
+   ```
+
+5. After the merge to `develop`, apply the new `branch-names` ruleset, which lets the branch `site` be created (Git Bash,
+   in the repository):
+
+   ```bash
+   id=$(gh api repos/iainchesworthlabs/heart-boom-maths/rulesets --jq '.[] | select(.name=="branch-names") | .id')
+   gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/rulesets/$id --input .github/rulesets/branch-names.json
+   ```
+
+6. To put the pages up before the first final release (the store listing needs the privacy address), create the branch
+   once by hand; `docs.yml` builds and deploys it, with the web game of that commit. Leave this out and the first final
+   release creates the branch.
+
+   ```bash
+   git fetch origin && git push origin origin/develop:refs/heads/site
+   ```
+
+7. Add the `site-publish-only` ruleset, so that only the release bot moves `site`. Its App id is the one the
+   `main-release-only` ruleset names:
+
+   ```bash
+   repo=iainchesworthlabs/heart-boom-maths
+   main=$(gh api repos/$repo/rulesets --jq '.[] | select(.name=="main-release-only") | .id')
+   app=$(gh api repos/$repo/rulesets/$main --jq '.bypass_actors[] | select(.actor_type=="Integration") | .actor_id')
+   sed "s/\"__RELEASE_BOT_APP_ID__\"/$app/" .github/rulesets/site-publish-only.json | gh api --method POST repos/$repo/rulesets --input -
+   ```
+
+8. Point the repository at the new address and turn GitHub Pages off:
+
+   ```bash
+   gh repo edit iainchesworthlabs/heart-boom-maths --homepage https://iainchesworthlabs.com/heart-boom-maths/
+   gh api --method DELETE repos/iainchesworthlabs/heart-boom-maths/pages
+   ```
 
 ## Run the checks locally
 

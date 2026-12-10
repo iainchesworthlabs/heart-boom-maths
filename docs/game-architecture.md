@@ -503,7 +503,7 @@ Every target builds from one CMake project through presets, named as in the temp
 |---|---|---|---|
 | iPhone and iPad | macOS runner with Xcode, Qt for iOS linked statically | Signed `.ipa` | TestFlight, then App Store |
 | Android | Linux runner with the NDK, `arm64-v8a` and `x86_64` | Signed `.aab` | Play internal testing, then Google Play |
-| Browser | Linux runner with Emscripten, single-threaded Qt build | Static `.html`, `.js` and `.wasm` files | Static host, chosen when the web build is ready. GitHub Pages is the default candidate |
+| Browser | Linux runner with Emscripten, single-threaded Qt build | Static `.html`, `.js` and gzipped `.wasm` files | The project's site, `/heart-boom-maths/app/` (`web.md`) |
 | macOS | macOS runner | Signed and notarised `.dmg` | GitHub Release |
 | Windows | Windows runner with MSVC and `windeployqt` | Zip archive | GitHub Release |
 | Linux | Linux runner | AppImage | GitHub Release |
