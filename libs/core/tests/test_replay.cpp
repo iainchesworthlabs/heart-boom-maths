@@ -225,7 +225,7 @@ TEST_CASE("run_replay calls the observer for every tick and command and rejects 
     replay.tuning = "nonsense";
     const auto failed = run_replay(replay);
     REQUIRE_FALSE(failed.has_value());
-    CHECK(failed.error().find("nonsense") != std::string::npos);
+    CHECK(failed.error().contains("nonsense"));
     CHECK(replay_tuning("defaults") == &Tuning::defaults());
     CHECK(replay_tuning("nonsense") == nullptr);
 }
@@ -280,7 +280,7 @@ TEST_CASE("A bad replay file is refused with the field that is wrong", "[replay]
         INFO(text);
         REQUIRE_FALSE(replay.has_value());
         INFO(replay.error());
-        CHECK(replay.error().find(field) != std::string::npos);
+        CHECK(replay.error().contains(field));
     };
     const auto with = [&](const std::string& rest) { return "{" + good_head + ", " + rest + "}"; };
 

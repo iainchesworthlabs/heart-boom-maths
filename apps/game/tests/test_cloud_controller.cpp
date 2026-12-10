@@ -44,7 +44,7 @@ struct Device
     {
     }
 
-    GameServices make_services()
+    GameServices make_services() noexcept
     {
         GameServices services;
         services.store = &memory;
@@ -125,7 +125,7 @@ struct Device
     [[nodiscard]] SaveData saved() const
     {
         REQUIRE(memory.text().has_value());
-        const ParseResult parsed = parse_save(*memory.text());
+        const ParseResult parsed = parse_save(memory.text().value_or(""));
         REQUIRE(parsed.status == LoadStatus::OK);
         return parsed.data;
     }
@@ -133,7 +133,7 @@ struct Device
     [[nodiscard]] SharedData payload() const
     {
         REQUIRE(cloud.account->text.has_value());
-        const SharedParseResult parsed = parse_shared(*cloud.account->text);
+        const SharedParseResult parsed = parse_shared(cloud.account->text.value_or(""));
         REQUIRE(parsed.status == LoadStatus::OK);
         return parsed.data;
     }
@@ -232,7 +232,7 @@ TEST_CASE("Turning sync on opens the parental gate and sets the switch only when
     const auto account = std::make_shared<CloudAccount>();
     Device device(account, DEVICE_A_BITS, 0x1000);
     GameController& c = device.controller;
-    QSignalSpy settings_spy(&c, &GameController::settingsChanged);
+    const QSignalSpy settings_spy(&c, &GameController::settingsChanged);
 
     c.requestCloudSync(true);
     REQUIRE(c.gate_active());
@@ -267,7 +267,7 @@ TEST_CASE("Turning sync off needs no gate, stops all store use and leaves the cl
     Device device(account, DEVICE_A_BITS, 0x1000);
     GameController& c = device.controller;
     device.turn_on();
-    const std::string in_cloud = *account->text;
+    const std::string in_cloud = account->text.value_or("");
 
     c.requestCloudSync(false);
     CHECK_FALSE(c.gate_active());
@@ -282,7 +282,7 @@ TEST_CASE("Turning sync off needs no gate, stops all store use and leaves the cl
     c.on_application_state(true);
     device.cloud.report_change(); // the handler is gone: nothing listens
     CHECK(device.cloud.calls() == calls);
-    CHECK(*account->text == in_cloud);
+    CHECK(account->text == in_cloud);
 
     // Asking to turn it off again does nothing, and turning it on again needs the gate again.
     c.requestCloudSync(false);
@@ -341,8 +341,8 @@ TEST_CASE("Start-up with the switch on listens and takes what another device sen
 {
     const auto account = std::make_shared<CloudAccount>();
     account->text = payload_with_coins(55);
-    Device device(account, DEVICE_A_BITS, 0x1000, saved_with_sync_on());
-    GameController& c = device.controller;
+    const Device device(account, DEVICE_A_BITS, 0x1000, saved_with_sync_on());
+    const GameController& c = device.controller;
 
     CHECK(c.cloud_sync_enabled());
     CHECK(device.cloud.handlers_installed == 1);
@@ -369,8 +369,8 @@ TEST_CASE("The app becoming active is a trigger", "[integration][cloud]")
 TEST_CASE("The store's change handler is a trigger", "[integration][cloud]")
 {
     const auto account = std::make_shared<CloudAccount>();
-    Device device(account, DEVICE_A_BITS, 0x1000, saved_with_sync_on());
-    GameController& c = device.controller;
+    const Device device(account, DEVICE_A_BITS, 0x1000, saved_with_sync_on());
+    const GameController& c = device.controller;
     const int reads = device.cloud.reads;
 
     account->text = payload_with_coins(12);
@@ -485,15 +485,15 @@ TEST_CASE("The other device's changes reach every property a screen binds to", "
     REQUIRE(other.controller.renamePlayer(other.controller.player_id(), QStringLiteral("BEN")));
     other.play_a_game();
 
-    Device device(account, DEVICE_A_BITS, 0x1000, saved_with_sync_on());
-    GameController& c = device.controller;
+    const Device device(account, DEVICE_A_BITS, 0x1000, saved_with_sync_on());
+    const GameController& c = device.controller;
     // Start-up already took it; ask for the change once more after the other device moves on.
     const qint64 wallet_then = c.wallet();
     other.play_a_game();
-    QSignalSpy players_spy(&c, &GameController::playersChanged);
-    QSignalSpy wallet_spy(&c, &GameController::walletChanged);
-    QSignalSpy top_spy(&c, &GameController::topScoresChanged);
-    QSignalSpy run_spy(&c, &GameController::savedRunChanged);
+    const QSignalSpy players_spy(&c, &GameController::playersChanged);
+    const QSignalSpy wallet_spy(&c, &GameController::walletChanged);
+    const QSignalSpy top_spy(&c, &GameController::topScoresChanged);
+    const QSignalSpy run_spy(&c, &GameController::savedRunChanged);
 
     device.cloud.report_change();
     CHECK(c.wallet() > wallet_then);
@@ -614,7 +614,7 @@ TEST_CASE("The current player removed on another device is replaced when the cha
     REQUIRE(b.controller.submitGate(QString::number(make_gate_challenge(GATE_SEED).number)));
     REQUIRE(find_player(b.payload(), second.toStdString())->removed);
 
-    QSignalSpy players_spy(&a.controller, &GameController::playersChanged);
+    const QSignalSpy players_spy(&a.controller, &GameController::playersChanged);
     a.cloud.report_change();
     CHECK(a.controller.player_id() == QStringLiteral("first"));
     CHECK(a.controller.players().size() == 1);
@@ -631,7 +631,7 @@ TEST_CASE("A payload from a later build is left alone and the game plays on", "[
     device.turn_on();
     device.play_a_game();
     CHECK(device.cloud.writes == 0);
-    CHECK(*account->text == R"({"version":99,"shared":{"from":"a later build"}})");
+    CHECK(account->text == R"({"version":99,"shared":{"from":"a later build"}})");
     CHECK(device.controller.wallet() > 0);
 }
 
@@ -666,7 +666,7 @@ TEST_CASE("Signing out of iCloud takes the row away, and signing back in resumes
     Device device(account, DEVICE_A_BITS, 0x1000, saved_with_sync_on());
     GameController& c = device.controller;
     REQUIRE(c.cloud_sync_enabled());
-    QSignalSpy settings_spy(&c, &GameController::settingsChanged);
+    const QSignalSpy settings_spy(&c, &GameController::settingsChanged);
 
     device.cloud.set_available(false);
     c.on_application_state(false);
@@ -701,7 +701,7 @@ TEST_CASE("The controller stops listening when it goes away", "[integration][clo
     services.clock = &clock;
     services.cloud = &cloud;
     {
-        GameController controller(services);
+        const GameController controller(services);
         REQUIRE(cloud.handlers_installed == 1);
         REQUIRE(static_cast<bool>(cloud.handler));
     }

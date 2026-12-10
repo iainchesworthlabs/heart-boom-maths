@@ -40,29 +40,29 @@ public:
     /// Registers the handler; an empty one removes it. The first non-empty handler is what starts the store listening
     /// for changes from other devices, and an empty one stops it. A call that was already queued may still arrive after
     /// the handler was removed, so the caller must tolerate that.
-    virtual void set_change_handler(ChangeHandler handler) = 0;
+    virtual void set_change_handler(ChangeHandler handler) noexcept = 0;
 };
 
 /// The store of every platform without iCloud, and the default of a controller that is handed none. Never available.
 class NullCloudStore final : public CloudStore
 {
 public:
-    [[nodiscard]] bool available() const override
+    [[nodiscard]] bool available() const noexcept override
     {
         return false;
     }
 
-    [[nodiscard]] std::optional<std::string> read() override
+    [[nodiscard]] std::optional<std::string> read() noexcept override
     {
         return std::nullopt;
     }
 
-    bool write(std::string_view) override
+    bool write(std::string_view) noexcept override
     {
         return false;
     }
 
-    void set_change_handler(ChangeHandler) override {}
+    void set_change_handler(ChangeHandler) noexcept override {}
 };
 
 } // namespace heart_boom_maths::game

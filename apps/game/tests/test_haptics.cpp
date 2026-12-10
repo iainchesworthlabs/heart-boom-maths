@@ -23,14 +23,14 @@ constexpr std::array<HapticId, 9> ALL_IDS = {
     HapticId::ALERT, HapticId::LEVEL_CLEAR, HapticId::WIN,   HapticId::BOOM,
 };
 
-Event make(EventKind kind)
+constexpr Event make(EventKind kind) noexcept
 {
     Event e;
     e.kind = kind;
     return e;
 }
 
-Event game_over(GameOverReason reason)
+constexpr Event game_over(GameOverReason reason) noexcept
 {
     Event e = make(EventKind::GAME_OVER);
     e.reason = reason;

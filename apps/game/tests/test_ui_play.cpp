@@ -44,7 +44,7 @@ struct AlertTheme
 
 AlertTheme alert_theme()
 {
-    auto h = QmlHarness::from_source(R"(
+    const auto h = QmlHarness::from_source(R"(
 import QtQuick
 import HeartBoomMaths
 Item {
@@ -55,8 +55,8 @@ Item {
     property int cornerRegular: Theme.alertCornerRegular
 }
 )",
-                                     QSize{10, 10});
-    QObject* host = h.root();
+                                           QSize{10, 10});
+    const QObject* host = h.root();
     return {property_of(host, "line").toInt(), property_of(host, "lineRounded").toInt(),
             property_of(host, "cornerCompact").toInt(), property_of(host, "cornerRegular").toInt()};
 }
@@ -101,7 +101,7 @@ struct Shell
 
     [[nodiscard]] bool visible(const char* name) const
     {
-        QQuickItem* item = h.find_item(QLatin1String(name));
+        const QQuickItem* item = h.find_item(QLatin1String(name));
         return item != nullptr && item->isVisible();
     }
 
@@ -160,7 +160,7 @@ TEST_CASE("The play screen shows the question, four tiles and the stats in every
                                              Arrangement{"tablet", TABLET, "portrait", false, 96},
                                              Arrangement{"desktop", DESKTOP, "landscape", true, 96});
     CAPTURE(arrangement.name);
-    Shell s(arrangement.size);
+    const Shell s(arrangement.size);
     QObject* play = s.h.find("playScreen");
     REQUIRE(play != nullptr);
     CHECK(property_of(play, "mode").toString() == arrangement.mode);
@@ -230,7 +230,7 @@ TEST_CASE("The digits of the question and its slot share one centre line at ever
     const Arrangement arrangement =
         GENERATE(Arrangement{"phone", PHONE}, Arrangement{"tablet", TABLET}, Arrangement{"desktop", DESKTOP});
     CAPTURE(arrangement.name);
-    Shell s(arrangement.size);
+    const Shell s(arrangement.size);
     QQuickItem* card = s.h.find_item("questionCard");
     QQuickItem* slot = s.h.find_item("questionSlot");
     REQUIRE(card != nullptr);
@@ -241,7 +241,7 @@ TEST_CASE("The digits of the question and its slot share one centre line at ever
     int terms = 0;
     while (!pending.empty())
     {
-        QQuickItem* item = pending.back();
+        const QQuickItem* item = pending.back();
         pending.pop_back();
         for (QQuickItem* child : item->childItems())
         {
@@ -427,7 +427,7 @@ namespace
 /// The window-sized rectangle an item covers, in scene coordinates.
 QRectF scene_rect(const QQuickItem* item)
 {
-    return QRectF(item->mapToScene(QPointF(0, 0)), QSizeF(item->width(), item->height()));
+    return {item->mapToScene(QPointF(0, 0)), QSizeF(item->width(), item->height())};
 }
 
 } // namespace
@@ -453,9 +453,9 @@ TEST_CASE("The alert frame and the streak flash cover the whole window while the
     REQUIRE(s.rig.controller.alert());
 
     const QRectF window(QPointF(0, 0), QSizeF(c.size));
-    const QRectF safe(
-        QPointF(c.margins.left, c.margins.top),
-        QSizeF(c.size.width() - c.margins.left - c.margins.right, c.size.height() - c.margins.top - c.margins.bottom));
+    const QRectF safe(QPointF(c.margins.left, c.margins.top),
+                      QSizeF(static_cast<qreal>(c.size.width()) - c.margins.left - c.margins.right,
+                             static_cast<qreal>(c.size.height()) - c.margins.top - c.margins.bottom));
     QQuickItem* edge = s.h.find_item("alertEdge");
     QQuickItem* flash = s.h.find_item("streakFlash");
     QQuickItem* play = s.h.find_item("playScreen");
@@ -476,7 +476,8 @@ TEST_CASE("The alert frame and the streak flash cover the whole window while the
     const bool rounded = c.margins.bottom > 0;
     const int line = rounded ? theme.line_rounded : theme.line;
     const bool compact = std::min(c.size.width(), c.size.height()) < 600;
-    const qreal radius = rounded ? (compact ? theme.corner_compact : theme.corner_regular) : 0;
+    const int corner = compact ? theme.corner_compact : theme.corner_regular;
+    const qreal radius = rounded ? corner : 0;
     CHECK(property_of(edge, "radius").toReal() == radius);
     CHECK(border_width(edge) == line);
     CHECK(property_of(edge, "color").value<QColor>().alpha() == 0);
@@ -514,7 +515,7 @@ TEST_CASE("The alert frame and the streak flash cover the whole window while the
     CHECK(reddish(last_x, last_y) == !rounded);
 
     // Neither takes a tap, a key or a screen reader's attention, and a tap through them reaches the tile below.
-    for (QQuickItem* item : {edge, flash})
+    for (const QQuickItem* item : {edge, flash})
     {
         CHECK_FALSE(item->isEnabled());
         CHECK(item->acceptedMouseButtons() == Qt::NoButton);
@@ -594,7 +595,7 @@ TEST_CASE("In the alert nothing of the play column overlaps another part, at eve
     { return s.h.find_item(QLatin1String(name))->mapToScene(QPointF(0, 0)).y(); };
     const auto bottom_of = [&](const char* name)
     {
-        QQuickItem* item = s.h.find_item(QLatin1String(name));
+        const QQuickItem* item = s.h.find_item(QLatin1String(name));
         return item->mapToScene(QPointF(0, item->height())).y();
     };
     const bool wide = size.width() >= 600 && size.width() >= size.height();
@@ -622,7 +623,7 @@ TEST_CASE("In the alert nothing of the play column overlaps another part, at eve
         CHECK(bottom_of("questionCard") <= top_of("tile0") + 0.5);
     }
     // The card keeps room for its question, and the tiles are inside the window.
-    QQuickItem* card = s.h.find_item("questionCard");
+    const QQuickItem* card = s.h.find_item("questionCard");
     CHECK(card->height() > property_of(card, "contentHeight").toDouble());
     CHECK(bottom_of("tile2") <= size.height() + 0.5);
     CHECK(bottom_of("tile3") <= size.height() + 0.5);
@@ -791,8 +792,8 @@ TEST_CASE("In an endless level the time gained hangs clear of the question card"
     QTest::qWait(400); // the tag pops in
 
     QQuickItem* gain = s.h.find_item("timeGain");
-    QQuickItem* fuse = s.h.find_item("fuseBar");
-    QQuickItem* card = s.h.find_item("questionCard");
+    const QQuickItem* fuse = s.h.find_item("fuseBar");
+    const QQuickItem* card = s.h.find_item("questionCard");
     REQUIRE(gain != nullptr);
     REQUIRE(gain->isVisible());
     // The tag sits 5 under the bar, and the card is at least 30 under the bar: the tag is whole above it.
@@ -807,7 +808,7 @@ TEST_CASE("In an endless level the time gained hangs clear of the question card"
 TEST_CASE("The window can change from a phone to a desktop shape while playing", "[ui][play][resize]")
 {
     Shell s(PHONE);
-    QObject* play = s.h.find("playScreen");
+    const QObject* play = s.h.find("playScreen");
     REQUIRE(property_of(play, "mode").toString() == "compact");
 
     s.h.resize(DESKTOP);
@@ -830,7 +831,7 @@ TEST_CASE("Screenshots of the play screen for the hand check against the boards"
 
     struct Size
     {
-        const char* name;
+        const char* name = nullptr;
         QSize size;
     };
     for (const Size& size : {Size{"phone", PHONE}, Size{"tablet", TABLET}, Size{"desktop", DESKTOP}})
@@ -939,10 +940,10 @@ TEST_CASE("Screenshots of the alert frame at the window edge", "[.][screenshots]
     }
     struct Shot
     {
-        const char* file;
+        const char* file = nullptr;
         QSize size;
         Margins margins;
-        int mask_radius; // 0: no mask
+        int mask_radius = 0; // 0: no mask
     };
     const Shot shots[] = {
         {"alert-frame-390x844-phone-margins", PHONE, PHONE_MARGINS, 0},

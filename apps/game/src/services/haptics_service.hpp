@@ -46,18 +46,18 @@ public:
 class NullHapticsService final : public HapticsService
 {
 public:
-    [[nodiscard]] bool available() const override
+    [[nodiscard]] bool available() const noexcept override
     {
         return false;
     }
 
-    void play(HapticId) override {}
+    void play(HapticId) noexcept override {}
 
-    void set_enabled(bool) override {}
+    void set_enabled(bool) noexcept override {}
 
-    void suspend() override {}
+    void suspend() noexcept override {}
 
-    void resume() override {}
+    void resume() noexcept override {}
 };
 
 } // namespace heart_boom_maths::game

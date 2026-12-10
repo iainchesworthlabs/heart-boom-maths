@@ -10,6 +10,11 @@
 # Left out on purpose:
 #   bugprone-easily-swappable-parameters   every function that takes two ints; the types are the project's, the order is
 #                                          covered by the tests
+#   bugprone-signed-bitwise                arrived with clang-tidy 23 through bugprone-*. It reports every shift and mask
+#                                          with a plain literal, the unsigned arithmetic of the PRNG and the hash included;
+#                                          UBSan checks the shifts that could go wrong
+#   portability-avoid-pragma-once          every header uses #pragma once; include guards would be three preprocessor
+#                                          directives each, and that count may not rise (AGENTS.md)
 #   cppcoreguidelines-avoid-magic-numbers, readability-magic-numbers
 #                                          numbers live in libs/core/data/tuning.json and the PRD tables, and a test
 #                                          states its expected value as a literal on purpose
@@ -33,6 +38,7 @@ Checks: >-
   -*,
   bugprone-*,
   -bugprone-easily-swappable-parameters,
+  -bugprone-signed-bitwise,
   cert-err33-c,
   cert-err58-cpp,
   cert-flp30-c,
@@ -85,6 +91,7 @@ Checks: >-
   performance-*,
   -performance-enum-size,
   portability-*,
+  -portability-avoid-pragma-once,
   readability-avoid-nested-conditional-operator,
   readability-avoid-return-with-void-value,
   readability-braces-around-statements,

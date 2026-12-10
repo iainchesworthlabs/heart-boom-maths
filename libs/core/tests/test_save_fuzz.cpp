@@ -203,8 +203,9 @@ SaveData rich_data()
     data.shared.players.push_back(Player{.id = "00000000000000ff", .removed = true});
     for (int i = 0; i < 10; ++i)
     {
-        data.shared.top10.push_back(
-            {"PLAYER " + std::string(1, static_cast<char>('A' + i)), 10000 - i * 7, data.device.id, i + 1});
+        data.shared.top10.push_back({"PLAYER " + std::string(1, static_cast<char>('A' + i)),
+                                     std::int64_t{10000} - static_cast<std::int64_t>(i) * 7, data.device.id,
+                                     static_cast<std::int64_t>(i) + 1});
     }
     data.device.run = std::vector<std::int64_t>{3, 1, 400, -9, 9223372036854775807, 0, 12, 12, 12};
     data.device.run_player = "first";
@@ -328,24 +329,30 @@ TEST_CASE("every prefix of a payload is handled", "[property][fuzz][save]")
     REQUIRE(parse_shared(text).status == LoadStatus::OK);
 }
 
+namespace
+{
+
+void require_damaged_payload(const std::string& text)
+{
+    const SharedParseResult result = parse_shared(text);
+    REQUIRE(result.status == LoadStatus::DAMAGED);
+    check_shared_result(result);
+}
+
+} // namespace
+
 TEST_CASE("hostile payload shapes are refused quickly", "[unit][fuzz][save]")
 {
-    const auto damaged = [](const std::string& text)
-    {
-        const SharedParseResult result = parse_shared(text);
-        REQUIRE(result.status == LoadStatus::DAMAGED);
-        check_shared_result(result);
-    };
-    damaged(std::string(200000, '['));
-    damaged(std::string(200000, '{'));
-    damaged("{\"version\":2,\"shared\":{\"players\":[" + std::string(300000, '1') + "]}}");
-    damaged("{\"version\":2,\"shared\":{\"players\":[{\"name\":\"" + std::string(100000, 'A') + "\"}]}}");
-    std::string players = "{\"version\":2,\"shared\":{\"players\":[";
+    require_damaged_payload(std::string(200000, '['));
+    require_damaged_payload(std::string(200000, '{'));
+    require_damaged_payload(R"({"version":2,"shared":{"players":[)" + std::string(300000, '1') + "]}}");
+    require_damaged_payload(R"({"version":2,"shared":{"players":[{"name":")" + std::string(100000, 'A') + "\"}]}}");
+    std::string players = R"({"version":2,"shared":{"players":[)";
     for (int i = 0; i < 20000; ++i)
     {
         players += i == 0 ? "{}" : ",{}";
     }
-    damaged(players + "]}}");
+    require_damaged_payload(players + "]}}");
 }
 
 TEST_CASE("hostile shapes are refused quickly", "[unit][fuzz][save]")
@@ -367,12 +374,12 @@ TEST_CASE("hostile shapes are refused quickly", "[unit][fuzz][save]")
         }
         damaged(deep);
     }
-    damaged("{\"version\":1,\"run\":[" + std::string(300000, '1') + "]}");
-    damaged("{\"version\":2,\"device\":{\"run\":[" + std::string(300000, '1') + "]}}");
-    damaged("{\"version\":1,\"coins\":0,\"name\":\"" + std::string(100000, 'A') + "\"}");
-    damaged("{\"version\":2,\"shared\":{\"players\":[{\"name\":\"" + std::string(100000, 'A') + "\"}]}}");
+    damaged(R"({"version":1,"run":[)" + std::string(300000, '1') + "]}");
+    damaged(R"({"version":2,"device":{"run":[)" + std::string(300000, '1') + "]}}");
+    damaged(R"({"version":1,"coins":0,"name":")" + std::string(100000, 'A') + "\"}");
+    damaged(R"({"version":2,"shared":{"players":[{"name":")" + std::string(100000, 'A') + "\"}]}}");
     {
-        std::string wide = "{\"version\":1,\"top10\":[";
+        std::string wide = R"({"version":1,"top10":[)";
         for (int i = 0; i < 20000; ++i)
         {
             wide += i == 0 ? "{}" : ",{}";
@@ -381,13 +388,13 @@ TEST_CASE("hostile shapes are refused quickly", "[unit][fuzz][save]")
     }
     {
         // Thousands of players and thousands of coin entries are refused before any of them is read.
-        std::string players = "{\"version\":2,\"shared\":{\"players\":[";
+        std::string players = R"({"version":2,"shared":{"players":[)";
         for (int i = 0; i < 20000; ++i)
         {
             players += i == 0 ? "{}" : ",{}";
         }
         damaged(players + "]}}");
-        std::string coins = "{\"version\":2,\"shared\":{\"players\":[{\"coins\":[";
+        std::string coins = R"({"version":2,"shared":{"players":[{"coins":[)";
         for (int i = 0; i < 20000; ++i)
         {
             coins += i == 0 ? "{}" : ",{}";

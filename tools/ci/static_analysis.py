@@ -56,7 +56,10 @@ GENERATED = re.compile(r"(^|/)(build|_deps|vcpkg_installed|\.icl-infra)/|(^|/)(m
 def normalise(path: str, root: Path) -> str | None:
     """The path relative to the repository root with forward slashes, or None when the file is not ours."""
     path = path.strip().replace("\\", "/")
-    root_text = str(root.resolve()).replace("\\", "/").rstrip("/")
+    # A root with a drive letter is already absolute, but a POSIX host does not know that and would put the current
+    # directory in front of it: the self-test reads an MSVC log on Linux.
+    windows_root = re.match(r"^[A-Za-z]:/", root.as_posix()) and not root.is_absolute()
+    root_text = (root.as_posix() if windows_root else str(root.resolve())).replace("\\", "/").rstrip("/")
     if path.lower().startswith(root_text.lower() + "/"):
         path = path[len(root_text) + 1 :]
     elif re.match(r"^(?:[A-Za-z]:)?/", path):

@@ -164,7 +164,7 @@ TEST_CASE("The leaderboard identifier is the one given, and a placeholder by def
     REQUIRE(log->submitted.size() == 1);
     CHECK(log->submitted.front().second == "example.board");
 
-    CHECK(GAME_CENTER_LEADERBOARD_ID.find("placeholder") != std::string_view::npos);
+    CHECK(GAME_CENTER_LEADERBOARD_ID.contains("placeholder"));
 }
 
 TEST_CASE("Turning the switch off ends submission, and a late answer does not undo it", "[unit][game_center]")

@@ -30,9 +30,10 @@ namespace
 /// The one key. Well under the 64 bytes Apple's design guide allows for a key.
 NSString* const PAYLOAD_KEY = @"hbm.shared.v2";
 
-/// Whether the bundle was built asking for the key-value store entitlement. CMake gives the target HBM_ICLOUD_ENTITLED=1 or
-/// 0 from HEART_BOOM_MATHS_IOS_ICLOUD (ios/ios.cmake). Apple requires the entitlement to use the store, so without it the
-/// Settings switch must not be offered. A value and not a condition: no platform #if is involved.
+/// Whether the bundle was built asking for the key-value store entitlement. CMake gives the target
+/// HBM_ICLOUD_ENTITLED=1 or 0 from HEART_BOOM_MATHS_IOS_ICLOUD (ios/ios.cmake). Apple requires the entitlement to use
+/// the store, so without it the Settings switch must not be offered. A value and not a condition: no platform #if is
+/// involved.
 constexpr bool ENTITLED = HBM_ICLOUD_ENTITLED != 0;
 
 /// What the observer block shares with the backend. Used on the main thread only.
@@ -54,8 +55,8 @@ public:
     [[nodiscard]] bool available() const override
     {
         // The bundle asked for the entitlement, and an iCloud account is signed in. ubiquityIdentityToken is nil when
-        // iCloud is unavailable or nobody is logged in; Apple says reading it is fast and may be done on the main thread,
-        // and it does not read the store.
+        // iCloud is unavailable or nobody is logged in; Apple says reading it is fast and may be done on the main
+        // thread, and it does not read the store.
         if (!ENTITLED)
         {
             return false;
@@ -93,7 +94,7 @@ public:
         return true;
     }
 
-    void set_change_handler(ChangeHandler handler) override
+    void set_change_handler(ChangeHandler handler) noexcept override
     {
         const bool wanted = static_cast<bool>(handler);
         m_Shared->handler = std::move(handler);

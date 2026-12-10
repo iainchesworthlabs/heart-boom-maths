@@ -36,7 +36,7 @@ struct Rig
     {
     }
 
-    GameServices make_services(MemorySaveStore& memory)
+    GameServices make_services(MemorySaveStore& memory) noexcept
     {
         GameServices services;
         services.store = &memory;
@@ -61,7 +61,7 @@ struct Rig
             {
                 return id_override();
             }
-            return id_draws++ == 0 ? FIRST_ID_BITS : SECOND_ID_BITS + static_cast<std::uint64_t>(id_draws - 2);
+            return id_draws++ == 0 ? FIRST_ID_BITS : SECOND_ID_BITS + (static_cast<std::uint64_t>(id_draws) - 2);
         };
         return options;
     }
@@ -162,7 +162,7 @@ TEST_CASE("The settings and the wallet in the save reach the game and the servic
     data.device.game_center = true;
     give_top10(data, {{"ADA", 900}, {"BEN", 500}});
     MemorySaveStore memory(*serialise(data));
-    Rig rig(memory, true);
+    const Rig rig(memory, true);
     CHECK(rig.controller.wallet() == 40);
     CHECK(rig.controller.session_view().won_once);
     CHECK_FALSE(rig.controller.sound_enabled());
@@ -184,7 +184,7 @@ TEST_CASE("Starting a game shows the first question as the child reads it", "[in
     int questions = 0;
     QObject::connect(&c, &GameController::levelStarted, [&](int level) { level_started += level; });
     QObject::connect(&c, &GameController::questionShown, [&](int) { ++questions; });
-    QSignalSpy state_spy(&c, &GameController::stateChanged);
+    const QSignalSpy state_spy(&c, &GameController::stateChanged);
 
     c.startGame();
     CHECK(c.state() == State::Playing);
@@ -255,7 +255,7 @@ TEST_CASE("Real time becomes whole ticks", "[integration][controller]")
     Rig rig(memory);
     GameController& c = rig.controller;
     c.startGame();
-    QSignalSpy time_spy(&c, &GameController::timeChanged);
+    const QSignalSpy time_spy(&c, &GameController::timeChanged);
 
     rig.clock.advance_ms(49);
     c.advance_time();
@@ -310,8 +310,8 @@ TEST_CASE("A right and a wrong answer move the score, the timer and the sounds",
     QObject::connect(&c, &GameController::answerCorrect,
                      [&](int, int points, int, int, int, int, bool, int) { right_points = points; });
     QObject::connect(&c, &GameController::answerWrong, [&](int, int, int lost, int) { wrong_lost = lost; });
-    QSignalSpy points_spy(&c, &GameController::pointsChanged);
-    QSignalSpy question_spy(&c, &GameController::questionChanged);
+    const QSignalSpy points_spy(&c, &GameController::pointsChanged);
+    const QSignalSpy question_spy(&c, &GameController::questionChanged);
 
     rig.answer_right();
     CHECK(right_points == 10);
@@ -369,7 +369,7 @@ TEST_CASE("A hint costs coins, removes tiles and whooshes", "[integration][contr
                          removed = removed_tiles;
                          cost = price;
                      });
-    QSignalSpy removed_spy(&c, &GameController::removedTilesChanged);
+    const QSignalSpy removed_spy(&c, &GameController::removedTilesChanged);
     c.useHint();
     CHECK(c.wallet() == 8);
     CHECK(cost == 2);
@@ -388,7 +388,7 @@ TEST_CASE("A cleared level shows its card and saves the wallet", "[integration][
     c.startGame();
     int cleared = 0;
     QObject::connect(&c, &GameController::levelCleared, [&] { ++cleared; });
-    QSignalSpy card_spy(&c, &GameController::levelClearChanged);
+    const QSignalSpy card_spy(&c, &GameController::levelClearChanged);
 
     rig.play_level_right();
     CHECK(c.state() == State::LevelClear);
@@ -550,7 +550,7 @@ TEST_CASE("QUIT on the pause screen ends the game and offers the name entry once
     CHECK(rig.audio.count(SoundId::CARTOON_POP) == 1);
 
     REQUIRE(c.name_entry_pending());
-    QSignalSpy top_spy(&c, &GameController::topScoresChanged);
+    const QSignalSpy top_spy(&c, &GameController::topScoresChanged);
     CHECK(c.normaliseName(QStringLiteral("ada lovelace 1!")) == QStringLiteral("ADA LOVELACE"));
     CHECK(c.saveName(QString()) == 0); // an empty name does not save
     CHECK(c.name_entry_pending());
@@ -680,7 +680,7 @@ TEST_CASE("CONTINUE restores the paused run once", "[integration][controller]")
     GameController& c = second.controller;
     CHECK(c.state() == State::Idle);
     CHECK(c.has_saved_run());
-    QSignalSpy run_spy(&c, &GameController::savedRunChanged);
+    const QSignalSpy run_spy(&c, &GameController::savedRunChanged);
 
     REQUIRE(c.continueGame());
     CHECK(c.state() == State::Paused); // the pause screen: nothing runs until RESUME
@@ -762,7 +762,7 @@ TEST_CASE("The settings save at once and reach the audio service", "[integration
     MemorySaveStore memory;
     Rig rig(memory);
     GameController& c = rig.controller;
-    QSignalSpy spy(&c, &GameController::settingsChanged);
+    const QSignalSpy spy(&c, &GameController::settingsChanged);
 
     c.setSoundEnabled(false);
     CHECK_FALSE(rig.audio.effects_enabled);
@@ -782,9 +782,9 @@ TEST_CASE("A link opens only after the grown-up types the number back", "[integr
     MemorySaveStore memory;
     Rig rig(memory);
     GameController& c = rig.controller;
-    QSignalSpy gate_spy(&c, &GameController::gateChanged);
-    QSignalSpy failed_spy(&c, &GameController::gateFailed);
-    QSignalSpy passed_spy(&c, &GameController::gatePassed);
+    const QSignalSpy gate_spy(&c, &GameController::gateChanged);
+    const QSignalSpy failed_spy(&c, &GameController::gateFailed);
+    const QSignalSpy passed_spy(&c, &GameController::gatePassed);
 
     CHECK_FALSE(c.requestLink(QStringLiteral("http://example.org/plain")));
     CHECK_FALSE(c.requestLink(QStringLiteral("file:///etc/passwd")));
@@ -1012,7 +1012,7 @@ TEST_CASE("The saved run says its level and the time left for the title screen",
     CHECK(level == 2);
 
     Rig second(memory);
-    QSignalSpy spy(&second.controller, &GameController::savedRunChanged);
+    const QSignalSpy spy(&second.controller, &GameController::savedRunChanged);
     const QVariantMap saved_run = second.controller.saved_run();
     CHECK(saved_run.value(QStringLiteral("level")).toInt() == level);
     CHECK(saved_run.value(QStringLiteral("secondsLeft")).toInt() == seconds);
@@ -1032,7 +1032,7 @@ TEST_CASE("A saved run the core would refuse shows no caption", "[integration][c
     SaveData data;
     give_run(data, {1, 2, 3});
     MemorySaveStore memory(*serialise(data));
-    Rig rig(memory);
+    const Rig rig(memory);
     CHECK(rig.controller.has_saved_run());
     CHECK(rig.controller.saved_run().isEmpty());
 }
@@ -1081,7 +1081,7 @@ TEST_CASE("The two addresses About opens are https and written once", "[integrat
 TEST_CASE("The title tagline numbers come from the tuning", "[integration][controller]")
 {
     MemorySaveStore memory;
-    Rig rig(memory);
+    const Rig rig(memory);
     CHECK(rig.controller.first_level_questions() == Tuning::defaults().questions_per_level);
     CHECK(rig.controller.first_level_seconds() == Tuning::defaults().level_seconds);
 }
@@ -1179,7 +1179,7 @@ TEST_CASE("The win says what it paid, and nothing when the bonus was paid before
     MemorySaveStore memory;
     {
         Rig first(memory);
-        QSignalSpy bonus_spy(&first.controller, &GameController::winBonusChanged);
+        const QSignalSpy bonus_spy(&first.controller, &GameController::winBonusChanged);
         CHECK(first.controller.campaign_levels() == 12);
         win(first);
         REQUIRE(first.controller.state() == State::Won);
@@ -1244,7 +1244,7 @@ TEST_CASE("SAVE needs a letter and SKIP drops the entry but keeps the player's b
     c.quit();
     REQUIRE(c.name_entry_pending());
     CHECK(c.new_best());
-    QSignalSpy entry_spy(&c, &GameController::nameEntryChanged);
+    const QSignalSpy entry_spy(&c, &GameController::nameEntryChanged);
     c.skipName();
     // The entry is not in the list, but every finished game counts towards the player's best, so the score is still a
     // new best (SPEC, Players).
@@ -1534,7 +1534,7 @@ TEST_CASE("Haptics are on by default, reach the service and are available where 
           "[integration][haptics]")
 {
     MemorySaveStore memory;
-    Rig rig(memory);
+    const Rig rig(memory);
     CHECK(rig.controller.haptics_enabled());
     CHECK(rig.controller.haptics_available());
     CHECK(rig.haptics.enabled);
@@ -1586,7 +1586,7 @@ TEST_CASE("A device that cannot make haptics reports them unavailable but keeps 
     services.haptics = &haptics;
     services.links = &links;
     services.clock = &clock;
-    GameController c(services);
+    const GameController c(services);
     CHECK_FALSE(c.haptics_available());
     CHECK(c.haptics_enabled());
 }
@@ -1595,7 +1595,7 @@ TEST_CASE("A save from before haptics turns them on, and one that turned them of
           "[integration][haptics]")
 {
     MemorySaveStore older(R"({"version":1,"coins":5,"won_once":false,"sound":true,"music":true,"top10":[]})");
-    Rig first(older);
+    const Rig first(older);
     CHECK(first.controller.haptics_enabled());
     CHECK(first.haptics.enabled);
     CHECK(first.controller.wallet() == 5);
@@ -1603,7 +1603,7 @@ TEST_CASE("A save from before haptics turns them on, and one that turned them of
     SaveData data;
     data.device.haptics = false;
     MemorySaveStore off(*serialise(data));
-    Rig second(off);
+    const Rig second(off);
     CHECK_FALSE(second.controller.haptics_enabled());
     CHECK_FALSE(second.haptics.enabled);
 }
@@ -1613,7 +1613,7 @@ TEST_CASE("The haptics switch saves at once and survives a restart", "[integrati
     MemorySaveStore memory;
     {
         Rig rig(memory);
-        QSignalSpy spy(&rig.controller, &GameController::settingsChanged);
+        const QSignalSpy spy(&rig.controller, &GameController::settingsChanged);
         rig.controller.setHapticsEnabled(false);
         CHECK_FALSE(rig.controller.haptics_enabled());
         CHECK_FALSE(rig.haptics.enabled);
@@ -1632,7 +1632,7 @@ TEST_CASE("The haptics switch saves at once and survives a restart", "[integrati
         again.controller.setHapticsEnabled(true);
         CHECK(saved(memory).device.haptics);
     }
-    Rig third(memory);
+    const Rig third(memory);
     CHECK(third.controller.haptics_enabled());
 }
 
@@ -1971,7 +1971,7 @@ TEST_CASE("The best score on the title is the current player's", "[integration][
     data.shared.players[0].best = 700;
     data.shared.top10 = {{"ADA", 900, "", 1}};
     MemorySaveStore memory(*serialise(data));
-    Rig rig(memory);
+    const Rig rig(memory);
     CHECK(rig.controller.best_score() == 700);
     CHECK(rig.controller.top10().size() == 1);
 }
@@ -2048,7 +2048,7 @@ TEST_CASE("The players are listed by place, and an unnamed one is called PLAYER 
     REQUIRE(add_player(data.shared, std::string(PLAYER_D)).has_value());
     REQUIRE(remove_player(data.shared, PLAYER_C).has_value()); // gone: it takes no place
     MemorySaveStore memory(*serialise(data));
-    Rig rig(memory);
+    const Rig rig(memory);
     const GameController& c = rig.controller;
 
     const QVariantList list = c.players();
@@ -2085,9 +2085,9 @@ TEST_CASE("Switching players records the old wallet and gives the session the ne
     REQUIRE(c.wallet() == 40);
     REQUIRE(c.session_view().won_once);
     REQUIRE(c.best_score() == 700);
-    QSignalSpy wallet_spy(&c, &GameController::walletChanged);
-    QSignalSpy best_spy(&c, &GameController::topScoresChanged);
-    QSignalSpy players_spy(&c, &GameController::playersChanged);
+    const QSignalSpy wallet_spy(&c, &GameController::walletChanged);
+    const QSignalSpy best_spy(&c, &GameController::topScoresChanged);
+    const QSignalSpy players_spy(&c, &GameController::playersChanged);
 
     REQUIRE(c.selectPlayer(QString::fromLatin1(PLAYER_B)));
     CHECK(c.player_id() == QString::fromLatin1(PLAYER_B));
@@ -2182,7 +2182,7 @@ TEST_CASE("A new player is unnamed and current, and adding stops at the limit", 
     Rig rig(memory);
     GameController& c = rig.controller;
     CHECK(c.max_players() == 4);
-    QSignalSpy players_spy(&c, &GameController::playersChanged);
+    const QSignalSpy players_spy(&c, &GameController::playersChanged);
 
     const QString second = c.addPlayer();
     REQUIRE_FALSE(second.isEmpty());
@@ -2280,7 +2280,7 @@ TEST_CASE("A player is named and renamed on the name screen's rules, in any stat
 
     CHECK(c.renamePlayer(QStringLiteral("first"), QStringLiteral("  ada lovelace 7! ")));
     CHECK(c.player_name() == QStringLiteral("ADA LOVELA")); // twelve characters at most, counted before the spaces go
-    SaveData on_disk = saved(memory);
+    const SaveData on_disk = saved(memory);
     CHECK(player_on_disk(on_disk, "first").name == "ADA LOVELA");
     CHECK(player_on_disk(on_disk, "first").name_rev == 1);
 
@@ -2311,7 +2311,7 @@ TEST_CASE("Removing a player needs the gate, and is refused for the last one", "
     Rig rig(memory);
     GameController& c = rig.controller;
     const QString ben = QString::fromLatin1(PLAYER_B);
-    QSignalSpy passed_spy(&c, &GameController::gatePassed);
+    const QSignalSpy passed_spy(&c, &GameController::gatePassed);
 
     CHECK_FALSE(c.requestRemovePlayer(QStringLiteral("nobody")));
     CHECK_FALSE(c.requestRemovePlayer(QString()));
@@ -2396,7 +2396,7 @@ TEST_CASE("The saved run stays with the player who paused it", "[integration][co
     GameController& c = rig.controller;
     REQUIRE(c.has_saved_run());
     CHECK(c.saved_run().value("level").toInt() == 1);
-    QSignalSpy run_spy(&c, &GameController::savedRunChanged);
+    const QSignalSpy run_spy(&c, &GameController::savedRunChanged);
 
     // BEN is playing now: no CONTINUE and no caption, though the run is still on the device.
     REQUIRE(c.selectPlayer(QString::fromLatin1(PLAYER_B)));
@@ -2478,6 +2478,18 @@ TEST_CASE("A new game as the player who owns the run drops it, and another playe
         REQUIRE(on_disk.device.run.has_value());
         CHECK(on_disk.device.run_player == PLAYER_B);
     }
+}
+
+// A test case of its own: with these two in the one above, its frame is over MSVC's stack limit (C6262).
+TEST_CASE("Another player's QUIT replaces the owner's run, and another player's game over leaves it",
+          "[integration][controller][players]")
+{
+    MemorySaveStore memory(*serialise(family_save()));
+    {
+        Rig paused(memory);
+        paused.controller.startGame();
+        paused.controller.pause();
+    }
 
     SECTION("QUIT is reached by pausing, so it replaces another player's run and then spends its own")
     {
@@ -2523,7 +2535,7 @@ TEST_CASE("Removing a player drops that player's saved run and no one else's", "
     {
         Rig rig(memory);
         REQUIRE(rig.controller.selectPlayer(QString::fromLatin1(PLAYER_B)));
-        QSignalSpy run_spy(&rig.controller, &GameController::savedRunChanged);
+        const QSignalSpy run_spy(&rig.controller, &GameController::savedRunChanged);
         REQUIRE(remove_through_gate(rig, QStringLiteral("first")));
         const SaveData on_disk = saved(memory);
         CHECK_FALSE(on_disk.device.run.has_value());
@@ -2633,9 +2645,9 @@ TEST_CASE("A player with a name has a score saved at once, under that name, with
     Rig rig(memory);
     GameController& c = rig.controller;
     REQUIRE(c.selectPlayer(QString::fromLatin1(PLAYER_B)));
-    QSignalSpy over_spy(&c, &GameController::gameOver);
-    QSignalSpy at_once_spy(&c, &GameController::scoreSavedAtOnce);
-    QSignalSpy top_spy(&c, &GameController::topScoresChanged);
+    const QSignalSpy over_spy(&c, &GameController::gameOver);
+    const QSignalSpy at_once_spy(&c, &GameController::scoreSavedAtOnce);
+    const QSignalSpy top_spy(&c, &GameController::topScoresChanged);
 
     play_and_quit(rig, 1);
     CHECK(c.state() == State::GameOver);
@@ -2678,16 +2690,17 @@ TEST_CASE("A score that does not earn a place gives a named player no name scree
 {
     SaveData data = family_save();
     std::vector<ScoreEntry> entries;
+    entries.reserve(10);
     for (int i = 0; i < 10; ++i)
     {
-        entries.push_back({"TOP", 1000 - 10 * i});
+        entries.push_back({"TOP", std::int64_t{1000} - 10 * static_cast<std::int64_t>(i)});
     }
     give_top10(data, std::move(entries));
     MemorySaveStore memory(*serialise(data));
     Rig rig(memory);
     GameController& c = rig.controller;
     REQUIRE(c.selectPlayer(QString::fromLatin1(PLAYER_B)));
-    QSignalSpy at_once_spy(&c, &GameController::scoreSavedAtOnce);
+    const QSignalSpy at_once_spy(&c, &GameController::scoreSavedAtOnce);
 
     play_and_quit(rig, 1);
     CHECK_FALSE(c.name_entry_pending());
@@ -2705,7 +2718,7 @@ TEST_CASE("A player with no name gets the name screen: SAVE names the player, SK
         MemorySaveStore memory;
         Rig rig(memory);
         GameController& c = rig.controller;
-        QSignalSpy at_once_spy(&c, &GameController::scoreSavedAtOnce);
+        const QSignalSpy at_once_spy(&c, &GameController::scoreSavedAtOnce);
         play_and_quit(rig, 1);
         REQUIRE(c.name_entry_pending());
         CHECK(c.player_name() == QStringLiteral("PLAYER 1"));
@@ -2767,9 +2780,10 @@ TEST_CASE("Every finished game counts towards the player's best, and NEW BEST! i
     // is higher still. None of that is this player's best.
     SaveData data = family_save();
     std::vector<ScoreEntry> entries;
+    entries.reserve(10);
     for (int i = 0; i < 10; ++i)
     {
-        entries.push_back({"BEN", 9000 - 100 * i});
+        entries.push_back({"BEN", std::int64_t{9000} - 100 * static_cast<std::int64_t>(i)});
     }
     give_top10(data, std::move(entries));
     data.shared.players[0].best = 0;

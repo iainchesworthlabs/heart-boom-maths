@@ -32,14 +32,16 @@ constexpr int SHORT_HOLD_MS = 40;
 constexpr int PAST_HOLD_MS = 160;
 constexpr std::uint64_t SEED = 20261114;
 
-const QString PRIVACY_URL = QStringLiteral("https://iainchesworthlabs.github.io/heart-boom-maths/privacy-policy/");
+constexpr const char* PRIVACY_URL = "https://iainchesworthlabs.github.io/heart-boom-maths/privacy-policy/";
 
 /// The text of a save that holds a full top 10, 100 points down to 10.
 std::string full_list_save()
 {
     SaveData data;
-    const char* names[] = {"BOMB SQUAD", "ROCKET", "DAD", "MUM", "SPARKY", "NINJA", "CAT", "ALEX", "SUNNY", "TINY"};
+    const char* const names[] = {"BOMB SQUAD", "ROCKET", "DAD",  "MUM",   "SPARKY",
+                                 "NINJA",      "CAT",    "ALEX", "SUNNY", "TINY"};
     std::vector<ScoreEntry> entries;
+    entries.reserve(10);
     for (int i = 0; i < 10; ++i)
     {
         entries.push_back({names[i], 100 - 10 * i});
@@ -79,7 +81,7 @@ struct Journey
 
     [[nodiscard]] bool visible(const char* name) const
     {
-        QQuickItem* item = h.find_item(QLatin1String(name));
+        const QQuickItem* item = h.find_item(QLatin1String(name));
         return item != nullptr && item->isVisible();
     }
 
@@ -90,7 +92,7 @@ struct Journey
 
     [[nodiscard]] bool enabled(const char* name) const
     {
-        QQuickItem* item = h.find_item(QLatin1String(name));
+        const QQuickItem* item = h.find_item(QLatin1String(name));
         return item != nullptr && item->isEnabled();
     }
 
@@ -137,7 +139,7 @@ struct Journey
     /// True when the named item lies inside the window.
     [[nodiscard]] bool inside(const QString& name) const
     {
-        QQuickItem* item = h.find_item(name);
+        const QQuickItem* item = h.find_item(name);
         if (item == nullptr)
         {
             return false;
@@ -230,7 +232,7 @@ struct Journey
     [[nodiscard]] SaveData on_disk() const
     {
         REQUIRE(rig.store.text().has_value());
-        const ParseResult parsed = parse_save(*rig.store.text());
+        const ParseResult parsed = parse_save(rig.store.text().value_or(""));
         REQUIRE(parsed.status == LoadStatus::OK);
         return parsed.data;
     }
@@ -238,7 +240,7 @@ struct Journey
     [[nodiscard]] std::string save() const
     {
         REQUIRE(rig.store.text().has_value());
-        return *rig.store.text();
+        return rig.store.text().value_or("");
     }
 
     void background()
@@ -1253,7 +1255,7 @@ std::string family_with_a_run()
     first.answer_right();
     first.controller.pause();
     REQUIRE(first.store.text().has_value());
-    return *first.store.text();
+    return first.store.text().value_or("");
 }
 
 /// The text of a save for one player who has a name.
@@ -1280,7 +1282,7 @@ std::string player_card_save(const char* name, int best, int coins, bool with_ru
     first.answer_right();
     first.controller.pause();
     REQUIRE(first.store.text().has_value());
-    return *first.store.text();
+    return first.store.text().value_or("");
 }
 
 } // namespace
@@ -1629,12 +1631,12 @@ TEST_CASE("Screenshots of the title's player card", "[.][screenshots]")
     }
     struct Shot
     {
-        const char* file;
+        const char* file = nullptr;
         QSize size;
-        const char* name;
-        int best;
-        int coins;
-        bool with_run;
+        const char* name = nullptr;
+        int best = 0;
+        int coins = 0;
+        bool with_run = false;
     };
     const Shot shots[] = {
         {"title-card-390x844-short-name", PHONE, "ROCKET", 1640, 61, false},

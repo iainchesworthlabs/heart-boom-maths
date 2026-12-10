@@ -159,13 +159,13 @@
     {
       "name": "windows-msvc-analyze",
       "displayName": "Windows, MSVC, /analyze with the C++ Core Check rules",
-      "description": "Build only. PREfast (/analyze) with the EspX engine, which brings the C++ Core Guidelines checker and its default rules; /analyze:WX- keeps the warnings from failing the build (the baseline decides, tools/ci/static_analysis.py). CMAKE_CXX_FLAGS replaces CMake's own default flags, so those are repeated first. /wd4702 (unreachable code) is off because the analysis pass reports it for test code that the ordinary build does not, and the project builds with /WX. C26446, C26472, C26481, C26482 and C26821 are off: each asks for the Guidelines Support Library (gsl::at, gsl::narrow_cast, gsl::span), which the project does not use, and they were 670 of the first 987 findings. The warnings are read from the build log by tools/ci/static_analysis.py. Headers in angle brackets (Qt, vcpkg, the standard library) are external and not analysed.",
+      "description": "Build only. PREfast (/analyze) with the EspX engine, which brings the C++ Core Guidelines checker and its default rules; /analyze:WX- keeps the warnings from failing the build (the baseline decides, tools/ci/static_analysis.py). CMAKE_CXX_FLAGS replaces CMake's own default flags, so those are repeated first. /wd4702 (unreachable code) is off because the analysis pass reports it for test code that the ordinary build does not, and the project builds with /WX. C26429, C26446, C26472, C26481, C26482 and C26821 are off: each asks for the Guidelines Support Library (gsl::not_null, gsl::at, gsl::narrow_cast, gsl::span), which the project does not use. All but C26429 were 670 of the first 987 findings; C26429 reports every local pointer a test checks with REQUIRE, which the analyzer cannot see. The warnings are read from the build log by tools/ci/static_analysis.py. Headers in angle brackets (Qt, vcpkg, the standard library) are external and not analysed.",
       "inherits": "windows-msvc-release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "ICL_ENABLE_TRACY": "OFF",
         "VCPKG_MANIFEST_FEATURES": "",
-        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc /GR /wd4702 /wd26446 /wd26472 /wd26481 /wd26482 /wd26821 /analyze /analyze:WX- /analyze:plugin EspXEngine.dll /analyze:external- /external:anglebrackets /external:W0"
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc /GR /wd4702 /wd26429 /wd26446 /wd26472 /wd26481 /wd26482 /wd26821 /analyze /analyze:WX- /analyze:plugin EspXEngine.dll /analyze:external- /external:anglebrackets /external:W0"
       }
     },
     {
