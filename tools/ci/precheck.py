@@ -6,12 +6,15 @@
 
 Finds a checkout of icl-common-infra in ICL_COMMON_INFRA, then ../icl-common-infra, and runs
 its scripts/precheck.py with the same arguments. These are the checks the Policy job runs. It then runs this
-project's own checks (tools/ci/check_*.py), which the "Project rules" job of ci.yml runs too.
+project's own checks (tools/ci/check_*.py), which the "Project rules" job of ci.yml runs too, and the checks of the
+site: the tests of tools/tests, the company kit and palette (needs Node), and the built pages, which are skipped when
+mkdocs-material is not installed (pip install -r requirements/docs.txt).
 """
 
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -63,6 +66,30 @@ def run_project_checks(root: Path) -> int:
     return status
 
 
+def run_site_checks(root: Path) -> int:
+    """The site's checks, which the Docs workflow runs too. A missing tool skips a check and says so."""
+    checks = [("site publication wiring", [sys.executable, "-m", "unittest", "discover", "-s", "tools/tests"])]
+    if shutil.which("node"):
+        checks.append(("company kit and site palette", [sys.executable, str(HERE / "check_site_kit.py"), "--root", str(root)]))
+    else:
+        print("SKIP  company kit and site palette: node is not installed")
+    if subprocess.run([sys.executable, "-c", "import mkdocs, material"], capture_output=True, check=False).returncode == 0:
+        checks.append(("site pages", [sys.executable, str(HERE / "check_site_pages.py"), "--root", str(root)]))
+    else:
+        print("SKIP  site pages: mkdocs-material is not installed (pip install -r requirements/docs.txt)")
+    status = 0
+    for name, command in checks:
+        res = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
+        if res.returncode != 0:
+            status = 1
+            print(f"FAIL  {name}")
+            for line in (res.stdout + res.stderr).strip().splitlines()[-15:]:
+                print(f"      {line}")
+        else:
+            print(f"PASS  {name}")
+    return status
+
+
 def main() -> int:
     infra = find_infra()
     if infra is None:
@@ -75,7 +102,8 @@ def main() -> int:
     shared = subprocess.call([sys.executable, str(infra / "scripts" / "precheck.py"), *args])
     root = Path(args[args.index("--root") + 1])
     project = run_project_checks(root)
-    return shared or project
+    site = run_site_checks(root)
+    return shared or project or site
 
 
 if __name__ == "__main__":

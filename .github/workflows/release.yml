@@ -2,7 +2,8 @@ name: Release
 
 # Runs on a tag pushed from develop. Builds the packages for each platform, signs the Windows
 # ones according to the SIGN_WINDOWS repository variable, then hands them to the shared
-# publish workflow, which checks the tag, signs, attests and publishes.
+# publish workflow, which checks the tag, signs, attests and publishes. After a final
+# release it moves the branch `site` to the tag, which publishes the project's site.
 
 on:
   push:
@@ -612,5 +613,21 @@ jobs:
     secrets:
       REPO_GPG_PRIVATE_KEY: ${{ secrets.REPO_GPG_PRIVATE_KEY }}
       REPO_GPG_PASSPHRASE: ${{ secrets.REPO_GPG_PASSPHRASE }}
+      RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
+      RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+
+  # The live site, the web version of the game included, shows the latest final release. The company site's deploy role
+  # trusts a push to the branch `site` of this repository and to no other branch, and docs.yml deploys on that push, so
+  # this moves `site` to the tagged commit once the release exists. The shared site-move.yml fast-forwards `site` to the
+  # tag, or, when site-only commits were published in between (publish-site.yml), makes a merge commit that has the tag's
+  # tree and takes `site` and the tag as parents. It never moves `site` backwards. A pre-release (a tag with a suffix,
+  # such as v1.0.0-rc.1) does not move it. docs/releasing.md, "The site".
+  site:
+    name: Move the site branch
+    needs: [publish]
+    if: ${{ !cancelled() && github.ref_type == 'tag' && !contains(github.ref_name, '-') && needs.publish.result == 'success' }}
+    permissions: {}
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    secrets:
       RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
       RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}

@@ -1,6 +1,6 @@
 {
   "description": "Cross-platform app and game for iOS, Android, WebAssembly and desktop",
-  "homepage": "https://iainchesworthlabs.github.io/heart-boom-maths/",
+  "homepage": "https://iainchesworthlabs.com/heart-boom-maths/",
   "repository": {
     "has_issues": true,
     "has_wiki": false,
@@ -37,9 +37,6 @@
     "secret_scanning_push_protection": true,
     "private_vulnerability_reporting": true,
     "vulnerability_alerts": true
-  },
-  "pages": {
-    "build_type": "workflow"
   },
   "environments": {
     "release": {
