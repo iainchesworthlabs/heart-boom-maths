@@ -104,8 +104,13 @@ export TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1:ignore_noninstrument
 On Windows and macOS leave `detect_leaks=1` out: those runtimes have no leak check. `ignore_noninstrumented_modules=1` makes
 TSan ignore what Qt's prebuilt libraries do. They are not built with TSan, it cannot see their locks, and every hand-over of
 an object to a Qt thread would be reported as a race on the allocator. A race between this project's own threads is still
-found, because the project's code is instrumented. There is no suppressions file; if a report ever has to be hidden, add
+found, because the project's code is instrumented. TSan has no suppressions file; if a report ever has to be hidden, add
 `tools/sanitizers/tsan.supp` with the reason on every entry and name it in `TSAN_OPTIONS`.
+
+The application and its tests also carry two defaults in an ASan or TSan build (`apps/game/tests/sanitizer_defaults.cpp`),
+so that a pull request's leg, which sets no options, needs none: `ignore_noninstrumented_modules=1` for TSan, and
+LeakSanitizer's one suppression, for the 320 bytes the system's fontconfig keeps when Qt first registers one of the game's
+fonts.
 
 Run a leg by hand on Linux or in WSL (Clang 23 and a Qt kit; set `CC` and `CXX`, and `ICL_QT_ROOT` or `CMAKE_PREFIX_PATH`):
 

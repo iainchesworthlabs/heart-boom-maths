@@ -488,6 +488,14 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
         DISCOVERY_MODE PRE_TEST
         PROPERTIES LABELS unit TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    # What the sanitizers must be told about the libraries the programs run on: one leak of the system's fontconfig, and
+    # that Qt is not instrumented (tests/sanitizer_defaults.cpp). The application is one of them: game.smoke runs it.
+    if(ICL_SANITIZERS MATCHES "address|thread")
+        foreach(hbm_program IN ITEMS heart_boom_maths_game heart_boom_maths_game_tests heart_boom_maths_ui_tests)
+            target_sources(${hbm_program} PRIVATE tests/sanitizer_defaults.cpp)
+        endforeach()
+    endif()
+
     # qmllint over the QML files; any warning fails (qml/.qmllint.ini).
     add_test(NAME game.qmllint
         COMMAND "${CMAKE_COMMAND}" --build "${CMAKE_BINARY_DIR}" --target heart_boom_maths_app_qmllint)
