@@ -8,7 +8,7 @@ Done by hand before each release, and in full before `v1.0.0`. The rules behind 
 - [ ] Replays and `tuning.json` are consistent: no replay changed without a deliberate rule or tuning change.
 - [ ] The notices file builds, and every dependency has a licence file.
 - [ ] The version in `CMakeLists.txt` and `vcpkg.json` matches the tag, and the changelog section exists (see [Releasing](releasing.md)).
-- [ ] Store text matches the app: every statement in the [App Store](store/app-store.md) and [Google Play](store/google-play.md) drafts and in the [privacy policy](privacy-policy.md) is still true of this build.
+- [ ] Store text matches the app: every statement in the [App Store](store/app-store.md) and [Google Play](store/google-play.md) drafts and in the [privacy policy](privacy.md) is still true of this build.
 - [ ] The privacy policy page is live at the address the About screen opens, and the address in each store listing is the same.
 
 ## 2. Device tests
@@ -93,12 +93,12 @@ Nothing here is automated, and nothing is filed from the repository.
 - [ ] Whether Game Center ships at this age rating. If not, `NullScoreService` everywhere.
 - [ ] The final name, once checked.
 - [ ] Price, store accounts and fees, and the public contact details and trader status each store asks for.
-- [ ] The privacy contact email, the effective date, the web host for the browser build, and the final privacy page address.
-- [ ] Whether the privacy page must go live before the first final release. The docs site deploys on a push to `main`, and `main` moves only on a final release tag ([Releasing](releasing.md)).
+- [ ] The privacy contact email and the effective date.
+- [ ] The site is set up ([Setting it up](ci.md#setting-it-up)), and the privacy and support pages are live before the store listing is sent. A final release publishes them; before the first one, the branch `site` is created by hand.
 - [ ] Tagging `v1.0.0`.
 
 ## 6. After the tag
 
 - [ ] Verify the downloads as described in [Releasing](releasing.md).
-- [ ] The docs site shows the privacy page at the address the app opens.
+- [ ] The site shows the privacy page at the address the app opens, and the web version at `/heart-boom-maths/app/` is the new release.
 - [ ] Install the store build on a clean device and run section 2's no-traffic and gate checks once more.

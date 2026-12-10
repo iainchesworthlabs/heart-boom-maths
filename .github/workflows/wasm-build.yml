@@ -5,9 +5,9 @@ name: WebAssembly build
 #   1. rules   the rules (libs/core) and the text harness built with Emscripten and run under Node: the golden replays
 #              must check out, and a fixed set of games must print exactly what the native Linux build prints, so the
 #              same seed plays the same game on WebAssembly as on Linux (and on MSVC, which tier 2 of ci.yml compares).
-#   2. game    apps/game built with the `wasm-release` preset (Qt's single-threaded WebAssembly kit): the site is
-#              checked (tools/ci/check_web_site.py: a closed page, every file there), weighed raw and gzipped against
-#              a budget, and kept as an artifact.
+#   2. game    apps/game built with the `wasm-release` preset (Qt's single-threaded WebAssembly kit), by the composite
+#              action .github/actions/web-build: the site is checked (tools/ci/check_web_site.py: a closed page, every
+#              file there), weighed raw and gzipped against a budget, and kept as an artifact.
 #   3. smoke   the site opened in the runner's Chrome (tools/ci/web_smoke.mjs): it starts, asks for nothing outside
 #              itself, saves, and a hidden tab leaves a paused run that survives a reload.
 #
@@ -16,7 +16,8 @@ name: WebAssembly build
 # downloads two Qt kits and an Emscripten SDK. Dispatch it by hand to run it anywhere:
 #   gh workflow run wasm-build.yml --ref <branch>
 #
-# There is no deploy job: where the site is hosted is an open decision (docs/web.md).
+# There is no deploy job here: docs.yml publishes the game with the project's site, under /heart-boom-maths/app/
+# (docs/web.md, "Hosting"), and builds it with the same composite action.
 
 on:
   pull_request:
@@ -31,6 +32,7 @@ on:
       - "tools/ci/check_web_site.py"
       - "tools/ci/harness_matrix.sh"
       - "tools/ci/web_smoke.mjs"
+      - ".github/actions/web-build/**"
       - ".github/workflows/wasm-build.yml"
   push:
     branches: [main, develop]
@@ -44,6 +46,7 @@ on:
       - "tools/ci/check_web_site.py"
       - "tools/ci/harness_matrix.sh"
       - "tools/ci/web_smoke.mjs"
+      - ".github/actions/web-build/**"
       - ".github/workflows/wasm-build.yml"
   workflow_dispatch:
 
@@ -56,16 +59,6 @@ permissions: {}
 
 env:
   VCPKG_DISABLE_METRICS: "1"
-  # The most a first visit may download, gzipped, in bytes: 12 MiB. A PLACEHOLDER BUDGET, to be confirmed by the owner
-  # once the size of the finished game (sound, more screens) is known; the measured size is in each run's summary.
-  WASM_GZIP_BUDGET_BYTES: "12582912"
-  # Qt 6.12.0's WebAssembly kit is built with one Emscripten release and refuses to configure with any other (it records
-  # QT_EMCC_VERSION in qconfig.h). The `emscripten` pin of .github/toolchain-versions.json is that release, and both jobs
-  # install it. Move the pin and these two values together when Qt moves; the "Check the kit" step names the one Qt wants,
-  # and the rules job fails if the installed Emscripten is not the pin.
-  QT_EMSCRIPTEN_VERSION: "5.0.5"
-  # The commit of the emsdk manager repository at the tag above (git ls-remote --tags https://github.com/emscripten-core/emsdk.git).
-  QT_EMSDK_COMMIT: "c9ef2c9d6000341d667a32a807ba47ca489d1e1b"
 
 jobs:
   wasm-rules:
@@ -86,13 +79,25 @@ jobs:
       - name: Set up CMake
         uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
 
-      # The Emscripten release of .github/toolchain-versions.json. The action's own default is a newer release, so the
-      # version and the matching emsdk commit are passed in.
+      # The Emscripten release of .github/toolchain-versions.json, the one Qt's kit was built with (the web-build action
+      # says why). The shared action's own default is a newer release, so the version and the emsdk commit are passed in.
+      - name: Read the pinned versions
+        id: pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          pins = json.load(open(".github/toolchain-versions.json"))
+          print(f"emscripten={pins['emscripten']}")
+          print(f"emsdk_commit={pins['emsdk_commit']}")
+          PY
+
       - name: Install Emscripten
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
         with:
-          emsdk-version: ${{ env.QT_EMSCRIPTEN_VERSION }}
-          emsdk-repo-commit: ${{ env.QT_EMSDK_COMMIT }}
+          emsdk-version: ${{ steps.pins.outputs.emscripten }}
+          emsdk-repo-commit: ${{ steps.pins.outputs.emsdk_commit }}
 
       - name: Show the toolchain
         shell: bash
@@ -165,72 +170,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
-
-      # The desktop kit of the same Qt version: Qt runs its own tools (moc, rcc, qmlcachegen, qsb) from it while it builds
-      # for the browser (QT_HOST_PATH).
-      - name: Set up Qt (desktop kit, the host tools)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
-
-      # The WebAssembly kit is published for all hosts, under its own aqtinstall target.
-      - name: Set up Qt (WebAssembly kit, single-threaded)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
-        with:
-          host: all_os
-          target: wasm
-          arch: wasm_singlethread
-
-      - name: Install Emscripten (the release Qt's kit was built with)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
-        with:
-          emsdk-version: ${{ env.QT_EMSCRIPTEN_VERSION }}
-          emsdk-repo-commit: ${{ env.QT_EMSDK_COMMIT }}
-
-      - name: Check the kits
-        shell: bash
-        run: |
-          set -eux
-          qt_version="$(python3 -c "import json; print(json.load(open('.github/toolchain-versions.json'))['qt'])")"
-          qt_dir="$RUNNER_WORKSPACE/Qt/$qt_version"
-          ls "$qt_dir"
-          wasm_root="$qt_dir/wasm_singlethread"
-          host_root="$qt_dir/gcc_64"
-          test -f "$wasm_root/lib/cmake/Qt6/qt.toolchain.cmake"
-          test -d "$host_root/lib/cmake/Qt6"
-          echo "HEART_BOOM_MATHS_QT_WASM_ROOT=$wasm_root" >> "$GITHUB_ENV"
-          echo "ICL_QT_ROOT=$host_root" >> "$GITHUB_ENV"
-          # Qt's own record of the Emscripten release it was built with, against the one just installed.
-          wanted="$(sed -n 's/^#define QT_EMCC_VERSION "\(.*\)"/\1/p' "$wasm_root/include/QtCore/qconfig.h" | tr -d '\r')"
-          have="$(emcc --version | head -n 1)"
-          cmake --version | head -n 1
-          echo "Qt wants Emscripten $wanted; installed: $have"
-          case "$have" in
-            *" $wanted "*) ;;
-            *) echo "::error::Qt $qt_version's WebAssembly kit needs Emscripten $wanted (QT_EMSCRIPTEN_VERSION, QT_EMSDK_COMMIT in this workflow)"; exit 1 ;;
-          esac
-
-      - name: Configure
-        run: cmake --preset wasm-release
-
-      - name: Build
-        run: cmake --build --preset wasm-release
-
-      - name: List the site
-        run: ls -l build/wasm-release/site
-
-      # Every file is there and the page reaches nothing but its own files; then the sizes, raw and gzipped, and the budget.
-      - name: Check the site and its size
-        shell: bash
-        run: |
-          set -o pipefail
-          {
-            echo "### Web build size"
-            echo
-          } >> "$GITHUB_STEP_SUMMARY"
-          python3 tools/ci/check_web_site.py --self-test
-          python3 tools/ci/check_web_site.py --site build/wasm-release/site \
-            --budget-gzip-bytes "$WASM_GZIP_BUDGET_BYTES" --summary "$GITHUB_STEP_SUMMARY"
+      # The same steps that build the game for the site (docs.yml): the kits, the build, and the check of the site and
+      # its size against the budget.
+      - name: Build the web version of the game
+        uses: $/.github/actions/web-build
 
       - name: Upload the site
         if: ${{ !cancelled() && hashFiles('build/wasm-release/site/index.html') != '' }}

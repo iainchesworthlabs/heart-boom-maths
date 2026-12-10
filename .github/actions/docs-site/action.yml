@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Build the pages
+description: >-
+  Builds the site's pages from docs/ and mkdocs.yml into site/ with `mkdocs build --strict`, then checks what the build
+  produced: the pinned company kit and the palette (Node is on every hosted image), the pages themselves (titles,
+  headings, links, anchors, pictures, nothing loaded from another host, the words of the copy deck) and the writing
+  rules. One definition for a pull request and for the publish (docs.yml), so they cannot disagree about what a good
+  build is. The job must have checked the repository out.
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: requirements/docs.txt
+
+    - name: Install the docs tooling
+      shell: bash
+      run: python3 -m pip install --quiet -r requirements/docs.txt
+
+    - name: Build the pages (strict)
+      shell: bash
+      env:
+        NO_MKDOCS_2_WARNING: "true"
+      run: mkdocs build --strict --site-dir site
+
+    # The store listing (docs/store/) is not part of the site, and ci.yml checks its words with the rest.
+    - name: Check the kit, the pages and the words
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 tools/ci/check_site_kit.py
+        python3 tools/ci/check_site_pages.py --site site
+        python3 tools/ci/check_ste.py --files index.md privacy.md support.md site/landing.md

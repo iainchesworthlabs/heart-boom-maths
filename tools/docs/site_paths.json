@@ -1,0 +1,18 @@
+{
+  "comment": "The files that make up the Heart Boom Maths pages, and nothing else. A change that touches only these goes live between releases (docs/ci.md, 'Publishing the site between releases'): the shared publish-site workflow of icl-common-infra copies only files that match one of these from develop to the branch `site`, and the Docs workflow refuses a push to `site` that changes any other file unless it moves the branch to a release. A pattern is relative to the repository root: `*` matches within one folder name, `**` matches across folders. The `paths:` of .github/workflows/publish-site.yml has to be this same list; tools/tests/test_publish_site.py checks that, and that every page mkdocs publishes is here. The pages are named one by one so that a change to a developer page, which is not published, asks for nothing. docs/site/ is the copy deck, which is not published but which the page check compares the home page with. To take a page down between releases, delete the file and leave its line here: the publish then deletes it from `site`. The game, the build files, the workflows, the actions and the CHANGELOG are not site paths, so they reach `site` only with a release, and the web version of the game on the site is the one of the last release.",
+  "paths": [
+    "docs/index.md",
+    "docs/privacy.md",
+    "docs/support.md",
+    "docs/theme.css",
+    "docs/icl-app.json",
+    "docs/assets/**",
+    "docs/site/**",
+    "mkdocs.yml",
+    "requirements/docs.txt",
+    "tools/docs/**",
+    "tools/ci/check_site_*.py",
+    "tools/ci/check_ste.py",
+    "tools/ci/test_check_ste.py"
+  ]
+}

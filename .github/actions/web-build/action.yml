@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Build the web version of the game
+description: >-
+  Builds apps/game for the browser with the `wasm-release` preset and checks the result (docs/web.md): installs CMake,
+  Qt's desktop kit (the host tools), Qt's single-threaded WebAssembly kit and the Emscripten release that kit was built
+  with, builds, and runs tools/ci/check_web_site.py on build/wasm-release/site, which is a folder of static files ready
+  to serve. One definition for the CI build (wasm-build.yml) and for the publish of the site (docs.yml), so the two
+  cannot differ. The job must have checked the repository out.
+
+inputs:
+  gzip-budget-bytes:
+    description: >-
+      The most a first visit may download, in bytes: 12 MiB. A PLACEHOLDER BUDGET, to be confirmed by the owner once the
+      size of the finished game (sound, more screens) is known; the measured size is in each run's summary.
+    required: false
+    default: "12582912"
+
+runs:
+  using: composite
+  steps:
+    # Qt 6.12.0's WebAssembly kit is built with one Emscripten release and refuses to configure with any other (it records
+    # QT_EMCC_VERSION in qconfig.h). The `emscripten` pin of .github/toolchain-versions.json is that release, and
+    # `emsdk_commit` is the commit of the emsdk manager repository at its tag. Move both when Qt moves; the "Check the
+    # kits" step names the release that Qt wants.
+    - name: Read the pinned versions
+      id: pins
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import json
+        pins = json.load(open(".github/toolchain-versions.json"))
+        print(f"emscripten={pins['emscripten']}")
+        print(f"emsdk_commit={pins['emsdk_commit']}")
+        PY
+
+    - name: Set up CMake
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+
+    # The desktop kit of the same Qt version: Qt runs its own tools (moc, rcc, qmlcachegen, qsb) from it while it builds
+    # for the browser (QT_HOST_PATH).
+    - name: Set up Qt (desktop kit, the host tools)
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+
+    # The WebAssembly kit is published for all hosts, under its own aqtinstall target.
+    - name: Set up Qt (WebAssembly kit, single-threaded)
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      with:
+        host: all_os
+        target: wasm
+        arch: wasm_singlethread
+
+    - name: Install Emscripten (the release Qt's kit was built with)
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      with:
+        emsdk-version: ${{ steps.pins.outputs.emscripten }}
+        emsdk-repo-commit: ${{ steps.pins.outputs.emsdk_commit }}
+
+    - name: Check the kits
+      id: kits
+      shell: bash
+      run: |
+        set -eux
+        qt_version="$(python3 -c "import json; print(json.load(open('.github/toolchain-versions.json'))['qt'])")"
+        qt_dir="$RUNNER_WORKSPACE/Qt/$qt_version"
+        ls "$qt_dir"
+        wasm_root="$qt_dir/wasm_singlethread"
+        host_root="$qt_dir/gcc_64"
+        test -f "$wasm_root/lib/cmake/Qt6/qt.toolchain.cmake"
+        test -d "$host_root/lib/cmake/Qt6"
+        echo "wasm=$wasm_root" >> "$GITHUB_OUTPUT"
+        echo "host=$host_root" >> "$GITHUB_OUTPUT"
+        # Qt's own record of the Emscripten release it was built with, against the one just installed.
+        wanted="$(sed -n 's/^#define QT_EMCC_VERSION "\(.*\)"/\1/p' "$wasm_root/include/QtCore/qconfig.h" | tr -d '\r')"
+        have="$(emcc --version | head -n 1)"
+        cmake --version | head -n 1
+        echo "Qt wants Emscripten $wanted; installed: $have"
+        case "$have" in
+          *" $wanted "*) ;;
+          *) echo "::error::Qt $qt_version's WebAssembly kit needs Emscripten $wanted (emscripten and emsdk_commit in .github/toolchain-versions.json)"; exit 1 ;;
+        esac
+
+    - name: Configure
+      shell: bash
+      env:
+        HEART_BOOM_MATHS_QT_WASM_ROOT: ${{ steps.kits.outputs.wasm }}
+        ICL_QT_ROOT: ${{ steps.kits.outputs.host }}
+      run: cmake --preset wasm-release
+
+    - name: Build
+      shell: bash
+      env:
+        HEART_BOOM_MATHS_QT_WASM_ROOT: ${{ steps.kits.outputs.wasm }}
+        ICL_QT_ROOT: ${{ steps.kits.outputs.host }}
+      run: cmake --build --preset wasm-release
+
+    - name: List the site
+      shell: bash
+      run: ls -l build/wasm-release/site
+
+    # Every file is there and the page reaches nothing but its own files; then the sizes, raw and gzipped, and the budget.
+    - name: Check the site and its size
+      shell: bash
+      env:
+        WASM_GZIP_BUDGET_BYTES: ${{ inputs.gzip-budget-bytes }}
+      run: |
+        set -euo pipefail
+        {
+          echo "### Web build size"
+          echo
+        } >> "$GITHUB_STEP_SUMMARY"
+        python3 tools/ci/check_web_site.py --self-test
+        python3 tools/ci/check_web_site.py --site build/wasm-release/site \
+          --budget-gzip-bytes "$WASM_GZIP_BUDGET_BYTES" --summary "$GITHUB_STEP_SUMMARY"

@@ -14,11 +14,14 @@ The rules come from CLAUDE.md (no network calls, no analytics, fonts and assets 
 * every script is a file of the page, none is inline;
 * no link, source, form action or style names another origin;
 * the page's own script does not open a connection (fetch, XMLHttpRequest, WebSocket, sendBeacon), a window, or evaluate
-  a string. Qt's loader (qtloader.js) and the compiled module are Qt's and Emscripten's code and are not read.
+  a string, with one exception: one fetch of a packed module beside the page, written as fetch("<name>.wasm.gz") with
+  no folder and no address. Qt's loader (qtloader.js) and the compiled module are Qt's and Emscripten's code and are not
+  read.
 
-With --site, the files the page names and the licence and notices must exist, and the size of each file, raw and
-gzipped, goes to the output and to --summary (the job summary of the web workflow). The total gzipped size is what a
-first visit downloads when the host compresses, as GitHub Pages does; it must not exceed --budget-gzip-bytes.
+With --site, the files the page names and the licence and notices must exist, the module is there as .wasm.gz and
+start.js fetches that file, and the size of each file, raw and gzipped, goes to the output and to --summary (the job
+summary of the web workflow). The total gzipped size is what a first visit downloads: the module is stored compressed,
+and the host compresses the small files. It must not exceed --budget-gzip-bytes.
 
 Exit status 0 when everything holds, 1 when a rule is broken or the budget is exceeded, 2 on a usage error.
 """
@@ -30,6 +33,7 @@ import gzip
 import re
 import sys
 import tempfile
+import zlib
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -54,6 +58,9 @@ FORBIDDEN_JS = [
     (re.compile(r"\bimportScripts\b"), "importScripts"),
     (re.compile(r"https?://", re.IGNORECASE), "an http(s) address"),
 ]
+# The one request the page makes itself: its own module, by a bare file name, so it can only come from beside the page.
+# Anything else that opens a connection is refused, and the policy's connect-src 'self' holds the browser to the origin.
+MODULE_FETCH = re.compile(r"""\bfetch\s*\(\s*["']([A-Za-z0-9_-]+\.wasm\.gz)["']\s*\)""")
 LINE_COMMENT = re.compile(r"(?<!:)//.*$")
 BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 
@@ -157,8 +164,13 @@ def check_style(text: str) -> list[str]:
     return problems
 
 
+def fetched_modules(text: str) -> list[str]:
+    return MODULE_FETCH.findall(strip_js_comments(text))
+
+
 def check_script(text: str) -> list[str]:
-    code = strip_js_comments(text)
+    # Only the first fetch of the module is taken out, so a second one is reported like any other.
+    code = MODULE_FETCH.sub("", strip_js_comments(text), count=1)
     return [f"{OWN_SCRIPT} uses {label}" for pattern, label in FORBIDDEN_JS if pattern.search(code)]
 
 
@@ -173,8 +185,12 @@ def check_sources(web_dir: Path, page_name: str) -> list[str]:
     return problems
 
 
-def gzip_size(path: Path) -> int:
-    return len(gzip.compress(path.read_bytes(), compresslevel=9, mtime=0))
+def sizes(path: Path) -> tuple[int, int]:
+    """(raw, gzipped). A .gz file is already what goes over the network, and its raw size is what it unpacks to."""
+    data = path.read_bytes()
+    if path.suffix == ".gz":
+        return len(gzip.decompress(data)), len(data)
+    return len(data), len(gzip.compress(data, compresslevel=9, mtime=0))
 
 
 def format_size(count: int) -> str:
@@ -193,15 +209,24 @@ def check_site(site: Path, budget: int | None) -> tuple[list[str], str]:
         if len(modules) != 1:
             problems.append(f"index.html should load exactly one module script, it loads {modules}")
     required = ["index.html", *SITE_EXTRA_FILES]
-    for module in modules:
-        required += [module, module[: -len(".js")] + ".wasm"]
+    packed_modules = [module[: -len(".js")] + ".wasm.gz" for module in modules]
+    required += modules + packed_modules
+    script = site / OWN_SCRIPT
+    if packed_modules and script.is_file():
+        fetched = fetched_modules(script.read_text(encoding="utf-8"))
+        if fetched != packed_modules:
+            problems.append(f"{OWN_SCRIPT} should fetch {packed_modules}, it fetches {fetched}")
     total_raw = total_gzip = 0
     for name in required:
         path = site / name
         if not path.is_file():
             problems.append(f"{name} is missing from the site")
             continue
-        raw, packed = path.stat().st_size, gzip_size(path)
+        try:
+            raw, packed = sizes(path)
+        except (OSError, EOFError, zlib.error):
+            problems.append(f"{name} is not a gzip file")
+            continue
         total_raw += raw
         total_gzip += packed
         summary.append(f"| `{name}` | {raw:,} | {packed:,} |")
@@ -252,30 +277,39 @@ def self_test() -> int:
         ("fetch in a script", lambda: len(check_script("fetch('x');")), 1),
         ("a beacon and an address", lambda: len(check_script("navigator.sendBeacon('https://x.example');")), 2),
         ("eval in a script", lambda: len(check_script("eval('1');")), 1),
+        ("the fetch of the module", lambda: len(check_script('fetch("app.wasm.gz").then(run);')), 0),
+        ("the module fetched twice", lambda: len(check_script('fetch("app.wasm.gz"); fetch("app.wasm.gz");')), 1),
+        ("a fetch of another file", lambda: len(check_script('fetch("scores.json");')), 1),
+        ("a module in another folder", lambda: len(check_script('fetch("../app.wasm.gz");')), 1),
+        ("a module from another origin", lambda: len(check_script('fetch("https://x.example/app.wasm.gz");')), 2),
+        ("a fetch of a variable", lambda: len(check_script("fetch(name);")), 1),
     ]
 
-    def site_case(extra: dict[str, str], budget: int | None) -> int:
+    def site_case(extra: dict[str, str | bytes | None], budget: int | None) -> int:
         with tempfile.TemporaryDirectory() as tmp:
             site = Path(tmp)
-            files = {
+            files: dict[str, str | bytes | None] = {
                 "index.html": good_page,
                 "page.css": "body { margin: 0; }",
-                "start.js": "qtLoad({});",
+                "start.js": 'fetch("app.wasm.gz"); qtLoad({});',
                 "qtloader.js": "// loader",
                 "app.js": "// module",
-                "app.wasm": "wasm",
+                "app.wasm.gz": gzip.compress(b"wasm"),
                 "LICENSE.txt": "licence",
                 "notices.txt": "notices",
             }
             files.update(extra)
-            for name, text in files.items():
-                if text is not None:
-                    (site / name).write_text(text, encoding="utf-8")
+            for name, content in files.items():
+                if content is not None:
+                    (site / name).write_bytes(content.encode("utf-8") if isinstance(content, str) else content)
             return len(check_site(site, budget)[0])
 
     cases += [
         ("a good site", lambda: site_case({}, 10_000), 0),
-        ("a site missing its module", lambda: site_case({"app.wasm": None}, None), 1),
+        ("a site missing its module", lambda: site_case({"app.wasm.gz": None}, None), 1),
+        ("a site with an uncompressed module", lambda: site_case({"app.wasm": "wasm"}, None), 1),
+        ("a module that is not compressed", lambda: site_case({"app.wasm.gz": "wasm"}, None), 1),
+        ("a script that fetches another module", lambda: site_case({"start.js": 'fetch("old.wasm.gz");'}, None), 1),
         ("a site with a stray file", lambda: site_case({"tracker.js": "x"}, None), 1),
         ("a site over budget", lambda: site_case({}, 10), 1),
     ]

@@ -3,7 +3,8 @@
 #   hbm_add_web_site(<target> WEB_DIR <dir> TITLE <title> LICENCE_FILE <file> NOTICES_FILE <file>)
 #
 # Makes the browser build of <target> a site that can be served as it is: a folder <build>/site with the page, its
-# script and style, Qt's loader, the module (.js and .wasm), the licence and the notices, and nothing else. Qt's own
+# script and style, Qt's loader, the module (.js and .wasm.gz), the licence and the notices, and nothing else. The
+# WebAssembly is stored compressed and the page unpacks it (apps/game/web/start.js, docs/web.md "Size"). Qt's own
 # page (wasm_shell.html) is not used: it starts the game from a script inside the page, shows Qt's logo and has no
 # content security policy. The page is apps/game/web/index.html.in, and the folder is checked by
 # tools/ci/check_web_site.py.
@@ -46,9 +47,14 @@ function(hbm_add_web_site target)
     # One step after each link, so `cmake --build` leaves the finished site in <build>/site.
     add_custom_command(TARGET ${target} POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${site_dir}"
+        COMMAND "${CMAKE_COMMAND}"
+            "-DHBM_GZIP_INPUT=$<TARGET_FILE_DIR:${target}>/${module_name}.wasm"
+            "-DHBM_GZIP_OUTPUT=${site_dir}/${module_name}.wasm.gz"
+            -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/HbmGzipFile.cmake"
+        # A build directory made before the module was compressed still has the uncompressed one.
+        COMMAND "${CMAKE_COMMAND}" -E rm -f "${site_dir}/${module_name}.wasm"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "$<TARGET_FILE_DIR:${target}>/${module_name}.js"
-            "$<TARGET_FILE_DIR:${target}>/${module_name}.wasm"
             "${CMAKE_CURRENT_BINARY_DIR}/web/index.html"
             "${ARG_WEB_DIR}/page.css"
             "${ARG_WEB_DIR}/start.js"

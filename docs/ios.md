@@ -359,7 +359,7 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
    Until then builds are signed without the entitlement and the Settings row is not offered. Then **review the App
    Privacy answers** in App Store Connect (see "Unconfirmed" above: the game keeps the players and the top 10 only in the
    family's own iCloud, which the developer cannot read) and the iCloud wording of the
-   [privacy policy](privacy-policy.md), and decide whether nicknames kept unencrypted in the key-value store (Apple's
+   [privacy policy](privacy.md), and decide whether nicknames kept unencrypted in the key-value store (Apple's
    page advises against sensitive data there) are acceptable. Run the **device tests** of the iCloud items in
    [Compliance](COMPLIANCE.md): two devices on one account, a child's account, iCloud signed out and iCloud Drive off, and a
    traffic capture with the switch on and off. Record the results there, and settle each "Unconfirmed" item above.
