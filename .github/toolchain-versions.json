@@ -6,6 +6,7 @@
   "llvm": "23",
   "msvc_toolset": "14.51",
   "emscripten": "5.0.5",
+  "emsdk_commit": "c9ef2c9d6000341d667a32a807ba47ca489d1e1b",
   "android": {
     "ndk": "27.2.12479018",
     "platform": "android-36",
