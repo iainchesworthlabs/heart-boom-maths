@@ -110,7 +110,10 @@ def check_masks() -> list[str]:
 def android_vector(what: str, content: list[str]) -> str:
     return "\n".join([
         '<?xml version="1.0" encoding="utf-8"?>',
+        # The licence line of the file being written, not of this script, which REUSE would otherwise read here.
+        # REUSE-IgnoreStart
         "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->",
+        # REUSE-IgnoreEnd
         f"<!-- {what}",
         "     Written by tools/icons/make_icons.py: change the script and run it, not this file. -->",
         '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
