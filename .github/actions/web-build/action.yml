@@ -35,23 +35,23 @@ runs:
         PY
 
     - name: Set up CMake
-      uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
     # The desktop kit of the same Qt version: Qt runs its own tools (moc, rcc, qmlcachegen, qsb) from it while it builds
     # for the browser (QT_HOST_PATH).
     - name: Set up Qt (desktop kit, the host tools)
-      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
     # The WebAssembly kit is published for all hosts, under its own aqtinstall target.
     - name: Set up Qt (WebAssembly kit, single-threaded)
-      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
       with:
         host: all_os
         target: wasm
         arch: wasm_singlethread
 
     - name: Install Emscripten (the release Qt's kit was built with)
-      uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
       with:
         emsdk-version: ${{ steps.pins.outputs.emscripten }}
         emsdk-repo-commit: ${{ steps.pins.outputs.emsdk_commit }}

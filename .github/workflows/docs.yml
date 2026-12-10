@@ -62,7 +62,7 @@ jobs:
     name: Check what the push to site changed
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
   # A push to `site`. The game's build is its own job: it is the slow one (two Qt kits and an Emscripten SDK), and the
   # pages do not need it to render. It is built only when something it is built from has changed since the last publish:
@@ -173,7 +173,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
     with:
       prefix: heart-boom-maths
       production-ref: refs/heads/site
@@ -215,7 +215,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
     with:
       prefix: heart-boom-maths
       preview: true
@@ -237,7 +237,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
     with:
       mode: remove-preview
       prefix: heart-boom-maths

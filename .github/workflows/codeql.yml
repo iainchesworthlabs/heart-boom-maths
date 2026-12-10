@@ -9,13 +9,12 @@ permissions: {}
 
 # What the cpp analysis sees: every C++ file a Linux build can compile. The linux-codeql preset builds libs/core,
 # apps/game, every test (the performance tests too), the store screenshot program, and the variants an ordinary build
-# chooses between (tools/codeql/), with Qt of the version in .github/toolchain-versions.json. It keeps CMake's C++ module
-# scan off: with GCC's module flags on the command line, CodeQL skips the file and the run still passes.
+# chooses between (tools/codeql/), with Qt of the version in .github/toolchain-versions.json and its Multimedia module, so
+# the real sound backend is built. It keeps CMake's C++ module scan off: with GCC's module flags on the command line,
+# CodeQL skips the file and the run still passes.
 # It does not see what only another platform compiles: the Windows, macOS, iOS, Android and browser files under
 # apps/game/src/platform, gpu_d3d11.cpp, process_memory_windows.cpp and apps/ios. MSVC /analyze in nightly.yml covers the
-# Windows files. The Qt Multimedia sound backend is analysed only when the runner's Qt kit has the module: the reusable
-# workflow asks for no add-on modules, so it depends on which cached kit is restored. Alerts go to code scanning; the job
-# itself fails only when the build or the analysis does.
+# Windows files. Alerts go to code scanning; the job itself fails only when the build or the analysis does.
 jobs:
   codeql:
     name: CodeQL
@@ -25,12 +24,12 @@ jobs:
       contents: read
       actions: read
       issues: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
     with:
       runner: '["ubuntu-26.04"]'
       languages: >-
         [
-          {"language": "cpp", "build_mode": "manual", "preset": "linux-codeql", "vcpkg": true},
+          {"language": "cpp", "build_mode": "manual", "preset": "linux-codeql", "vcpkg": true, "qt_modules": "qtmultimedia"},
           {"language": "python", "build_mode": "none"},
           {"language": "actions", "build_mode": "none"}
         ]

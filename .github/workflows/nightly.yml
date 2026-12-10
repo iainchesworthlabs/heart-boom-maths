@@ -146,32 +146,32 @@ jobs:
 
       - name: Install GCC
         if: matrix.compiler == 'gcc' || matrix.compiler == 'clang'
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           # A Clang leg installs GCC for its libstdc++ and lets setup-llvm choose the compiler.
           export-compiler: ${{ matrix.compiler == 'gcc' }}
 
       - name: Install Clang
         if: matrix.compiler == 'clang'
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-llvm@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-llvm@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Load the MSVC environment
         if: matrix.msvc == true
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up Qt
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           modules: qtmultimedia
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up ccache
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           key: nightly-${{ matrix.preset }}
 
@@ -201,7 +201,7 @@ jobs:
         run: cmake --build --preset "$PRESET"
 
       - name: Test
-        uses: iainchesworthlabs/icl-common-infra/actions/run-ctest@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/run-ctest@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           build-dir: build/${{ matrix.preset }}
           phases-file: .github/ci/nightly-phases.json
@@ -226,7 +226,7 @@ jobs:
       - name: Save vcpkg caches
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
   clang-tidy:
     name: clang-tidy
@@ -245,26 +245,26 @@ jobs:
 
       # Clang takes its C++ library from the newest libstdc++ installed.
       - name: Install GCC
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           export-compiler: false
 
       - name: Install Clang and clang-tidy
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-llvm@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-llvm@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up Qt
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           modules: qtmultimedia
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up ccache
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           key: nightly-clang-tidy
 
@@ -317,7 +317,7 @@ jobs:
       - name: Save vcpkg caches
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
   cppcheck:
     name: cppcheck
@@ -394,13 +394,13 @@ jobs:
           persist-credentials: false
 
       - name: Install GCC
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       # -k 0 builds every file, so the log has every finding and not the first. The preset's -Werror turns each analyzer
       # warning into an error, which static_analysis.py reads the same.
@@ -436,7 +436,7 @@ jobs:
       - name: Save vcpkg caches
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
   msvc-analyze:
     name: MSVC analyze
@@ -454,18 +454,18 @@ jobs:
           persist-credentials: false
 
       - name: Load the MSVC environment
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up Qt
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           modules: qtmultimedia
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       # No compiler cache: /analyze output is not cacheable. -k 0 reports every file.
       - name: Build with /analyze
@@ -502,7 +502,7 @@ jobs:
       - name: Save vcpkg caches
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
   dependencies:
     name: Dependencies
@@ -520,7 +520,7 @@ jobs:
 
       # The checkout of the vcpkg fork at the baseline of vcpkg.json: its ports directory is what the licence check reads.
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -556,7 +556,7 @@ jobs:
       - name: Save vcpkg caches
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
   status:
     name: Nightly status
@@ -594,7 +594,7 @@ jobs:
       # Says how the night went and keeps one issue (label "nightly") open while a job is red. The infra's own convention;
       # it writes an issue and nothing else, so it cannot fail a merge. A run from another branch only prints.
       - name: Report
-        uses: iainchesworthlabs/icl-common-infra/actions/nightly-report@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/nightly-report@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           needs-json: ${{ toJSON(needs) }}
           gating-jobs: plan sanitizers clang-tidy cppcheck gcc-analyzer msvc-analyze dependencies
