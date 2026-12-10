@@ -1,0 +1,1 @@
+**A damaged save that cannot be set aside is no longer overwritten.** When the game could not move a damaged save to `save.json.bad`, its next save replaced it. It now runs on defaults for that session and saves nothing, as it does for a save from a newer version.

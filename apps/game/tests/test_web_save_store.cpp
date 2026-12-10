@@ -273,6 +273,27 @@ TEST_CASE("A damaged save in the browser store is kept and the game starts on de
     CHECK(storage.values.at(std::string(WebSaveStore::DAMAGED_KEY)) == DAMAGED_TEXT);
 }
 
+TEST_CASE("A damaged save the browser store cannot copy is never overwritten", "[integration][web_store]")
+{
+    FakeStorage storage;
+    storage.values[std::string(WebSaveStore::SAVE_KEY)] = DAMAGED_TEXT;
+    storage.full = true;
+
+    WebRig rig(storage);
+    CHECK(rig.controller.save_blocked());
+
+    // Room appears later in the session: the damaged text still has no copy, so it still may not be replaced.
+    storage.full = false;
+    rig.controller.setMusicEnabled(false);
+    rig.controller.startGame();
+    rig.controller.answer(rig.controller.session_view().question.correct_tile);
+    rig.controller.pause();
+    rig.controller.on_application_state(false);
+    rig.controller.quit();
+
+    CHECK(storage.values.at(std::string(WebSaveStore::SAVE_KEY)) == DAMAGED_TEXT);
+}
+
 TEST_CASE("A save from a newer build in the browser store is never overwritten", "[integration][web_store]")
 {
     FakeStorage storage;

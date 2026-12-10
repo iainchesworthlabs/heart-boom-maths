@@ -46,7 +46,7 @@ inline constexpr std::int64_t TILE_GUARD_NS = 300'000'000;
 struct GameServices
 {
     SaveStore* store = nullptr;
-    SaveQuarantine* quarantine = nullptr; // optional: a store that is not a file has nothing to move aside
+    SaveQuarantine* quarantine = nullptr; // optional: without one a damaged save cannot be moved, so nothing is saved
     AudioService* audio = nullptr;
     ScoreService* scores = nullptr;
     HapticsService* haptics = nullptr; // optional: a null service is the same as a device that cannot
@@ -213,7 +213,8 @@ class GameController final : public QObject
     // purpose.
     Q_PROPERTY(QString gatePlayerName READ gate_player_name NOTIFY gateChanged FINAL)
 
-    // True when the save on disk came from a newer build: it is left alone, and nothing of this session is saved.
+    // True when the save on disk came from a newer build, or is damaged and could not be moved aside: it is left alone,
+    // and nothing of this session is saved.
     Q_PROPERTY(bool saveBlocked READ save_blocked CONSTANT FINAL)
 
     // About and Settings.
