@@ -7,12 +7,15 @@ on:
 
 permissions: {}
 
-# What the cpp analysis sees: the linux-release preset builds libs/core, apps/game and every test, with Qt of the version
-# in .github/toolchain-versions.json, so all of that is analysed. It does not see what that build leaves out: the Qt
-# Multimedia sound backend (the reusable workflow installs Qt with no add-on modules, so the silent backend is built
-# instead), and the Windows, macOS, iOS, Android and browser files under apps/game/src/platform. MSVC /analyze in
-# nightly.yml covers the Windows files. Alerts go to code scanning; the job itself fails only when the build or the
-# analysis does.
+# What the cpp analysis sees: every C++ file a Linux build can compile. The linux-codeql preset builds libs/core,
+# apps/game, every test (the performance tests too), the store screenshot program, and the variants an ordinary build
+# chooses between (tools/codeql/), with Qt of the version in .github/toolchain-versions.json. It keeps CMake's C++ module
+# scan off: with GCC's module flags on the command line, CodeQL skips the file and the run still passes.
+# It does not see what only another platform compiles: the Windows, macOS, iOS, Android and browser files under
+# apps/game/src/platform, gpu_d3d11.cpp, process_memory_windows.cpp and apps/ios. MSVC /analyze in nightly.yml covers the
+# Windows files. The Qt Multimedia sound backend is analysed only when the runner's Qt kit has the module: the reusable
+# workflow asks for no add-on modules, so it depends on which cached kit is restored. Alerts go to code scanning; the job
+# itself fails only when the build or the analysis does.
 jobs:
   codeql:
     name: CodeQL
@@ -27,7 +30,7 @@ jobs:
       runner: '["ubuntu-26.04"]'
       languages: >-
         [
-          {"language": "cpp", "build_mode": "manual", "preset": "linux-release", "vcpkg": true},
+          {"language": "cpp", "build_mode": "manual", "preset": "linux-codeql", "vcpkg": true},
           {"language": "python", "build_mode": "none"},
           {"language": "actions", "build_mode": "none"}
         ]

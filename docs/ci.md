@@ -51,10 +51,15 @@ The durations are estimates from local runs and have not yet been measured on th
 static analysers write SARIF to code scanning (`security-events: write`, in those jobs only) and keep
 their logs for 14 days as artifacts. The sanitizer options are the `env` block at the top of the workflow.
 
-CodeQL (`codeql.yml`, 18:17 UTC) builds `linux-release` with the Qt kit of `.github/toolchain-versions.json` and analyses
-`libs/core` and `apps/game`, tests included. It does not see what the Linux build leaves out: the Qt Multimedia sound
-backend (the reusable workflow installs Qt with no add-on modules), and the Windows, macOS, iOS, Android and browser
-platform files. MSVC `/analyze` covers the Windows files.
+CodeQL (`codeql.yml`, 18:17 UTC) builds `linux-codeql` with the Qt kit of `.github/toolchain-versions.json` and analyses
+every C++ file Linux can compile: `libs/core`, `apps/game`, every test, the store screenshot program, and the variants an
+ordinary build chooses between (`tools/codeql/`). It does not see what only another platform compiles: the Windows,
+macOS, iOS, Android and browser files. MSVC `/analyze` covers the Windows files. The Qt Multimedia sound backend is
+analysed only when the cached Qt kit has the module.
+
+The preset keeps CMake's C++ module scan off. With it on, GCC gets module flags and CodeQL skips every file compiled
+with them, while the run still passes. The "Analyze" step's log says how much was read: `CodeQL scanned N out of M C++
+files`.
 
 ## Runners
 
