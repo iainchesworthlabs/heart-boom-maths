@@ -74,10 +74,10 @@ jobs:
           persist-credentials: false
 
       - name: Install GCC
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
 
       # The Emscripten release of .github/toolchain-versions.json, the one Qt's kit was built with (the web-build action
       # says why). The shared action's own default is a newer release, so the version and the emsdk commit are passed in.
@@ -94,7 +94,7 @@ jobs:
           PY
 
       - name: Install Emscripten
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
         with:
           emsdk-version: ${{ steps.pins.outputs.emscripten }}
           emsdk-repo-commit: ${{ steps.pins.outputs.emsdk_commit }}
