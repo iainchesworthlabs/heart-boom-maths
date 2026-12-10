@@ -34,6 +34,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Sanitizers apply to every target, so they are configured first.
 include(IclSanitizers)
 include(IclWarnings)
+# MSVC 14.52 reports C4864 (no `template` keyword before a dependent name) in the C++ that qmlcachegen writes. That is
+# the generator's code, so the warning is off for generated files only, beside the one icl turns off there.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    list(APPEND ICL_WARNINGS_OFF_FLAG "/wd4864")
+endif()
 include(IclHardening)
 include(IclTracy)
 include(HbmProfiling)

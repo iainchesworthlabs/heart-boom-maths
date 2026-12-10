@@ -377,6 +377,10 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
     add_test(NAME game.smoke COMMAND heart_boom_maths_game --smoke-test)
     set_tests_properties(game.smoke PROPERTIES LABELS ui TIMEOUT 60 ENVIRONMENT "${game_test_environment}")
 
+    # The same, staying a moment after the first frame, as the test that looks for an open socket asks it to.
+    add_test(NAME game.smoke_hold COMMAND heart_boom_maths_game --smoke-test --smoke-hold-ms 50)
+    set_tests_properties(game.smoke_hold PROPERTIES LABELS ui TIMEOUT 60 ENVIRONMENT "${game_test_environment}")
+
     # The version is answered before Qt starts, so the test needs no window system at all. The pattern is not anchored,
     # because Qt Multimedia may print a plugin-loading note to the same stream before main runs.
     add_test(NAME game.version COMMAND heart_boom_maths_game --version)
@@ -487,6 +491,14 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
         TEST_SPEC "[unit]"
         DISCOVERY_MODE PRE_TEST
         PROPERTIES LABELS unit TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # What the sanitizers must be told about the libraries the programs run on: one leak of the system's fontconfig, and
+    # that Qt is not instrumented (tests/sanitizer_defaults.cpp). The application is one of them: game.smoke runs it.
+    if(ICL_SANITIZERS MATCHES "address|thread")
+        foreach(hbm_program IN ITEMS heart_boom_maths_game heart_boom_maths_game_tests heart_boom_maths_ui_tests)
+            target_sources(${hbm_program} PRIVATE tests/sanitizer_defaults.cpp)
+        endforeach()
+    endif()
 
     # qmllint over the QML files; any warning fails (qml/.qmllint.ini).
     add_test(NAME game.qmllint

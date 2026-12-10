@@ -9,6 +9,7 @@ missingIncludeSystem
 
 # EM_JS takes the body of a JavaScript function as a macro argument, which cppcheck reads as C++.
 syntaxError:apps/game/src/platform/wasm/browser.cpp
+syntaxError:apps/game/src/platform/wasm/haptics_platform.cpp
 
 # These getters are Q_PROPERTY READ functions that return a Qt value type by value on purpose: QStringList and QList are
 # implicitly shared, so the copy is a reference count, and QML takes the property by value anyway.

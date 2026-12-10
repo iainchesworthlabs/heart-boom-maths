@@ -181,7 +181,7 @@ TEST_CASE("an old file is read as it was and written back as the current version
     REQUIRE(store.store_count() == 0);
 
     REQUIRE(manager.save(loaded.data) == SaveOutcome::SAVED);
-    REQUIRE(store.text()->find(R"("version":2)") != std::string::npos);
+    REQUIRE(store.text().value_or("").contains(R"("version":2)"));
     SaveManager next(store);
     const LoadResult again = next.load();
     REQUIRE(again.status == LoadStatus::OK);

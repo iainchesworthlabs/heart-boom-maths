@@ -682,7 +682,7 @@ std::expected<Played, std::string> play_auto(const Options& o, std::ostream& out
     start.recipe = recipe_of(o);
 
     Play play(start, out, quiet);
-    Policy policy = make_policy(o);
+    const Policy policy = make_policy(o);
     const int campaign_levels = Tuning::defaults().campaign_levels;
 
     for (int step = 0; step < MAX_AUTO_STEPS; ++step)
@@ -763,7 +763,7 @@ std::expected<std::string, std::string> read_all(const std::string& path)
         text << std::cin.rdbuf();
         return text.str();
     }
-    std::ifstream in(path, std::ios::binary);
+    const std::ifstream in(path, std::ios::binary);
     if (!in)
     {
         return fail("cannot read " + path);
@@ -964,6 +964,7 @@ int run(const std::vector<std::string>& args)
 
 } // namespace
 
+// NOLINTNEXTLINE(misc-const-correctness): the signature of main.
 int main(int argc, char** argv)
 {
     std::vector<std::string> args;

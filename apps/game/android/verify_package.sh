@@ -42,6 +42,9 @@ status=0
 bad() { echo "FAIL: $*" >&2; status=1; }
 ok() { echo "ok:   $*"; }
 
+# A question about text already read is asked with a here-string, never through a pipe: grep -q leaves at the first
+# match, the writer then dies of a broken pipe, and pipefail reports the match as a failure.
+
 # The entries of the package, from whichever lister the machine has.
 list_entries() {
   if command -v unzip >/dev/null 2>&1; then unzip -Z1 "$package"
@@ -58,7 +61,7 @@ case "$package" in
   *.aab) prefix="base/" ;;
   *) prefix="" ;;
 esac
-if printf '%s\n' "$entries" | grep -qx "$prefix$library"; then
+if grep -qx "$prefix$library" <<<"$entries"; then
   ok "the program's library $prefix$library is in the package"
 else
   bad "the package has no $prefix$library"
@@ -79,7 +82,7 @@ read_entry() {
 
 if [ "${package##*.}" = "aab" ]; then
   for entry in "${prefix}manifest/AndroidManifest.xml" "BundleConfig.pb"; do
-    if printf '%s\n' "$entries" | grep -qx "$entry"; then ok "the bundle has $entry"; else bad "the bundle has no $entry"; fi
+    if grep -qx "$entry" <<<"$entries"; then ok "the bundle has $entry"; else bad "the bundle has no $entry"; fi
   done
   # The bundle's manifest is a protocol buffer, which keeps its element and attribute names as plain text, so a permission
   # cannot hide in it. Only AndroidX's own receiver permission is a uses-permission element, and android.permission.DUMP is
@@ -123,13 +126,13 @@ badging="$("$aapt2" dump badging "$package" | tr -d '\r')"
 manifest="$("$aapt2" dump xmltree --file AndroidManifest.xml "$package" | tr -d '\r')"
 
 # The application id and the version.
-if printf '%s\n' "$badging" | grep -q "^package: name='$application_id' "; then
+if grep -q "^package: name='$application_id' " <<<"$badging"; then
   ok "the application id is $application_id"
 else
   bad "the application id is not $application_id: $(printf '%s\n' "$badging" | sed -n 1p)"
 fi
 if [ -n "$version" ]; then
-  if printf '%s\n' "$badging" | grep -q "^package: .* versionName='$version'"; then
+  if grep -q "^package: .* versionName='$version'" <<<"$badging"; then
     ok "versionName is $version"
   else
     bad "versionName is not $version: $(printf '%s\n' "$badging" | sed -n 1p)"
@@ -159,7 +162,7 @@ while IFS= read -r name; do
     *) unexpected="$unexpected $name" ;;
   esac
 done <<<"$asked"
-if printf '%s\n' "$manifest" | grep -q "E: uses-permission" && [ -z "$asked" ]; then
+if grep -q "E: uses-permission" <<<"$manifest" && [ -z "$asked" ]; then
   bad "the manifest has a uses-permission element that this check could not read"
 elif [ -n "$unexpected" ]; then
   bad "the package asks for permissions:$unexpected (the manifest is apps/game/android/AndroidManifest.xml; Qt's core module adds INTERNET and storage permissions wherever its placeholder is)"
@@ -168,22 +171,22 @@ else
 fi
 
 # Backup is off: what a child types never leaves the device, Google's cloud backup included.
-if printf '%s\n' "$manifest" | grep -q 'allowBackup(0x[0-9a-f]*)=false'; then ok "allowBackup is false"; else bad "allowBackup is not false"; fi
+if grep -q 'allowBackup(0x[0-9a-f]*)=false' <<<"$manifest"; then ok "allowBackup is false"; else bad "allowBackup is not false"; fi
 
 # Portrait, which the design is for (docs/DECISIONS.md, 8). The value 1 is SCREEN_ORIENTATION_PORTRAIT.
-if printf '%s\n' "$manifest" | grep -q 'screenOrientation(0x[0-9a-f]*)=1$'; then ok "the activity is locked to portrait"; else bad "the activity is not locked to portrait"; fi
+if grep -q 'screenOrientation(0x[0-9a-f]*)=1$' <<<"$manifest"; then ok "the activity is locked to portrait"; else bad "the activity is not locked to portrait"; fi
 
 # Debuggable or not.
-if printf '%s\n' "$badging" | grep -q "^application-debuggable"; then
+if grep -q "^application-debuggable" <<<"$badging"; then
   if [ "$release" = true ]; then bad "the package is debuggable; a release must not be"; else ok "the package is debuggable (a development build)"; fi
 else
   ok "the package is not debuggable"
 fi
 
 # The icon and a launcher activity.
-if printf '%s\n' "$badging" | grep -q "^application-icon-"; then ok "the package has a launcher icon"; else bad "the package has no launcher icon"; fi
-if printf '%s\n' "$badging" | grep -q "^launchable-activity:"; then ok "the package has a launchable activity"; else bad "the package has no launchable activity"; fi
-if printf '%s\n' "$badging" | grep -q "^application-label:'Heart Boom Maths'"; then ok "the label is Heart Boom Maths"; else bad "the label is not Heart Boom Maths"; fi
+if grep -q "^application-icon-" <<<"$badging"; then ok "the package has a launcher icon"; else bad "the package has no launcher icon"; fi
+if grep -q "^launchable-activity:" <<<"$badging"; then ok "the package has a launchable activity"; else bad "the package has no launchable activity"; fi
+if grep -q "^application-label:'Heart Boom Maths'" <<<"$badging"; then ok "the label is Heart Boom Maths"; else bad "the label is not Heart Boom Maths"; fi
 
 if [ "$status" -ne 0 ]; then
   echo "verify_package.sh: $package does not hold" >&2

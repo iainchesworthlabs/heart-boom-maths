@@ -93,7 +93,7 @@ constexpr std::int64_t SMALL_LIMIT = 1'000'000'000;
     return step;
 }
 
-[[nodiscard]] bool in_range(std::int64_t value, std::int64_t low, std::int64_t high) noexcept
+[[nodiscard]] constexpr bool in_range(std::int64_t value, std::int64_t low, std::int64_t high) noexcept
 {
     return value >= low && value <= high;
 }

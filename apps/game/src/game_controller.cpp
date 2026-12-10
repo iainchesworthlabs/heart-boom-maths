@@ -20,7 +20,7 @@ namespace heart_boom_maths::game
 namespace
 {
 
-Q_LOGGING_CATEGORY(lcGame, "hbm.game")
+Q_LOGGING_CATEGORY(lc_game, "hbm.game")
 
 // The sign shown for taking away. One place, so the font's coverage can be checked and the glyph swapped.
 constexpr auto MINUS_SIGN = "-";
@@ -116,15 +116,15 @@ GameController::GameController(GameServices services, GameOptions options, QObje
         break;
     case LoadStatus::DAMAGED:
         // Moved aside before any save, which would replace it. Defaults run this session.
-        qCWarning(lcGame) << "The save file is damaged; keeping it as save.json.bad and starting on defaults";
+        qCWarning(lc_game) << "The save file is damaged; keeping it as save.json.bad and starting on defaults";
         if (m_Services.quarantine != nullptr && !m_Services.quarantine->set_damaged_aside())
         {
-            qCWarning(lcGame) << "The damaged save could not be moved aside";
+            qCWarning(lc_game) << "The damaged save could not be moved aside";
         }
         break;
     case LoadStatus::NEWER:
         // The manager refuses every save from here on, so the newer file is never overwritten.
-        qCWarning(lcGame) << "The save file comes from a newer version; running on defaults and not saving";
+        qCWarning(lc_game) << "The save file comes from a newer version; running on defaults and not saving";
         m_SaveBlocked = true;
         break;
     }
@@ -196,7 +196,8 @@ bool GameController::continueGame()
 {
     HBM_ZONE("controller.continue_game");
     const SessionState before = m_Session.view().state;
-    if ((before != SessionState::IDLE && before != SessionState::GAME_OVER) || !run_is_current_players())
+    if ((before != SessionState::IDLE && before != SessionState::GAME_OVER) || !m_Save.device.run.has_value() ||
+        !run_is_current_players())
     {
         return false;
     }
@@ -209,7 +210,7 @@ bool GameController::continueGame()
     const bool restored = scratch.restore(values) && is_resumable(scratch.view().state) && m_Session.restore(values);
     if (!restored)
     {
-        qCWarning(lcGame) << "The saved run could not be restored; starting clean";
+        qCWarning(lc_game) << "The saved run could not be restored; starting clean";
         persist();
         emit continueFailed();
         return false;
@@ -334,7 +335,7 @@ int GameController::saveName(const QString& typed)
     }
     if (current_player(m_Save)->name.empty() && !rename_player(m_Save.shared, player_id, name, *m_Tuning))
     {
-        qCWarning(lcGame) << "The player could not be given the name of the entry";
+        qCWarning(lc_game) << "The player could not be given the name of the entry";
     }
     m_NameRank = 0;
     m_HighlightRank = *rank;
@@ -399,7 +400,7 @@ QString GameController::addPlayer()
     // Two draws never meet in practice; a few tries cover a source that repeats itself.
     for (int attempt = 0; attempt < 4; ++attempt)
     {
-        std::string id = new_player_id(m_Save.shared, m_IdSource());
+        const std::string id = new_player_id(m_Save.shared, m_IdSource());
         const auto added = add_player(m_Save.shared, id, *m_Tuning);
         if (added.has_value())
         {
@@ -411,7 +412,7 @@ QString GameController::addPlayer()
             break;
         }
     }
-    qCWarning(lcGame) << "A player could not be added";
+    qCWarning(lc_game) << "A player could not be added";
     return {};
 }
 
@@ -975,7 +976,7 @@ void GameController::record_session_in_save()
         // runs only where the session can take it, and takes it at once (sync_with_cloud_now).
         if (!record_wallet(*player, m_Save.device.id, v.wallet))
         {
-            qCWarning(lcGame) << "The wallet could not be recorded";
+            qCWarning(lc_game) << "The wallet could not be recorded";
         }
         player->won_once = v.won_once;
     }
@@ -1002,7 +1003,7 @@ void GameController::save_now()
     case SaveOutcome::NOT_LOADED:
     case SaveOutcome::INVALID:
     case SaveOutcome::STORE_FAILED:
-        qCWarning(lcGame) << "The save was not written";
+        qCWarning(lc_game) << "The save was not written";
         break;
     }
 }
@@ -1020,13 +1021,13 @@ void GameController::remember_run()
     emit savedRunChanged();
 }
 
-void GameController::forget_saved_run()
+void GameController::forget_saved_run() noexcept
 {
     m_Save.device.run.reset();
     m_Save.device.run_player.clear();
 }
 
-void GameController::forget_own_saved_run()
+void GameController::forget_own_saved_run() noexcept
 {
     if (run_is_current_players())
     {
@@ -1034,7 +1035,7 @@ void GameController::forget_own_saved_run()
     }
 }
 
-bool GameController::run_is_current_players() const
+bool GameController::run_is_current_players() const noexcept
 {
     return m_Save.device.run.has_value() && m_Save.device.run_player == m_Save.device.current_player;
 }
@@ -1082,8 +1083,9 @@ void GameController::remove_player_now(const std::string& id)
     }
     if (was_current)
     {
-        // Someone is always left: the last player cannot be removed. The empty id is never used for that reason.
-        (void)ensure_current_player(m_Save, std::string(), *m_Tuning);
+        // Someone is always left, because the last player cannot be removed, so this cannot fail and the empty id is
+        // never used.
+        [[maybe_unused]] const auto current = ensure_current_player(m_Save, std::string(), *m_Tuning);
         take_current_player_into_session();
         refresh_view();
         emit topScoresChanged();
@@ -1127,12 +1129,12 @@ void GameController::assign_ids()
     // source that is a fixed list of values is used in a known order.
     if (m_Save.device.id.empty() && !assign_device_id(m_Save, hex_id(m_IdSource())))
     {
-        qCWarning(lcGame) << "The device id could not be assigned";
+        qCWarning(lc_game) << "The device id could not be assigned";
     }
     if (current_player(m_Save) == nullptr &&
         !ensure_current_player(m_Save, new_player_id(m_Save.shared, m_IdSource()), *m_Tuning))
     {
-        qCWarning(lcGame) << "There is no current player and none could be made";
+        qCWarning(lc_game) << "There is no current player and none could be made";
     }
 }
 
@@ -1168,7 +1170,7 @@ void GameController::apply_cloud_sync()
     }
 }
 
-bool GameController::can_take_synced_wallet() const
+bool GameController::can_take_synced_wallet() const noexcept
 {
     // The session takes a wallet from the save only in these states (GameSession::set_wallet). The title also waits for
     // a name that is still to be typed, because the top 10 must not move under the name screen.
@@ -1230,16 +1232,16 @@ void GameController::sync_with_cloud_now()
 
     if (result.outcome == CloudSyncOutcome::REFUSED)
     {
-        qCWarning(lcGame) << "iCloud sync did nothing:"
-                          << QString::fromUtf8(result.reason.data(), static_cast<qsizetype>(result.reason.size()));
+        qCWarning(lc_game) << "iCloud sync did nothing:"
+                           << QString::fromUtf8(result.reason.data(), static_cast<qsizetype>(result.reason.size()));
     }
     else if (result.outcome == CloudSyncOutcome::SKIPPED_NEWER)
     {
-        qCWarning(lcGame) << "The iCloud copy comes from a newer version of the game; it is left alone";
+        qCWarning(lc_game) << "The iCloud copy comes from a newer version of the game; it is left alone";
     }
     if (result.write_failed)
     {
-        qCWarning(lcGame) << "iCloud did not take the players and scores; the next sync tries again";
+        qCWarning(lc_game) << "iCloud did not take the players and scores; the next sync tries again";
     }
     if (!result.local_changed())
     {
@@ -1277,7 +1279,7 @@ void GameController::end_gate()
     emit gateChanged();
 }
 
-void GameController::apply_settings()
+void GameController::apply_settings() const
 {
     HBM_ZONE("controller.apply_settings");
     m_Services.audio->set_enabled(m_Save.device.sound, m_Save.device.music);
@@ -1311,7 +1313,7 @@ void GameController::sync_haptics()
     }
 }
 
-void GameController::play_haptic(HapticId id)
+void GameController::play_haptic(HapticId id) const
 {
     if (m_Services.haptics != nullptr)
     {
@@ -1555,7 +1557,7 @@ QVariantList GameController::top10() const
     return list;
 }
 
-qint64 GameController::best_score() const
+qint64 GameController::best_score() const noexcept
 {
     const Player* player = current_player(m_Save);
     return player != nullptr ? player->best : 0;
@@ -1566,14 +1568,14 @@ int GameController::highlight_rank() const
     return m_HighlightRank;
 }
 
-bool GameController::has_saved_run() const
+bool GameController::has_saved_run() const noexcept
 {
     return run_is_current_players();
 }
 
 QVariantMap GameController::saved_run() const
 {
-    if (!run_is_current_players())
+    if (!m_Save.device.run.has_value() || !run_is_current_players())
     {
         return {};
     }
@@ -1629,24 +1631,24 @@ QString GameController::player_id() const
     return to_qstring(m_Save.device.current_player);
 }
 
-int GameController::max_players() const
+int GameController::max_players() const noexcept
 {
     return m_Tuning->max_players;
 }
 
-bool GameController::can_change_players() const
+bool GameController::can_change_players() const noexcept
 {
     const SessionState state = m_Session.view().state;
     return (state == SessionState::IDLE || state == SessionState::GAME_OVER) && m_NameRank == 0;
 }
 
-bool GameController::can_add_player() const
+bool GameController::can_add_player() const noexcept
 {
     return active_player_count(m_Save.shared) < m_Tuning->max_players &&
            m_Save.shared.players.size() < MAX_SAVED_PLAYERS;
 }
 
-bool GameController::can_remove_player() const
+bool GameController::can_remove_player() const noexcept
 {
     return active_player_count(m_Save.shared) > 1;
 }

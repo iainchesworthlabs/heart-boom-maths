@@ -37,6 +37,7 @@
 #include <chrono>
 #include <cstdio>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -49,26 +50,20 @@ namespace
 // A smoke test must end on its own even when no frame is ever drawn, or a broken build would hang the test run.
 constexpr int SMOKE_TEST_LIMIT_MS = 30000;
 
-bool has_argument(int argc, char* argv[], std::string_view wanted)
+constexpr bool has_argument(std::span<const std::string_view> arguments, std::string_view wanted) noexcept
 {
-    for (int i = 1; i < argc; ++i)
-    {
-        if (std::string_view(argv[i]) == wanted)
-        {
-            return true;
-        }
-    }
-    return false;
+    return std::ranges::find(arguments, wanted) != arguments.end();
 }
 
 /// The whole number after `name`, or 0.
-int argument_value(int argc, char* argv[], std::string_view name)
+int argument_value(std::span<const std::string_view> arguments, std::string_view name)
 {
-    for (int i = 1; i + 1 < argc; ++i)
+    for (std::size_t i = 0; i + 1 < arguments.size(); ++i)
     {
-        if (std::string_view(argv[i]) == name)
+        if (arguments[i] == name)
         {
-            return std::max(0, QString::fromUtf8(argv[i + 1]).toInt());
+            const std::string_view value = arguments[i + 1];
+            return std::max(0, QString::fromUtf8(value.data(), static_cast<qsizetype>(value.size())).toInt());
         }
     }
     return 0;
@@ -76,16 +71,19 @@ int argument_value(int argc, char* argv[], std::string_view name)
 
 void wait_for_the_profiler(const profiling::Session& profiler, const profiling::StartupDecision& decision)
 {
-    std::fputs("Tracy profiler started: connect a Tracy 0.14 profiler to 127.0.0.1:8086\n", stderr);
+    static_cast<void>(std::fputs("Tracy profiler started: connect a Tracy 0.14 profiler to 127.0.0.1:8086\n", stderr));
     if (!decision.wait)
     {
         return;
     }
     // A person is never left with a window that does not open: the wait ends on its own.
     constexpr std::chrono::seconds WAIT_LIMIT(30);
-    std::fputs("Waiting up to 30 s for a profiler to connect (--profile-wait)\n", stderr);
+    static_cast<void>(std::fputs("Waiting up to 30 s for a profiler to connect (--profile-wait)\n", stderr));
+    // Static in a build without Tracy and a member in one with it, so it is called on the session.
+    // NOLINTNEXTLINE(readability-static-accessed-through-instance)
     const bool connected = profiler.wait_for_profiler(WAIT_LIMIT);
-    std::fputs(connected ? "A profiler connected\n" : "No profiler connected: starting anyway\n", stderr);
+    static_cast<void>(
+        std::fputs(connected ? "A profiler connected\n" : "No profiler connected: starting anyway\n", stderr));
 }
 
 } // namespace
@@ -93,25 +91,30 @@ void wait_for_the_profiler(const profiling::Session& profiler, const profiling::
 int main(int argc, char* argv[])
 {
     profiling::note_main_started();
+    const std::vector<std::string_view> arguments(argv + 1, argv + argc);
     // Answered before Qt starts, so it works with no window system.
-    if (has_argument(argc, argv, "--version"))
+    if (has_argument(arguments, "--version"))
     {
         std::printf("heart-boom-maths %s (%s)\n", std::string(heart_boom_maths::VERSION_STRING).c_str(),
                     std::string(heart_boom_maths::game::platform::platform_name()).c_str());
         return 0;
     }
-    const bool smoke_test = has_argument(argc, argv, "--smoke-test");
+    const bool smoke_test = has_argument(arguments, "--smoke-test");
     // A scripted profiling run (profiling builds only) plays games that are nobody's: they must not reach the player's
     // save.
-    const bool scripted_run = profiling::ENABLED && has_argument(argc, argv, "--profile-run");
+    bool scripted_run = false;
+    if constexpr (profiling::ENABLED)
+    {
+        scripted_run = has_argument(arguments, profiling::RUN_FLAG);
+    }
 
     // The profiler, if one is asked for, is the first thing started and the last stopped, so that it outlives every
     // thread that can be inside a zone. A build without Tracy has nothing to start, and this does nothing.
-    const std::vector<std::string_view> arguments(argv + 1, argv + argc);
     const QByteArray profile_environment = qgetenv(std::string(profiling::ENVIRONMENT_VARIABLE).c_str());
     const profiling::StartupDecision profile_decision = profiling::decide_startup(
         profiling::AUTOSTART, profile_environment.isNull() ? nullptr : profile_environment.constData(), arguments);
     const profiling::Session profiler(profile_decision);
+    // NOLINTNEXTLINE(readability-static-accessed-through-instance): static only in a build without Tracy.
     if (profiler.running())
     {
         wait_for_the_profiler(profiler, profile_decision);
@@ -148,7 +151,7 @@ int main(int argc, char* argv[])
     // switch in Settings is then not shown.
     const std::unique_ptr<game::HapticBackend> haptic_backend =
         smoke_test ? std::make_unique<game::NullHapticBackend>() : game::platform::make_haptic_backend();
-    game::QtHapticTimer haptic_timer;
+    game::QtHapticTimer haptic_timer(Qt::PreciseTimer);
     game::BackedHapticsService haptics(*haptic_backend, clock, haptic_timer);
     game::SystemLinkOpener links;
     // The platform chooses where the save lives: a file, or the page's storage in a browser (src/platform/<os>/).
@@ -192,21 +195,23 @@ int main(int argc, char* argv[])
 
     const auto roots = engine.rootObjects();
     auto* window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.first());
+    // NOLINTNEXTLINE(readability-static-accessed-through-instance): static only in a build without Tracy.
     if ((profiler.running() || scripted_run) && window != nullptr)
     {
         profiling::profile_window(*window);
     }
-    if (scripted_run)
+    if constexpr (profiling::ENABLED)
     {
-        if (window == nullptr || !profiling::start_profile_run(controller, *window, arguments))
+        if (scripted_run && (window == nullptr || !profiling::start_profile_run(controller, *window, arguments)))
         {
-            std::fputs("--profile-run needs a profiling build and a window\n", stderr);
+            static_cast<void>(std::fputs("--profile-run needs a profiling build and a window\n", stderr));
             return 2;
         }
     }
-    else if (std::ranges::find(arguments, profiling::RUN_FLAG) != arguments.end())
+    else if (has_argument(arguments, profiling::RUN_FLAG))
     {
-        std::fputs("--profile-run needs a profiling build: configure a profile preset (docs/profiling.md)\n", stderr);
+        static_cast<void>(std::fputs(
+            "--profile-run needs a profiling build: configure a profile preset (docs/profiling.md)\n", stderr));
         return 2;
     }
 
@@ -218,7 +223,7 @@ int main(int argc, char* argv[])
         }
         // The test that looks for an open socket asks the program to stay a while after its first frame
         // (--smoke-hold-ms).
-        const int hold_ms = argument_value(argc, argv, "--smoke-hold-ms");
+        const int hold_ms = argument_value(arguments, "--smoke-hold-ms");
         QObject::connect(
             window, &QQuickWindow::frameSwapped, &app,
             [&app, hold_ms] { QTimer::singleShot(hold_ms, &app, &QCoreApplication::quit); }, Qt::SingleShotConnection);

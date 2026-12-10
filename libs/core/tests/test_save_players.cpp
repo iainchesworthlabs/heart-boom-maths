@@ -27,7 +27,7 @@ constexpr std::string_view PLAYER_5 = "0000000000000005";
 
 // True when every counter of `after` is at least its counterpart in `before` (a device missing from `before` counts as
 // zero), and no device has gone.
-bool counters_only_grew(const Player& before, const Player& after)
+bool counters_only_grew(const Player& before, const Player& after) noexcept
 {
     for (const CoinEntry& old : before.coins)
     {
@@ -204,7 +204,7 @@ TEST_CASE("earned and spent never decrease through any helper", "[unit][save][pl
         REQUIRE(validate(data).has_value());
     }
     // The other helpers never touch a counter either.
-    Player& player = data.shared.players[0];
+    const Player& player = data.shared.players[0];
     before = player;
     REQUIRE(rename_player(data.shared, "first", "ADA").has_value());
     REQUIRE(record_score(data, "first", "ADA", 100).has_value());
@@ -217,15 +217,15 @@ TEST_CASE("earned and spent never decrease through any helper", "[unit][save][pl
 TEST_CASE("a player is found by id, and the current player is the active one named", "[unit][save][players]")
 {
     SaveData data = family();
-    REQUIRE(find_player(data.shared, "first") == &data.shared.players[0]);
+    REQUIRE(find_player(data.shared, "first") == data.shared.players.data());
     REQUIRE(find_player(data.shared, PLAYER_2) == &data.shared.players[1]);
     REQUIRE(find_player(data.shared, PLAYER_3) == &data.shared.players[2]); // a removed player is still found
     REQUIRE(find_player(data.shared, PLAYER_4) == nullptr);
     REQUIRE(find_player(data.shared, "") == nullptr);
     const SharedData& read_only = data.shared;
-    REQUIRE(find_player(read_only, "first") == &data.shared.players[0]);
+    REQUIRE(find_player(read_only, "first") == data.shared.players.data());
 
-    REQUIRE(current_player(data) == &data.shared.players[0]);
+    REQUIRE(current_player(data) == data.shared.players.data());
     data.device.current_player = std::string(PLAYER_2);
     const SaveData& read_only_data = data;
     REQUIRE(current_player(read_only_data) == &data.shared.players[1]);
@@ -647,7 +647,7 @@ TEST_CASE("a qualifying score goes in the top 10 for this device and raises the 
     {
         for (int i = 0; i < 10; ++i)
         {
-            REQUIRE(record_score(data, "first", "X", 1000 + i).has_value());
+            REQUIRE(record_score(data, "first", "X", std::int64_t{1000} + i).has_value());
         }
         REQUIRE(data.shared.top10.size() == static_cast<std::size_t>(Tuning::defaults().top10_size));
         REQUIRE(data.shared.top10.back().score == 1000);
@@ -676,7 +676,7 @@ TEST_CASE("a score that is refused changes nothing, not even the sequence number
     {
         for (int i = 0; i < 9; ++i)
         {
-            REQUIRE(record_score(data, "first", "X", 1000 + i).has_value());
+            REQUIRE(record_score(data, "first", "X", std::int64_t{1000} + i).has_value());
         }
         const SaveData full = data;
         REQUIRE(record_score(data, "first", "LOW", 500) == std::unexpected(ScoreError::NOT_QUALIFYING));

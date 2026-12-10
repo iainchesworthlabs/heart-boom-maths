@@ -12,7 +12,7 @@ namespace heart_boom_maths
 namespace
 {
 
-bool is_name_character(char c) noexcept
+constexpr bool is_name_character(char c) noexcept
 {
     return (c >= 'A' && c <= 'Z') || c == ' ';
 }
@@ -36,7 +36,7 @@ bool in_counter_range(std::int64_t value) noexcept
     return value >= 0 && value <= MAX_SAVED_COUNTER;
 }
 
-std::expected<void, SaveError> validate_device(const DeviceData& device)
+std::expected<void, SaveError> validate_device(const DeviceData& device) noexcept
 {
     if (!is_entry_device(device.id))
     {
@@ -68,7 +68,7 @@ std::expected<void, SaveError> validate_device(const DeviceData& device)
     return {};
 }
 
-std::expected<void, SaveError> validate_player(const Player& player, const Tuning& tuning)
+std::expected<void, SaveError> validate_player(const Player& player, const Tuning& tuning) noexcept
 {
     if (!is_valid_player_id(player.id))
     {
@@ -108,7 +108,7 @@ std::expected<void, SaveError> validate_player(const Player& player, const Tunin
     return {};
 }
 
-std::expected<void, SaveError> validate_shared(const SharedData& shared, const Tuning& tuning)
+std::expected<void, SaveError> validate_shared(const SharedData& shared, const Tuning& tuning) noexcept
 {
     if (shared.players.size() > MAX_SAVED_PLAYERS)
     {
@@ -233,7 +233,7 @@ std::string normalise_name(std::string_view typed, const Tuning& tuning)
     return result;
 }
 
-std::expected<void, SaveError> validate(const SaveData& data, const Tuning& tuning, int expected_version)
+std::expected<void, SaveError> validate(const SaveData& data, const Tuning& tuning, int expected_version) noexcept
 {
     if (data.version != expected_version)
     {
@@ -330,7 +330,11 @@ std::expected<void, PlayerError> record_wallet(Player& player, std::string_view 
     const bool rise = wallet > current;
     // A rise from a negative net clears the shortfall too, so the wallet reads as asked.
     const std::int64_t amount = rise ? wallet - net : current - wallet;
-    const std::int64_t base = is_new ? 0 : (rise ? found->earned : found->spent);
+    std::int64_t base = 0;
+    if (!is_new)
+    {
+        base = rise ? found->earned : found->spent;
+    }
     if (amount > MAX_SAVED_COUNTER - base)
     {
         return std::unexpected(PlayerError::COUNTER_FULL);
@@ -416,7 +420,7 @@ std::expected<void, PlayerError> rename_player(SharedData& shared, std::string_v
     return {};
 }
 
-std::expected<void, PlayerError> remove_player(SharedData& shared, std::string_view id)
+std::expected<void, PlayerError> remove_player(SharedData& shared, std::string_view id) noexcept
 {
     Player* player = find_player(shared, id);
     if (player == nullptr || player->removed)

@@ -261,6 +261,7 @@ public:
     /// Every pointer in `services` except `quarantine` must be set.
     GameController(GameServices services, GameOptions options = {}, QObject* parent = nullptr);
     ~GameController() override;
+    Q_DISABLE_COPY_MOVE(GameController)
 
     // ---- Commands for QML ----------------------------------------------------------------------------------------
 
@@ -399,17 +400,17 @@ public:
     [[nodiscard]] int name_entry_rank() const;
     [[nodiscard]] int name_max_length() const;
     [[nodiscard]] QVariantList top10() const;
-    [[nodiscard]] qint64 best_score() const;
+    [[nodiscard]] qint64 best_score() const noexcept;
     [[nodiscard]] int highlight_rank() const;
-    [[nodiscard]] bool has_saved_run() const;
+    [[nodiscard]] bool has_saved_run() const noexcept;
     [[nodiscard]] QVariantMap saved_run() const;
     [[nodiscard]] QVariantList players() const;
     [[nodiscard]] QString player_name() const;
     [[nodiscard]] QString player_id() const;
-    [[nodiscard]] int max_players() const;
-    [[nodiscard]] bool can_change_players() const;
-    [[nodiscard]] bool can_add_player() const;
-    [[nodiscard]] bool can_remove_player() const;
+    [[nodiscard]] int max_players() const noexcept;
+    [[nodiscard]] bool can_change_players() const noexcept;
+    [[nodiscard]] bool can_add_player() const noexcept;
+    [[nodiscard]] bool can_remove_player() const noexcept;
     [[nodiscard]] QString gate_player_name() const;
     [[nodiscard]] int first_level_questions() const;
     [[nodiscard]] int first_level_seconds() const;
@@ -500,20 +501,20 @@ private:
     void sync_with_cloud_now();
     void announce_wallet();
     [[nodiscard]] bool cloud_sync_active() const;
-    [[nodiscard]] bool can_take_synced_wallet() const;
+    [[nodiscard]] bool can_take_synced_wallet() const noexcept;
     void begin_gate(GatePurpose purpose);
     void end_gate();
-    void apply_settings();
+    void apply_settings() const;
     void sync_haptics();
-    void play_haptic(HapticId id);
+    void play_haptic(HapticId id) const;
     void remember_run();
-    void forget_saved_run();
-    void forget_own_saved_run();
+    void forget_saved_run() noexcept;
+    void forget_own_saved_run() noexcept;
     void assign_ids();
     void switch_to_player(const std::string& id);
     void take_current_player_into_session();
     void remove_player_now(const std::string& id);
-    [[nodiscard]] bool run_is_current_players() const;
+    [[nodiscard]] bool run_is_current_players() const noexcept;
     [[nodiscard]] QString display_name_of(const std::string& id) const;
     [[nodiscard]] static std::string trimmed_name(const std::string& normalised);
 

@@ -177,7 +177,7 @@ LevelInfo make_level_info(const Tuning& tuning, int level)
 }
 
 // The value of the sentence without any range check: the running total, or c - a for a missing addend.
-[[nodiscard]] int evaluate(const Question& q)
+[[nodiscard]] int evaluate(const Question& q) noexcept
 {
     if (q.shape == QuestionShape::MISSING_ADDEND)
     {
@@ -292,7 +292,7 @@ LevelInfo make_level_info(const Tuning& tuning, int level)
     return true;
 }
 
-[[nodiscard]] Question skeleton_of(QuestionKind kind)
+[[nodiscard]] constexpr Question skeleton_of(QuestionKind kind) noexcept
 {
     const KindTraits traits = traits_of(kind);
     Question q;
@@ -470,13 +470,14 @@ template <typename Reached>
 // Splits `total` into three parts of at least `minimum`. Every such split has one index: first parts in increasing
 // order and, for each first part, second parts in increasing order. So an even choice of index is an even choice among
 // all the splits, not first part then second.
-void split_three(int total, int minimum, std::int64_t index, std::array<int, 3>& parts)
+void split_three(int total, int minimum, std::int64_t index, std::array<int, 3>& parts) noexcept
 {
-    const std::int64_t spare = static_cast<std::int64_t>(total) - 3 * minimum;
+    const std::int64_t spare = static_cast<std::int64_t>(total) - 3 * static_cast<std::int64_t>(minimum);
     const std::int64_t all = choose(spare + 2, 2);
     // The splits with a first part of minimum + j - 1 or less number all - C(spare - j + 2, 2).
     const auto before = [&](std::int64_t j) { return all - choose(spare - j + 2, 2); };
-    const int first = first_reached(0, static_cast<int>(spare), [&](int j) { return before(j + 1) > index; });
+    const int first = first_reached(0, static_cast<int>(spare),
+                                    [&](int j) { return before(static_cast<std::int64_t>(j) + 1) > index; });
     parts[0] = minimum + first;
     parts[1] = minimum + static_cast<int>(index - before(first));
     parts[2] = total - parts[0] - parts[1];
@@ -563,7 +564,7 @@ void deal_side(NearMisses& near, int need, int answer, int step, int largest, Rn
             break; // the caller only asks for as many as the range holds, so this is not reached
         }
         const auto used = out.first(static_cast<std::size_t>(filled));
-        if (std::find(used.begin(), used.end(), value) == used.end())
+        if (std::ranges::find(used, value) == used.end())
         {
             out[static_cast<std::size_t>(filled++)] = value;
         }
@@ -621,7 +622,7 @@ void deal_tiles(Question& q, const LevelInfo& info, Rng& rng)
 
     q.tiles = {q.answer, wrong[0], wrong[1], wrong[2]};
     rng.shuffle(std::span<int>(q.tiles));
-    q.correct_tile = static_cast<int>(std::find(q.tiles.begin(), q.tiles.end(), q.answer) - q.tiles.begin());
+    q.correct_tile = static_cast<int>(std::ranges::find(q.tiles, q.answer) - q.tiles.begin());
 }
 
 } // namespace
@@ -757,7 +758,7 @@ Question QuestionGenerator::next(Rng& rng)
         for (int attempt = 0; attempt < REDRAW_ATTEMPTS; ++attempt)
         {
             q = build(pick_kind(info, rng), info, rng);
-            if (std::find(m_Keys.begin(), m_Keys.end(), encode_key(q)) == m_Keys.end())
+            if (std::ranges::find(m_Keys, encode_key(q)) == m_Keys.end())
             {
                 break;
             }
@@ -834,8 +835,8 @@ bool QuestionGenerator::restore(std::span<const std::int64_t> values)
             }
         }
         std::vector<std::int64_t> sorted = keys;
-        std::sort(sorted.begin(), sorted.end());
-        if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
+        std::ranges::sort(sorted);
+        if (std::ranges::adjacent_find(sorted) != sorted.end())
         {
             return false; // a question can only be dealt once per level
         }
