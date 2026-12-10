@@ -40,6 +40,7 @@ ctest --preset linux-debug
 | `linux-tsan` | ThreadSanitizer |
 | `linux-asan-o1`, `linux-ubsan` | The nightly's AddressSanitizer alone and UndefinedBehaviorSanitizer alone, at -O1 with assertions on. See [Nightly checks](testing.md#nightly-checks) |
 | `linux-static-analysis`, `linux-gcc-analyzer` | Inputs of the nightly's clang-tidy, cppcheck and GCC `-fanalyzer`; nothing is run |
+| `linux-codeql` | What CodeQL builds: every C++ file Linux can compile, with CMake's C++ module scan off; nothing is run. See [CI](ci.md#nightly) |
 | `linux-coverage` | Instrumented build for gcovr |
 | `macos-release`, `windows-msvc-release` | Platform builds; Tracy built in and dormant (see [Profiling](profiling.md)) |
 | `linux-release-perf`, `windows-msvc-release-perf` | The release build with the performance tests built (`HEART_BOOM_MATHS_BUILD_PERF_TESTS=ON`), in a build directory of their own. See [Performance tests](testing.md#performance-tests) |

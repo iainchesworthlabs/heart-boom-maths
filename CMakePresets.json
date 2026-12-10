@@ -120,6 +120,17 @@
       "cacheVariables": { "HEART_BOOM_MATHS_BUILD_PERF_TESTS": "ON" }
     },
     {
+      "name": "linux-codeql",
+      "displayName": "Linux, for CodeQL: every C++ file Linux can compile",
+      "description": "What CodeQL builds (.github/workflows/codeql.yml): linux-release-perf, the game required, and the sources that build leaves out (tools/codeql/). The C++ module dependency scan is off, because CodeQL skips a file compiled with GCC's module flags, and nothing here uses modules. Build only.",
+      "inherits": "linux-release-perf",
+      "cacheVariables": {
+        "CMAKE_CXX_SCAN_FOR_MODULES": "OFF",
+        "HEART_BOOM_MATHS_BUILD_GAME": "ON",
+        "CMAKE_PROJECT_heart_boom_maths_INCLUDE": "${sourceDir}/tools/codeql/inject.cmake"
+      }
+    },
+    {
       "name": "windows-msvc-release-perf",
       "displayName": "Windows, MSVC, Release, performance tests",
       "description": "windows-msvc-release with the performance tests (label perf) built. A separate build directory, so the ordinary test run never sees them. Run: pwsh tools/dev/test.ps1 -Perf (docs/testing.md).",
@@ -294,6 +305,7 @@
     { "name": "linux-debug", "configurePreset": "linux-debug" },
     { "name": "linux-release", "configurePreset": "linux-release" },
     { "name": "linux-release-perf", "configurePreset": "linux-release-perf" },
+    { "name": "linux-codeql", "configurePreset": "linux-codeql" },
     { "name": "linux-asan-ubsan", "configurePreset": "linux-asan-ubsan" },
     { "name": "linux-tsan", "configurePreset": "linux-tsan" },
     { "name": "linux-asan-o1", "configurePreset": "linux-asan-o1" },
