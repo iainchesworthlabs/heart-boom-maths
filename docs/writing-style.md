@@ -11,6 +11,7 @@ The rules and the checker come from `virtual-serial-studio`, with the semicolon 
 | [`privacy.md`](privacy.md) | The whole page |
 | [`support.md`](support.md) | The whole page |
 | [`site/landing.md`](site/landing.md) | The whole page |
+| [`index.md`](index.md) | The whole page: the words of the landing page, as it is built, with the alt text of its pictures. Not its front matter |
 | [`store/app-store.md`](store/app-store.md) | The blocks that go into App Store Connect (each follows a `store-field` comment). The notes around them are not checked |
 
 Text inside the game and the Google Play short description are not covered.

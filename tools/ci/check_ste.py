@@ -50,7 +50,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ("privacy.md", "support.md", "site/landing.md")
+PAGES = ("index.md", "privacy.md", "support.md", "site/landing.md")
 STORE_PAGE = "store/app-store.md"
 EXCEPTIONS = Path("tools/docs/ste_exceptions.json")
 

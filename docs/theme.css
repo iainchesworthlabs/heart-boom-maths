@@ -1,0 +1,16 @@
+/* The Heart Boom Maths palette: the one file that holds the site's colours. Eight roles, each light-dark(light, dark).
+   The colours are the game's own, from apps/game/qml/Theme.qml: background yellow #FFE14D, halftone #F5B800, ink
+   #111111, red #D62839, blue #1D6FE0 and heart pink #FF5FA2. The game's blue is a little light for small text on the
+   tinted background, so the light link colour is a darker blue.
+   Held to the company contract by tools/ci/check_site_kit.py (WCAG 2.2 AA, light and dark). Change a colour here and
+   run: python tools/ci/check_site_kit.py */
+[data-app="heart-boom-maths"] {
+  --app-primary:       light-dark(#c01f31, #ffe14d);
+  --app-on-primary:    light-dark(#ffffff, #111111);
+  --app-accent:        light-dark(#d62839, #ff5fa2);
+  --app-link:          light-dark(#1559b8, #ffe14d);
+  --app-tint:          light-dark(#fff6c2, #2a2410);
+  --app-gradient-from: light-dark(#ffe14d, #2a2410);
+  --app-gradient-to:   light-dark(#f5b800, #111111);
+  --app-on-gradient:   light-dark(#111111, #ffe14d);
+}

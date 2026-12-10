@@ -1,3 +1,10 @@
+---
+template: marketing.html
+title: Privacy policy
+title_tag: "Privacy policy: Heart Boom Maths"
+description: "The data that Heart Boom Maths saves and sends."
+layout: prose
+---
 # Privacy policy
 
 > **This policy is a draft.** It is not final. Each **Open item** on this page is not yet decided, or not yet confirmed on a device.

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Heart Boom Maths",
+  "family": "games",
+  "summary": "Answer the sum before the heart bomb pops.",
+  "tags": ["Web", "iPhone", "iPad"],
+  "status": "coming-soon",
+  "icon": "assets/img/icon.png",
+  "order": 100
+}

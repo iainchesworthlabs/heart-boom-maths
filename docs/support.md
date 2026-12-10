@@ -1,3 +1,10 @@
+---
+template: marketing.html
+title: Support
+title_tag: "Support: Heart Boom Maths"
+description: "How to play Heart Boom Maths, and how to report a problem."
+layout: prose
+---
 # Support
 
 This page helps you with Heart Boom Maths, and tells you how to report a problem.
