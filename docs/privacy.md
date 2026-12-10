@@ -1,0 +1,114 @@
+# Privacy policy
+
+> **This policy is a draft.** It is not final. Each **Open item** on this page is not yet decided, or not yet confirmed on a device.
+
+Heart Boom Maths is a mental arithmetic game for children from 5 to 12 years old. Iain Chesworth Labs makes it.
+
+**Open item:** the effective date. The owner sets it at the release.
+
+## Summary
+
+- The game collects no personal information.
+- It has no accounts, no ads, no purchases, no chat, no analytics and no crash reports.
+- It does not use your location, camera, microphone, contacts or photos.
+- It does not send notifications.
+- All the data that the game saves stays on your device. There is one exception: iCloud sync, which an adult can turn on.
+- The game makes no network requests of its own.
+- We never get the data that the game saves.
+
+## What the game saves on your device
+
+The game saves one small file on your device. With this file, a player can continue later. The file contains:
+
+- The players, with the name, coins, win bonus and best score of each player.
+- The top 10 scores, each with a name of 12 characters or fewer.
+- The settings for sound effects, music, haptics, Game Center and iCloud sync.
+- The player who plays now.
+- One paused game, which **CONTINUE** can start again one time.
+- Random numbers that the game makes, so that it can join the data from two devices.
+
+The game does not upload or share this file. iCloud sync is the one exception, and it is described below.
+
+The backup function of your device, for example iCloud Backup, can include the file. Your device settings control this. The Android version tells Android not to back up the file.
+
+The game sends a name that you type to one place only: your own iCloud account, and only when iCloud sync is on. We recommend a nickname, not a real name.
+
+When you remove a player in the game, the game hides that player. The file keeps the data of that player, so that iCloud sync cannot add the player again. The names in the top 10 also stay.
+
+## How to delete the saved data
+
+- On an iPhone or iPad, delete the app.
+- On Android, delete the app, or clear the storage of the app in the device settings.
+- In the web version, clear the site data in your browser.
+
+These actions do not delete a copy in iCloud. Refer to [iCloud sync](#icloud-sync).
+
+## Links out of the game
+
+The **ABOUT** screen has two links: one to this policy and one to the source code of the game. Before a link opens, an adult must pass the parental gate. The game shows a number in words, and the adult types that number in digits.
+
+The link then opens in the web browser of your device. The privacy policy of that website applies there. No other part of the game can open a web address.
+
+## Game Center
+
+Game Center is on iPhone and iPad only. The game can send a score to Apple Game Center. This function is off when you install the game. To turn it on in **Settings**, an adult must pass the parental gate. While it is off, the game does not contact Game Center.
+
+When it is on, the game sends one number: the final score of a game. The game does not read your Game Center name, picture or friends. It does not send the names in the top 10 of the game.
+
+Apple and the parental controls of your device control what Game Center does with the score, and what other players can see. Refer to [Apple's information about Game Center and privacy](https://www.apple.com/legal/privacy/data/en/game-center/).
+
+**Open item:** the Game Center leaderboard for this game does not exist yet. Until it exists, Game Center cannot record a score.
+
+## iCloud sync
+
+iCloud sync is on iPhone and iPad only. It keeps the players and the top 10 the same on all devices that use your Apple Account. It is off when you install the game. To turn it on in **Settings**, an adult must pass the parental gate. While it is off, the game does not read, write or monitor any data in iCloud.
+
+When it is on, the game puts one small block of text in the iCloud storage of your Apple Account. The text contains:
+
+- The players, with the name, coins, win bonus and best score of each player, and the data of removed players.
+- The top 10, with names and scores.
+- The random numbers that join the data from two devices.
+
+The text does not contain your settings, the paused game or the player who plays now.
+
+The game has no account, sign-in or server of its own. Apple's iCloud moves the text between the devices of your Apple Account, and nowhere else. We cannot see it. Apple's privacy policy applies to it, and your iCloud settings control it.
+
+You can turn off iCloud sync in **Settings**. You do not need the parental gate for this. The game then stops its use of iCloud. The copy in iCloud stays there, and your other devices keep their data.
+
+**Open item:** how to delete the copy in iCloud. We expect that you can do it in the iPhone or iPad settings, under your name, then **iCloud**, then the storage of your account. We did not confirm on a device that the game appears there.
+
+## The web version
+
+The web version runs in your web browser. Your browser downloads the game files from the website iainchesworthlabs.com. The web host can keep usual server logs, for example the IP address of each visit.
+
+After the game loads, it sends nothing. It saves its file in the storage of your browser, on your device. The web version has no Game Center and no iCloud sync.
+
+**Open item:** the owner must confirm which server logs the web host keeps.
+
+## App stores and parental controls
+
+When you download the game, the app store handles the download. The privacy policy of the app store applies.
+
+Screen Time, Downtime, Family Link and Digital Wellbeing are parental controls of your device. The game does not read or change them. If a time limit closes the game, the game pauses and saves. It does nothing else.
+
+## Children
+
+The game is for children from 5 to 12 years old. It collects no personal information from any person.
+
+Some laws, such as COPPA in the United States and the GDPR in Europe, protect this information. Because we collect none, a parent does not need to give consent, and we have no data to delete.
+
+If this changes, we will change this policy first. The release notes will describe the change.
+
+## Open source
+
+The game is free software with the GPL-3.0-or-later licence. The [source code](https://github.com/iainchesworthlabs/heart-boom-maths) is public, so you can examine each statement on this page.
+
+## Changes to this policy
+
+This page is part of the source code, so its history is public. If a release changes the data that the game collects, the release notes will tell you.
+
+## Contact
+
+**Open item:** the email address for privacy questions. The owner supplies it.
+
+You can also report a question as an issue on GitHub. All issues are public. Do not include personal information, or any information about a child. Refer to the [support page](support.md).

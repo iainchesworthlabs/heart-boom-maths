@@ -25,7 +25,7 @@ nav:
       - iOS, Game Center and iCloud sync: ios.md
       - Browser build: web.md
   - Release:
-      - Privacy policy: privacy-policy.md
+      - Privacy policy: privacy.md
       - Release checklist: release-checklist.md
       - App Store listing: store/app-store.md
       - Google Play listing: store/google-play.md

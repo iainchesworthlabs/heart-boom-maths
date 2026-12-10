@@ -8,7 +8,7 @@ Done by hand before each release, and in full before `v1.0.0`. The rules behind 
 - [ ] Replays and `tuning.json` are consistent: no replay changed without a deliberate rule or tuning change.
 - [ ] The notices file builds, and every dependency has a licence file.
 - [ ] The version in `CMakeLists.txt` and `vcpkg.json` matches the tag, and the changelog section exists (see [Releasing](releasing.md)).
-- [ ] Store text matches the app: every statement in the [App Store](store/app-store.md) and [Google Play](store/google-play.md) drafts and in the [privacy policy](privacy-policy.md) is still true of this build.
+- [ ] Store text matches the app: every statement in the [App Store](store/app-store.md) and [Google Play](store/google-play.md) drafts and in the [privacy policy](privacy.md) is still true of this build.
 - [ ] The privacy policy page is live at the address the About screen opens, and the address in each store listing is the same.
 
 ## 2. Device tests
