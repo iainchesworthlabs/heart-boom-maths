@@ -33,11 +33,13 @@ def find_infra() -> Path | None:
 
 # The project's own rules (CLAUDE.md), run by the "Project rules" job of ci.yml as well. Each script is run on the
 # repository and then against its own self-test, so a checker that stopped finding anything cannot pass silently.
+# ci.yml names its scripts itself, so a check added here is added there too.
 PROJECT_CHECKS = [
     ("core includes", "check_core_includes.py"),
     ("single link-open call", "check_link_open.py"),
     ("web page is closed", "check_web_site.py"),
     ("no Tracy in mobile, web and instrumented presets", "check_presets_tracy.py"),
+    ("public copy keeps the writing rules", "check_ste.py"),
 ]
 
 
