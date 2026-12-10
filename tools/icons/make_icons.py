@@ -1,118 +1,202 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draw three candidates for the app icon from the heart bomb, and a sheet that shows them side by side.
+"""Draw the app icon: the heart bomb with its face on the yellow page. This script is the source of every icon file.
 
-    python3 tools/icons/make_icons.py                 write them to private/store-art/icons/
-    python3 tools/icons/make_icons.py --out DIR       write under another folder
-    python3 tools/icons/make_icons.py --check         fail when a file there differs from the drawing
+    python3 tools/icons/make_icons.py                 write the files into the repository
+    python3 tools/icons/make_icons.py --check         fail when a file differs from the drawing
+    python3 tools/icons/make_icons.py --out DIR       write or check under another folder
 
-These are candidates: the look of the icon is the owner's decision, and nothing here touches the icon in the app
-(apps/game/ios/Assets.xcassets still holds the placeholder). Each candidate is a 1024 x 1024 PNG with no alpha channel,
-with its SVG beside it. The square is full: the device rounds the corners. The contact sheet rounds them the way an iPhone
-does, to show what is left, at 1024, 180 and 60 pixels.
+    apps/game/ios/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png          the game on iPhone and iPad
+    apps/ios/packaging/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png     the one-screen stub of apps/ios
+    apps/game/android/res/drawable/ic_launcher_foreground.xml                  Android adaptive icon, the heart bomb
+    apps/game/android/res/drawable/ic_launcher_background.xml                  Android adaptive icon, the page behind it
+    docs/assets/img/icon.png                                                   the website
 
-    a-heart-on-yellow    the heart bomb with its face on the yellow page: the character and nothing else
-    b-heart-in-burst     the heart bomb in its red star burst, as on the title screen
-    c-tilted-on-blue     the heart bomb tipped over on blue rays: more movement, the strongest contrast
+The iOS pictures are full squares with no alpha channel, as the App Store requires: the device rounds the corners. The
+script refuses to write a drawing that the rounded corners, or the mask of an Android launcher, would cut.
 
-Needs `pip install resvg-py fonttools pillow` (see tools/store/heart_art.py).
+Needs `pip install resvg-py fonttools pillow` (see tools/store/heart_art.py). CI does not have these and does not run it:
+run --check by hand after a change to the character, the colours or this file.
 """
 
 from __future__ import annotations
 
+import argparse
+import io
+import re
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
-from PIL import Image, ImageDraw, ImageFont
+import resvg_py
+from PIL import Image, ImageChops, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "store"))
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "tools" / "store"))
 import heart_art as art  # noqa: E402
 
+IOS_ICONS = (
+    "apps/game/ios/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+    "apps/ios/packaging/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+)
+SITE_ICON = "docs/assets/img/icon.png"
+SITE_ICON_SIZE = 256
+ANDROID_FOREGROUND = "apps/game/android/res/drawable/ic_launcher_foreground.xml"
+ANDROID_BACKGROUND = "apps/game/android/res/drawable/ic_launcher_background.xml"
+
 SIZE = 1024
-SHEET_SIZES = (1024, 180, 60)
+DOT_GRID = 64
+DOT_RADIUS = 9
+BOMB_SIZE = 880  # the width of the heart bomb's 120 grid on the 1024 square
+OUTLINE = 1.08  # a little heavier than in the game, so that the lines hold at a small size
+
+# The corner of an iOS icon is about this share of its width. The drawing keeps this far inside the rounded square.
+IOS_CORNER = 0.2237
+IOS_MARGIN = 32
+
+# An Android adaptive icon is drawn on 108 dp. A launcher shows the middle 72 dp at most, and may cut that to any shape
+# that holds a circle 66 dp across, so the whole drawing, the star of the fuse included, stays inside that circle.
+ANDROID_CANVAS = 108
+ANDROID_VISIBLE = 72
+ANDROID_SAFE_RADIUS = 33
+ANDROID_BOMB_SIZE = 58.2
+# The point of the 120 grid that goes in the middle. The star reaches far to the top right, so this is a little right of
+# and above the middle of the heart: the heart sits 2 dp left of centre and can be drawn larger.
+ANDROID_CENTRE = (60, 52)
 
 
-def bomb_centred(cx: float, cy: float, size: float, outline: float = 1.0) -> str:
-    """The heart bomb with the middle of what is drawn at (cx, cy). On its 120 grid the drawing, spark and outlines
-    included, runs from 5.5 to 108 across and from -6 to 114.5 down; the heart itself is centred on 56."""
-    unit = size / 120
-    return art.heart_bomb(cx - 56.5 * unit, cy - 54.5 * unit, size, face=True, outline=outline)
+def ios_bomb() -> str:
+    # On its 120 grid the drawing, spark and outlines included, is centred on about (56.5, 54.5).
+    unit = BOMB_SIZE / 120
+    return art.heart_bomb(SIZE / 2 - 56.5 * unit, 524 - 54.5 * unit, BOMB_SIZE, face=True, outline=OUTLINE)
 
 
-def heart_on_yellow() -> str:
-    body = art.halftone(SIZE, SIZE, 64, 9)
-    body += bomb_centred(512, 524, 880, outline=1.08)
-    return art.document(SIZE, SIZE, body)
+def android_bomb() -> str:
+    unit = ANDROID_BOMB_SIZE / 120
+    middle = ANDROID_CANVAS / 2
+    return art.heart_bomb(middle - ANDROID_CENTRE[0] * unit, middle - ANDROID_CENTRE[1] * unit, ANDROID_BOMB_SIZE,
+                          face=True, outline=OUTLINE)
 
 
-def heart_in_burst() -> str:
-    body = art.halftone(SIZE, SIZE, 64, 9)
-    body += art.star_burst(512, 512, 1004, 1004, spikes=12, valley=0.76, share=0.82, outline=18)
-    body += bomb_centred(512, 520, 610, outline=1.15)
-    return art.document(SIZE, SIZE, body)
+def icon_svg() -> str:
+    return art.document(SIZE, SIZE, art.halftone(SIZE, SIZE, DOT_GRID, DOT_RADIUS) + ios_bomb())
 
 
-def tilted_on_blue() -> str:
-    body = f'<rect width="{SIZE}" height="{SIZE}" fill="{art.BLUE}"/>'
-    # Rays behind the heart, in a lighter blue: comic motion that fades to nothing at a small size.
-    body += (f'<path d="{art.burst_points(512, 560, 900, 900, 14, 0.12, 1)}" fill="{art.WHITE}" '
-             f'fill-opacity="0.2"/>')
-    body += f'<g transform="rotate(-13 512 512)">{bomb_centred(512, 520, 870, outline=1.1)}</g>'
-    return art.document(SIZE, SIZE, body)
+def cut_off(body: str, canvas: int, pixels: int, shown: Image.Image) -> bool:
+    """Whether any of the drawing falls outside the white part of `shown`, a mask `pixels` square."""
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{pixels}" height="{pixels}" '
+           f'viewBox="0 0 {canvas} {canvas}">{body}</svg>')
+    drawn = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg)))).convert("RGBA").getchannel("A")
+    return ImageChops.multiply(drawn, ImageChops.invert(shown)).point(lambda value: 255 if value > 8 else 0).getbbox() \
+        is not None
 
 
-CANDIDATES = {
-    "a-heart-on-yellow": ("A", heart_on_yellow),
-    "b-heart-in-burst": ("B", heart_in_burst),
-    "c-tilted-on-blue": ("C", tilted_on_blue),
+def check_masks() -> list[str]:
+    problems = []
+    rounded = Image.new("L", (SIZE, SIZE), 0)
+    ImageDraw.Draw(rounded).rounded_rectangle([IOS_MARGIN, IOS_MARGIN, SIZE - IOS_MARGIN - 1, SIZE - IOS_MARGIN - 1],
+                                              radius=round(SIZE * IOS_CORNER) - IOS_MARGIN, fill=255)
+    if cut_off(ios_bomb(), SIZE, SIZE, rounded):
+        problems.append("the drawing comes too close to the rounded corners of the iOS icon")
+    pixels = ANDROID_CANVAS * 10
+    circle = Image.new("L", (pixels, pixels), 0)
+    low, high = pixels / 2 - ANDROID_SAFE_RADIUS * 10, pixels / 2 + ANDROID_SAFE_RADIUS * 10
+    ImageDraw.Draw(circle).ellipse([low, low, high, high], fill=255)
+    if cut_off(android_bomb(), ANDROID_CANVAS, pixels, circle):
+        problems.append("the drawing leaves the safe circle of the Android adaptive icon")
+    return problems
+
+
+def android_vector(what: str, content: list[str]) -> str:
+    return "\n".join([
+        '<?xml version="1.0" encoding="utf-8"?>',
+        "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->",
+        f"<!-- {what}",
+        "     Written by tools/icons/make_icons.py: change the script and run it, not this file. -->",
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
+        f'    android:width="{ANDROID_CANVAS}dp"',
+        f'    android:height="{ANDROID_CANVAS}dp"',
+        f'    android:viewportWidth="{ANDROID_CANVAS}"',
+        f'    android:viewportHeight="{ANDROID_CANVAS}">',
+        *content,
+        "</vector>",
+    ]) + "\n"
+
+
+def android_path(attributes: list[tuple[str, str]], indent: str) -> list[str]:
+    lines = [f"{indent}<path"]
+    lines += [f'{indent}    android:{name}="{value}"' for name, value in attributes]
+    lines[-1] += " />"
+    return lines
+
+
+# SVG attribute: the attribute of an Android vector path that means the same.
+ANDROID_NAMES = {
+    "fill": "fillColor",
+    "fill-opacity": "fillAlpha",
+    "stroke": "strokeColor",
+    "stroke-width": "strokeWidth",
+    "stroke-linejoin": "strokeLineJoin",
+    "stroke-linecap": "strokeLineCap",
+    "d": "pathData",
 }
 
 
-def rounded(picture: Image.Image, size: int) -> tuple[Image.Image, Image.Image]:
-    """The icon at `size`, and the mask of an iPhone's rounded corners (about 22 percent of the width)."""
-    shown = picture.resize((size, size), Image.Resampling.LANCZOS)
-    mask = Image.new("L", (size * 4, size * 4), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, size * 4 - 1, size * 4 - 1], radius=round(size * 4 * 0.2237), fill=255)
-    return shown, mask.resize((size, size), Image.Resampling.LANCZOS)
+def foreground_xml() -> str:
+    """The heart bomb of heart_art.py as an Android vector: one group of paths."""
+    group = ElementTree.fromstring(android_bomb())
+    x, y, scale = re.fullmatch(r"translate\((\S+) (\S+)\) scale\((\S+)\)", group.get("transform")).groups()
+    content = [
+        "    <group",
+        f'        android:translateX="{x}"',
+        f'        android:translateY="{y}"',
+        f'        android:scaleX="{scale}"',
+        f'        android:scaleY="{scale}">',
+    ]
+    for path in group:
+        # Anything this does not know how to write must stop the script, not vanish from the Android icon.
+        unknown = set(path.attrib) - set(ANDROID_NAMES)
+        if path.tag != "path" or unknown:
+            raise ValueError(f"cannot write <{path.tag}> {sorted(unknown)} as an Android vector")
+        content += android_path([(ANDROID_NAMES[name], path.get(name)) for name in ANDROID_NAMES
+                                 if path.get(name) not in (None, "none")], "        ")
+    content.append("    </group>")
+    return android_vector("The front layer of the launcher icon: the heart bomb, inside the 66 dp safe circle.", content)
 
 
-def contact_sheet(pictures: list[tuple[str, Image.Image]]) -> Image.Image:
-    gap, label = 80, 110
-    column = SHEET_SIZES[0]
-    width = gap + len(pictures) * (column + gap)
-    top_of = [gap + label]
-    for size in SHEET_SIZES[:-1]:
-        top_of.append(top_of[-1] + size + gap)
-    # A last row on a dark page, as on a home screen at night.
-    dark_top = top_of[-1] + SHEET_SIZES[-1] + gap
-    height = dark_top + 180 + 2 * gap
-    sheet = Image.new("RGB", (width, height), "#ECECEF")
-    draw = ImageDraw.Draw(sheet)
-    draw.rectangle([0, dark_top, width, height], fill="#1C1C1E")
-    font = ImageFont.truetype(str(art.FONTS / art.FONT_FILES["body"]), 64)
-    for index, (name, picture) in enumerate(pictures):
-        left = gap + index * (column + gap)
-        draw.text((left + column / 2, gap + 30), name, font=font, fill=art.INK, anchor="mm")
-        for size, top in zip(SHEET_SIZES, top_of):
-            shown, mask = rounded(picture, size)
-            sheet.paste(shown, (left + (column - size) // 2, top), mask)
-        x = left + column // 2 - 180
-        for size, offset in ((180, 0), (60, 300)):
-            shown, mask = rounded(picture, size)
-            sheet.paste(shown, (x + offset, dark_top + gap + (180 - size) // 2), mask)
-    return sheet
+def background_xml() -> str:
+    """The yellow page and its dots, at the size they have on the iOS icon when 72 dp of this layer are showing."""
+    per_unit = ANDROID_VISIBLE / SIZE
+    grid, radius = DOT_GRID * per_unit, DOT_RADIUS * per_unit
+    first = ((ANDROID_CANVAS - ANDROID_VISIBLE) / 2 + grid / 2) % grid
+    centres = []
+    while first + len(centres) * grid < ANDROID_CANVAS:
+        centres.append(first + len(centres) * grid)
+    content = android_path([("fillColor", art.YELLOW),
+                            ("pathData", f"M0,0h{ANDROID_CANVAS}v{ANDROID_CANVAS}h-{ANDROID_CANVAS}z")], "    ")
+    # One path to a row: a single path of every dot is longer than the resource compiler accepts.
+    for cy in centres:
+        dots = "".join(f"M{cx - radius:.3f},{cy:g}a{radius:.3f},{radius:.3f} 0 1,0 {2 * radius:.3f},0"
+                       f"a{radius:.3f},{radius:.3f} 0 1,0 {-2 * radius:.3f},0z" for cx in centres)
+        content += android_path([("fillColor", art.DOTS), ("pathData", dots)], "    ")
+    return android_vector("The back layer of the launcher icon: the yellow page with its halftone dots.", content)
 
 
 def main() -> int:
-    args = art.arguments(__doc__)
-    pictures, sources, for_sheet = {}, {}, []
-    for name, (letter, draw) in CANDIDATES.items():
-        svg = draw()
-        image = art.render(svg)
-        pictures[f"icons/{name}.png"] = image
-        sources[f"icons/{name}.svg"] = svg
-        for_sheet.append((f"{letter}  ·  {name[2:].replace('-', ' ')}", image))
-    pictures["icons/contact-sheet.png"] = contact_sheet(for_sheet)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=ROOT, help="the folder to write or check (default: the repository)")
+    parser.add_argument("--check", action="store_true", help="fail when a file differs from the drawing")
+    args = parser.parse_args()
+
+    problems = check_masks()
+    if problems:
+        for problem in problems:
+            print(problem, file=sys.stderr)
+        return 1
+    icon = art.render(icon_svg())
+    pictures = {name: icon for name in IOS_ICONS}
+    pictures[SITE_ICON] = icon.resize((SITE_ICON_SIZE, SITE_ICON_SIZE), Image.Resampling.LANCZOS)
+    sources = {ANDROID_FOREGROUND: foreground_xml(), ANDROID_BACKGROUND: background_xml()}
     return art.finish(pictures, sources, args.out, args.check)
 
 

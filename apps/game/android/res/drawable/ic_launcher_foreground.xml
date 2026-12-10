@@ -1,17 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- PLACEHOLDER: the foreground layer of the launcher icon, a pink heart with an ink outline on the 108 dp adaptive icon
-     canvas. The system shows the middle 72 dp at most, and a mask can cut that to a 66 dp circle, so the heart spans
-     24 to 84 and stays inside it. Not final art: see mipmap-anydpi-v26/ic_launcher.xml. -->
+<!-- The front layer of the launcher icon: the heart bomb, inside the 66 dp safe circle.
+     Written by tools/icons/make_icons.py: change the script and run it, not this file. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="@color/hbm_icon_heart"
-        android:strokeColor="@color/hbm_icon_outline"
-        android:strokeWidth="4"
-        android:strokeLineJoin="round"
-        android:pathData="M54,84 C30,66 24,54 24,43 C24,33 31,27 39,27 C46,27 51,31 54,37 C57,31 62,27 69,27 C77,27 84,33 84,43 C84,54 78,66 54,84 Z" />
+    <group
+        android:translateX="24.9"
+        android:translateY="28.78"
+        android:scaleX="0.485"
+        android:scaleY="0.485">
+        <path
+            android:fillColor="#9AA5B1"
+            android:strokeColor="#111111"
+            android:strokeWidth="4.32"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M49 9 H63 A5 5 0 0 1 68 14 V42 A5 5 0 0 1 63 47 H49 A5 5 0 0 1 44 42 V14 A5 5 0 0 1 49 9 Z" />
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="3.24"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M46 20 h20" />
+        <path
+            android:fillColor="#FF5FA2"
+            android:strokeColor="#111111"
+            android:strokeWidth="5.4"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M56 112 C18 84 4 60 8 42 C12 22 38 14 56 38 C74 14 100 22 104 42 C108 60 94 84 56 112 Z" />
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="9.72"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M60 12 q16 -14 30 -3" />
+        <path
+            android:strokeColor="#8A6A3A"
+            android:strokeWidth="5.4"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M60 12 q16 -14 30 -3" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.6"
+            android:pathData="M19.1 51.8 A9 5.5 -40 1 0 32.9 40.2 A9 5.5 -40 1 0 19.1 51.8 Z" />
+        <path
+            android:fillColor="#FF8A00"
+            android:strokeColor="#111111"
+            android:strokeWidth="2.7"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M94 -5 L97.2 3.6 L106.4 4 L99.2 9.7 L101.6 18.5 L94 13.5 L86.4 18.5 L88.8 9.7 L81.6 4 L90.8 3.6 Z" />
+        <path
+            android:fillColor="#111111"
+            android:pathData="M35.5 62 A6.5 8.5 0 1 0 48.5 62 A6.5 8.5 0 1 0 35.5 62 Z M63.5 62 A6.5 8.5 0 1 0 76.5 62 A6.5 8.5 0 1 0 63.5 62 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M41.6 59 A2.4 2.4 0 1 0 46.4 59 A2.4 2.4 0 1 0 41.6 59 Z M69.6 59 A2.4 2.4 0 1 0 74.4 59 A2.4 2.4 0 1 0 69.6 59 Z" />
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="4.32"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M43 80 q13 11 26 0" />
+    </group>
 </vector>

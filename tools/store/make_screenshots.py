@@ -8,7 +8,9 @@
     python3 tools/store/make_screenshots.py --captions-only  only draw the captioned set again, from the plain one
 
     plain/<device>/        what the app shows, and nothing else
-    captioned/<device>/    the same pictures under a short line of words, on the game's yellow page
+    captioned/<device>/    the six pictures of the listing, each under its caption, on the game's yellow page
+
+The captions are the "Screenshot captions" of docs/store/app-store.md, read from that file: change them there.
 
 It builds a small program (tools/store/screenshots/) that links the game's own library, plays each scene with a
 fixed seed and a clock it controls, and grabs the window. The names and scores in the pictures are made up. Needs what a
@@ -27,6 +29,7 @@ from __future__ import annotations
 import argparse
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -48,15 +51,9 @@ DEVICES = {
     "ipad-13": (1032, 1376, 2, 24, 20),  # 2064 x 2752
 }
 
-# The line over each picture of the captioned set. Each says only what the app does (SPEC, and the app's own words).
-CAPTIONS = {
-    "01-play": ["PICK THE", "RIGHT ANSWER"],
-    "02-streak": ["RIGHT ANSWERS IN", "A ROW SCORE MORE"],
-    "03-alert": ["BEAT THE BOMB!"],
-    "04-level-clear": ["10 SUMS IN", "EACH LEVEL"],
-    "05-top10": ["SEE YOUR", "BEST SCORES"],
-    "06-title": ["NO ADS.", "NO ACCOUNTS."],
-}
+LISTING = ROOT / "docs" / "store" / "app-store.md"
+# The pictures of the captioned set, in the order of the captions in the listing. Each must show what its caption says.
+SCREENS = ("01-play", "02-streak", "03-alert", "04-level-clear", "05-top10", "06-players")
 
 PRESETS = {"Windows": "windows-msvc-release", "Linux": "linux-release", "Darwin": "macos-release"}
 
@@ -137,6 +134,23 @@ def take(build_dir: Path, name: str, out: Path, env: dict[str, str]) -> None:
         print(f"wrote {plain / picture.name} ({final[0]} x {final[1]})")
 
 
+def captions() -> dict[str, str]:
+    """The caption of each picture, from the numbered list under "Screenshot captions" in the store listing."""
+    block = re.search(r"<!-- store-field: screenshot-captions -->\s*```text\n(.*?)```",
+                      LISTING.read_text(encoding="utf-8"), re.DOTALL)
+    words = re.findall(r"^\d+\.\s+(.+?)\s*$", block.group(1), re.MULTILINE) if block else []
+    if len(words) != len(SCREENS):
+        sys.exit(f"{LISTING} has {len(words)} screenshot captions, and there are {len(SCREENS)} pictures")
+    return dict(zip(SCREENS, words))
+
+
+def two_lines(words: str) -> list[str]:
+    """The caption broken at the space that leaves the longer line shortest."""
+    parts = words.split()
+    breaks = [[" ".join(parts[:at]), " ".join(parts[at:])] for at in range(1, len(parts))]
+    return min(breaks, key=lambda lines: max(art.text_width(line, 100) for line in lines), default=[words])
+
+
 def captioned(picture: Path, lines: list[str], corner_points: float, points_wide: int) -> Image.Image:
     """The screenshot, outlined with a hard shadow like the game's cards, under a card with the words."""
     with Image.open(picture) as image:
@@ -189,11 +203,11 @@ def caption(name: str, out: Path) -> None:
     corner = 24 if name.startswith("ipad") else 52  # the corner of the screen, in points, near enough
     target = out / "captioned" / name
     target.mkdir(parents=True, exist_ok=True)
-    for stem, lines in CAPTIONS.items():
+    for stem, words in captions().items():
         picture = out / "plain" / name / f"{stem}.png"
         if not picture.is_file():
             sys.exit(f"missing: {picture}")
-        captioned(picture, lines, corner, points_wide).save(target / picture.name, optimize=True)
+        captioned(picture, two_lines(words), corner, points_wide).save(target / picture.name, optimize=True)
         print(f"wrote {target / picture.name}")
 
 
