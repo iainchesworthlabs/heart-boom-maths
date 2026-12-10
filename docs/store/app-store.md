@@ -38,41 +38,44 @@ Add and subtract with a timer
 
 <!-- store-field: promotional-text -->
 ```text
-Answer the sum before the heart bomb pops into stars. A free maths game for children, with 12 levels and endless mode. No ads, no purchases and no accounts.
+The fuse is lit! Solve the sum and tap the answer to win more time. 12 levels, then endless mode. Free, with no ads, no purchases and no accounts.
 ```
 
 ## Description
 
 <!-- store-field: description -->
 ```text
-Heart Boom Maths is a free mental arithmetic game for children. Add and subtract against a timer. If the time gets to zero, the heart bomb pops into a burst of stars.
+10 sums. 60 seconds. Beat the bomb!
+
+Solve each sum to win more time. Get 3 in a row to double your points. If you are too slow, the heart bomb pops into a star burst.
 
 HOW TO PLAY
 
-1. Read the sum, for example 8 + ? = 13.
+1. Read the sum, for example 12 + ? = 19.
 2. Tap the correct answer. There are 4 answers.
-3. Answer 10 sums to complete the level.
+3. Solve 10 sums to clear the level.
 
-A correct answer gives you points and a coin, and it adds time. A wrong answer removes 3 seconds, and the game shows you the correct answer.
+A correct answer gives you points, a coin and more time. A wrong answer costs 3 seconds, and the game shows you the correct one.
 
-THE GAME
+HOW FAR CAN YOU GET?
 
-- 12 levels. The first level adds numbers up to 5. The last level uses numbers up to 1,000.
-- Addition, subtraction, missing numbers, and sums with 3 or 4 numbers.
-- Endless mode after level 12.
-- More points for correct answers one after the other.
-- Hints. A hint costs 2 coins and removes 2 wrong answers. You get coins when you play. You cannot buy them.
-- As many as 4 players on one device, each with their own coins and best score.
-- A top 10 list of the best scores.
-- The game pauses and saves when you leave it.
+- It starts easy. Level 1 adds numbers up to 5.
+- It does not stay easy. Level 12 uses numbers up to 1,000.
+- On the way, you find missing numbers and solve sums with 3 or 4 numbers.
+- Clear all 12 levels to win 1,000 coins. Then try endless mode.
+- Get 6 correct answers in a row to triple your points.
+- Stuck? A hint costs 2 coins and removes 2 wrong answers.
+- Put your name in the top 10.
 
-PLAY WITH THE SOUND OFF
+WHY YOU CAN SAY YES
 
-Each sound also has a picture on the screen. Colour is never the only signal. You can turn off the sound effects and the music.
-
-NO ADS AND NO PURCHASES
-
-The game has no ads, no purchases, no accounts, no chat, no analytics and no notifications. It has no server of its own. You can play without an internet connection. An adult must pass a parental gate before a link opens.
+- Your child gets real practice in mental arithmetic.
+- A level takes about 1 minute, so it is easy to stop.
+- As many as 4 players can share one device.
+- There are no ads, no purchases, no accounts, no chat and no notifications.
+- You can play without an internet connection.
+- Each sound also has a picture, and colour is never the only signal.
+- An adult must pass a parental gate before a link opens.
 
 GAME CENTER
 
@@ -169,7 +172,7 @@ iCloud sync is off by default. It uses the iCloud key-value store of the Apple A
 
 CONTENT
 
-The bomb is a cartoon heart. When the timer gets to zero, it pops into a burst of stars. No person or animal gets hurt.
+The bomb is a cartoon heart. When the timer gets to zero, it pops into a star burst. No person or animal gets hurt.
 ```
 
 ## Screenshot captions
