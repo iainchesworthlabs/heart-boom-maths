@@ -53,7 +53,8 @@ std::string save_text(const std::vector<ScoreEntry>& top10, bool won_once = fals
 std::vector<ScoreEntry> full_list()
 {
     std::vector<ScoreEntry> entries;
-    const char* names[] = {"BOMB SQUAD", "ROCKET", "DAD", "MUM", "SPARKY", "NINJA", "CAT", "ALEX", "SUNNY", "TINY"};
+    const char* const names[] = {"BOMB SQUAD", "ROCKET", "DAD",  "MUM",   "SPARKY",
+                                 "NINJA",      "CAT",    "ALEX", "SUNNY", "TINY"};
     for (int i = 0; i < 10; ++i)
     {
         entries.push_back({names[i], 100 - 10 * i});
@@ -108,7 +109,7 @@ struct Shell
 
     [[nodiscard]] bool visible(const char* name) const
     {
-        QQuickItem* item = h.find_item(QLatin1String(name));
+        const QQuickItem* item = h.find_item(QLatin1String(name));
         return item != nullptr && item->isVisible();
     }
 
@@ -406,7 +407,7 @@ TEST_CASE("When an earlier game paid the win bonus the win screen says so and sh
     CHECK(s.c().wallet() < 1000);
     s.check_inside({"bonusCard"});
     // The words and the coin fit in the card.
-    QQuickItem* card = s.h.find_item("bonusCard");
+    const QQuickItem* card = s.h.find_item("bonusCard");
     QQuickItem* words = qobject_cast<QQuickItem*>(property_of(card, "textItem").value<QObject*>());
     REQUIRE(words != nullptr);
     const QRectF words_rect = words->mapRectToScene(QRectF(0, 0, words->width(), words->height()));
@@ -502,7 +503,7 @@ TEST_CASE("A score that earns a place goes through name entry, then the top 10 w
         CHECK(property_of(row, "highlighted").toBool() == (rank == 6));
         CHECK(property_of(row, "rank").toInt() == rank);
     }
-    QQuickItem* mine = s.h.find_item("scoreRow6");
+    const QQuickItem* mine = s.h.find_item("scoreRow6");
     CHECK(property_of(mine, "name").toString() == "SPARKY");
     CHECK(property_of(mine, "scoreText").toString() == "40");
     CHECK(s.h.find_item("scoreRow7") == nullptr);
@@ -711,7 +712,7 @@ Item {
     {
         QQuickItem* r = h.find_item(QLatin1String(row));
         REQUIRE(r != nullptr);
-        for (QQuickItem* child : r->findChildren<QQuickItem*>())
+        for (const QQuickItem* child : r->findChildren<QQuickItem*>())
         {
             if (child->objectName() == QLatin1String(name))
             {
@@ -1011,10 +1012,8 @@ TEST_CASE("Screenshots of the result and score screens for the hand check agains
             Shell s(size.size, save_text(full_list()));
             s.blow_up_after(3);
             QObject* screen = s.h.find("nameEntryScreen");
-            if (screen != nullptr)
-            {
-                screen->setProperty("keyboardMode", "on");
-            }
+            REQUIRE(screen != nullptr);
+            screen->setProperty("keyboardMode", "on");
             s.type_keys("sparky");
             CHECK(s.h.grab(prefix + "nameentry.png"));
             screen->setProperty("keyboardMode", "off");

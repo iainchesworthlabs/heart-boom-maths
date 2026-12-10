@@ -27,6 +27,7 @@ void* counted_allocate(std::size_t size)
     {
         throw std::bad_alloc();
     }
+    // cppcheck-suppress uninitdata ; this writes the size into the new block, it reads nothing
     *static_cast<std::size_t*>(raw) = size;
     g_Allocations.fetch_add(1, std::memory_order_relaxed);
     g_LiveAllocations.fetch_add(1, std::memory_order_relaxed);

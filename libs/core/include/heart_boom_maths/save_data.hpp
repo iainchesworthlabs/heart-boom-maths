@@ -35,6 +35,10 @@ inline constexpr std::string_view FIRST_PLAYER_ID = "first";
 /// A device id and every later player id are this many lowercase hexadecimal digits.
 inline constexpr std::size_t ID_HEX_DIGITS = 16;
 
+// The empty braces below are not redundant: without them -Wmissing-field-initializers rejects an aggregate
+// initialiser that leaves the member out.
+// NOLINTBEGIN(readability-redundant-member-init)
+
 /// What one device has earned and spent for one player. Both only ever grow.
 struct CoinEntry
 {
@@ -109,6 +113,8 @@ struct SaveData
     friend bool operator==(const SaveData&, const SaveData&) = default;
 };
 
+// NOLINTEND(readability-redundant-member-init)
+
 /// Why a save was refused, whether on reading or before writing.
 enum class SaveError
 {
@@ -138,7 +144,7 @@ enum class SaveError
 /// Checks every rule of the format. `expected_version` is the schema the data claims to be. More active players than
 /// `max_players` is valid, because a merge can produce it; the limit only stops adding one.
 [[nodiscard]] std::expected<void, SaveError> validate(const SaveData& data, const Tuning& tuning = Tuning::defaults(),
-                                                      int expected_version = SAVE_VERSION);
+                                                      int expected_version = SAVE_VERSION) noexcept;
 
 /// 16 lowercase hexadecimal digits.
 [[nodiscard]] bool is_valid_device_id(std::string_view id) noexcept;
@@ -236,7 +242,7 @@ enum class PlayerError
 
 /// Marks an active player removed. The last active player cannot be removed. Does not change the current player: see
 /// `ensure_current_player`.
-[[nodiscard]] std::expected<void, PlayerError> remove_player(SharedData& shared, std::string_view id);
+[[nodiscard]] std::expected<void, PlayerError> remove_player(SharedData& shared, std::string_view id) noexcept;
 
 /// Sets `device.id` to the id the caller made, and gives the new id to every coin entry and top 10 entry that carries
 /// the empty one. Refused when the device already has an id, when the id is not 16 lowercase hex digits, or when it

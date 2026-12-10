@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <functional>
 #include <iterator>
 #include <limits>
 
@@ -92,7 +93,7 @@ bool key_less(const Value::Member& a, const Value::Member& b) noexcept
 
 // A character that stands for itself in a string and needs no decoding, escaping or checking: printable ASCII except
 // the quote and the backslash.
-bool is_plain(char c) noexcept
+constexpr bool is_plain(char c) noexcept
 {
     const auto byte = static_cast<unsigned char>(c);
     return byte >= 0x20 && byte < 0x80 && c != '"' && c != '\\';
@@ -737,14 +738,14 @@ void write_value(std::string& out, const Value& value)
 
 } // namespace
 
-Value Value::boolean(bool value)
+Value Value::boolean(bool value) noexcept
 {
     Value result;
     result.m_Data = value;
     return result;
 }
 
-Value Value::integer(std::int64_t value)
+Value Value::integer(std::int64_t value) noexcept
 {
     Value result;
     result.m_Data = value;
@@ -775,13 +776,13 @@ Value Value::object()
 std::optional<Value> Value::object_from(Object members)
 {
     // Members that already ascend, which is how the writer puts them, have no repeat and need no sort.
-    const bool ascending = std::adjacent_find(members.begin(), members.end(), [](const Member& a, const Member& b)
-                                              { return !key_less(a, b); }) == members.end();
+    const bool ascending = std::ranges::adjacent_find(members, [](const Member& a, const Member& b)
+                                                      { return !key_less(a, b); }) == members.end();
     if (!ascending)
     {
-        std::stable_sort(members.begin(), members.end(), key_less);
-        const auto repeat = std::adjacent_find(members.begin(), members.end(),
-                                               [](const Member& a, const Member& b) { return a.first == b.first; });
+        std::ranges::stable_sort(members, key_less);
+        const auto repeat =
+            std::ranges::adjacent_find(members, [](const Member& a, const Member& b) { return a.first == b.first; });
         if (repeat != members.end())
         {
             return std::nullopt;
@@ -834,8 +835,7 @@ const Value* Value::find(std::string_view key) const noexcept
     {
         return nullptr;
     }
-    const auto it = std::lower_bound(members->begin(), members->end(), key,
-                                     [](const Member& member, std::string_view k) { return member.first < k; });
+    const auto it = std::ranges::lower_bound(*members, key, std::ranges::less{}, &Member::first);
     return it != members->end() && it->first == key ? &it->second : nullptr;
 }
 
@@ -846,8 +846,7 @@ bool Value::set(std::string key, Value value)
     {
         return false;
     }
-    const auto it = std::lower_bound(members->begin(), members->end(), key,
-                                     [](const Member& member, const std::string& k) { return member.first < k; });
+    const auto it = std::ranges::lower_bound(*members, key, std::ranges::less{}, &Member::first);
     if (it != members->end() && it->first == key)
     {
         it->second = std::move(value);
@@ -866,8 +865,7 @@ bool Value::erase(std::string_view key)
     {
         return false;
     }
-    const auto it = std::lower_bound(members->begin(), members->end(), key,
-                                     [](const Member& member, std::string_view k) { return member.first < k; });
+    const auto it = std::ranges::lower_bound(*members, key, std::ranges::less{}, &Member::first);
     if (it == members->end() || it->first != key)
     {
         return false;

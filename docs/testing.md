@@ -138,7 +138,7 @@ which also runs the `perf` label. To leave it out, build the preset and run
 | clang-tidy | `.clang-tidy`: `bugprone`, `clang-analyzer`, `performance`, `portability`, and chosen `cert`, `concurrency`, `cppcoreguidelines`, `misc`, `modernize` and `readability` checks, plus the naming rules. The file says which noisy checks are left out and why | Bugs, ownership slips, wasted copies, names that break the conventions |
 | cppcheck | `--enable=warning,performance,portability --std=c++23 --inline-suppr`; suppressions in `tools/static-analysis/cppcheck-suppressions.txt` | A second opinion from a different engine: bad conditions, uninitialised members, arguments passed the wrong way |
 | GCC analyzer | `-fanalyzer` over `libs/core` (preset `linux-gcc-analyzer`) | Null dereference, use after free, leaks and uninitialised values on the paths the compiler follows |
-| MSVC analyze | `/analyze` with the C++ Core Guidelines checker (preset `windows-msvc-analyze`) | Buffer and arithmetic overflow, uninitialised use, Core Guidelines violations. Five rules that ask for the Guidelines Support Library (`gsl::at`, `gsl::span` and the like) are off, as the preset's description says |
+| MSVC analyze | `/analyze` with the C++ Core Guidelines checker (preset `windows-msvc-analyze`) | Buffer and arithmetic overflow, uninitialised use, Core Guidelines violations. Six rules that ask for the Guidelines Support Library (`gsl::not_null`, `gsl::span` and the like) are off, as the preset's description says |
 
 A tool's output is read by `tools/ci/static_analysis.py`. It counts findings per check and file (a count does not move
 when a line does) and compares them with `tools/static-analysis-baseline.json`, the findings that are accepted for now.

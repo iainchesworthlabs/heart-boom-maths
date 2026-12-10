@@ -66,6 +66,7 @@ ParseResult parse(std::string_view text)
 
 // Replaces (or, with no text, removes) the member at `path` of a document. A path step that is all digits indexes an
 // array.
+// NOLINTNEXTLINE(misc-no-recursion): one step of the path per call.
 void edit_at(json::Value& node, std::span<const std::string_view> path, const std::optional<json::Value>& replacement)
 {
     const std::string_view step = path.front();
@@ -279,8 +280,9 @@ TEST_CASE("the version 2 fixture file loads", "[unit][save]")
     REQUIRE(data.device.current_player == "a1b2c3d4e5f60718");
     REQUIRE(data.device.next_seq == 4);
     REQUIRE(data.device.run.has_value());
-    REQUIRE(data.device.run->size() == 12);
-    REQUIRE(data.device.run->back() == INT64_MAX_VALUE);
+    const std::vector<std::int64_t> run = data.device.run.value_or(std::vector<std::int64_t>{});
+    REQUIRE(run.size() == 12);
+    REQUIRE(run.back() == INT64_MAX_VALUE);
     REQUIRE(data.device.run_player == "a1b2c3d4e5f60718");
 
     REQUIRE(data.shared.players.size() == 3);
@@ -338,8 +340,9 @@ TEST_CASE("the version 1 fixture migrates to one player, field by field", "[unit
     REQUIRE(data.device.current_player == "first");
     REQUIRE(data.device.next_seq == 5);
     REQUIRE(data.device.run.has_value());
-    REQUIRE(data.device.run->size() == 12);
-    REQUIRE(data.device.run->back() == INT64_MAX_VALUE);
+    const std::vector<std::int64_t> run = data.device.run.value_or(std::vector<std::int64_t>{});
+    REQUIRE(run.size() == 12);
+    REQUIRE(run.back() == INT64_MAX_VALUE);
     REQUIRE(data.device.run_player == "first");
 
     // A build that writes this back out must read its own output as the same save.
@@ -420,9 +423,9 @@ TEST_CASE("each switch reads back off and on, and the writer always writes it", 
     data.device.cloud_sync = true;
     const auto text = serialise(data);
     REQUIRE(text.has_value());
-    REQUIRE(text->find(R"("haptics":false)") != std::string::npos);
-    REQUIRE(text->find(R"("cloud_sync":true)") != std::string::npos);
-    REQUIRE(text->find(R"("game_center":false)") != std::string::npos);
+    REQUIRE(text->contains(R"("haptics":false)"));
+    REQUIRE(text->contains(R"("cloud_sync":true)"));
+    REQUIRE(text->contains(R"("game_center":false)"));
     const SaveData back = parse(*text).data;
     REQUIRE_FALSE(back.device.haptics);
     REQUIRE(back.device.cloud_sync);
@@ -636,7 +639,7 @@ TEST_CASE("bad players are damaged", "[unit][save]")
 {
     SECTION("names")
     {
-        for (const char* name : {"\"abc\"", "\"ABCDEFGHIJKLM\"", "\"A1\"", "\"A-B\"", "\"\\u00c9\"", "\"A\\nB\""})
+        for (const char* name : {"\"abc\"", "\"ABCDEFGHIJKLM\"", "\"A1\"", "\"A-B\"", R"("\u00c9")", R"("A\nB")"})
         {
             DYNAMIC_SECTION(name)
             {
@@ -753,7 +756,7 @@ TEST_CASE("a bad leaderboard is damaged", "[unit][save]")
             eleven += i == 0 ? "" : ",";
             eleven += R"({"name":"A","score":5,"device":"","seq":)" + std::to_string(i) + "}";
         }
-        eleven += "]";
+        eleven += ']';
         require_damaged(top10_with(eleven), SaveError::TOP10_TOO_LONG);
         // Exactly ten is fine.
         const std::string ten = eleven.substr(0, eleven.rfind(",{")) + "]";
@@ -768,7 +771,7 @@ TEST_CASE("a saved run that is too long, or has no player, is damaged", "[unit][
     {
         run += i == 0 ? "0" : ",0";
     }
-    run += "]";
+    run += ']';
     require_damaged(document_with({"device", "run"}, run), SaveError::RUN_TOO_LONG);
 
     std::string fits = "[";
@@ -776,7 +779,7 @@ TEST_CASE("a saved run that is too long, or has no player, is damaged", "[unit][
     {
         fits += i == 0 ? "0" : ",0";
     }
-    fits += "]";
+    fits += ']';
     REQUIRE(parse(document_with({"device", "run"}, fits)).status == LoadStatus::OK);
 
     // The run and its player go together.
@@ -801,7 +804,7 @@ TEST_CASE("a save from a newer build is reported and never read", "[unit][save]"
             REQUIRE_FALSE(result.damage.has_value());
             REQUIRE(result.data == SaveData{});
             REQUIRE(result.file_version.has_value());
-            REQUIRE(*result.file_version > 2);
+            REQUIRE(result.file_version > 2);
         }
     }
     // Newer is decided by the version alone, but a document that is not JSON at all is still just damaged.
@@ -863,7 +866,7 @@ bool fake_turn_game_center_on(json::Value& document)
     return document.set("device", std::move(copy));
 }
 
-bool fake_always_fails(json::Value&)
+bool fake_always_fails(json::Value&) noexcept
 {
     return false;
 }
@@ -924,7 +927,7 @@ TEST_CASE("migrations run in order from the file's version to the current one", 
         const ParseResult result = parse_save(OLD_V1, Tuning::defaults(), FAKE_SCHEMA);
         const auto text = serialise(result.data, Tuning::defaults(), FAKE_SCHEMA);
         REQUIRE(text.has_value());
-        REQUIRE(text->find(R"("version":3)") != std::string::npos);
+        REQUIRE(text->contains(R"("version":3)"));
         REQUIRE(parse_save(*text, Tuning::defaults(), FAKE_SCHEMA).data == result.data);
         // And the release build, which knows version 2, treats it as a newer file.
         REQUIRE(parse(*text).status == LoadStatus::NEWER);

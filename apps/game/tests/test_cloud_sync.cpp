@@ -64,7 +64,8 @@ std::string add(SaveData& data, std::uint64_t id_bits)
 
 void score(SaveData& data, std::string_view player_id, std::string name, std::int64_t points)
 {
-    REQUIRE(record_score(data, player_id, std::move(name), points));
+    const auto recorded = record_score(data, player_id, std::move(name), points);
+    REQUIRE(recorded);
 }
 
 std::int64_t wallet_of_player(const SaveData& data, std::string_view id)
@@ -105,17 +106,11 @@ int settle(FakeCloudStore& store_a, FakeCloudStore& store_b, SaveData& a, SaveDa
 /// Two devices on one Apple Account.
 struct TwoDevices
 {
-    TwoDevices()
-        : account(std::make_shared<CloudAccount>()), store_a(account), store_b(account), a(make_device(DEVICE_A)),
-          b(make_device(DEVICE_B))
-    {
-    }
-
-    std::shared_ptr<CloudAccount> account;
-    FakeCloudStore store_a;
-    FakeCloudStore store_b;
-    SaveData a;
-    SaveData b;
+    std::shared_ptr<CloudAccount> account = std::make_shared<CloudAccount>();
+    FakeCloudStore store_a{account};
+    FakeCloudStore store_b{account};
+    SaveData a = make_device(DEVICE_A);
+    SaveData b = make_device(DEVICE_B);
 };
 
 } // namespace
@@ -205,12 +200,12 @@ TEST_CASE("What the cloud has and this device lacks changes only the local save"
     REQUIRE(rename_player(two.a.shared, friend_id, "SAM"));
     score(two.a, FIRST_PLAYER_ID, "ROCKET", 1200);
     REQUIRE(sync(two.store_a, two.a).result.outcome == CloudSyncOutcome::CLOUD_CHANGED);
-    const std::string in_cloud = *two.account->text;
+    const std::string in_cloud = two.account->text.value_or("");
 
     const Run run = sync(two.store_b, two.b);
     CHECK(run.result.outcome == CloudSyncOutcome::LOCAL_CHANGED);
     CHECK(two.store_b.writes == 0);
-    CHECK(*two.account->text == in_cloud);
+    CHECK(two.account->text == in_cloud);
     CHECK(two.b.shared == two.a.shared);
     CHECK(wallet_of_player(two.b, FIRST_PLAYER_ID) == 60);
     // The device part stays this device's own.
@@ -231,7 +226,7 @@ TEST_CASE("What each side has and the other lacks changes both", "[unit][cloud_s
     CHECK(two.store_b.writes == 1);
     CHECK(wallet_of_player(two.b, FIRST_PLAYER_ID) == 75);
     CHECK(active_player_count(two.b.shared) == 2);
-    CHECK(*two.account->text == payload_of(two.b.shared));
+    CHECK(two.account->text == payload_of(two.b.shared));
 }
 
 TEST_CASE("What this device has and the cloud lacks changes only the cloud", "[unit][cloud_sync]")
@@ -244,7 +239,7 @@ TEST_CASE("What this device has and the cloud lacks changes only the cloud", "[u
     const Run run = sync(two.store_a, two.a);
     CHECK(run.result.outcome == CloudSyncOutcome::CLOUD_CHANGED);
     CHECK(two.a == before);
-    CHECK(*two.account->text == payload_of(two.a.shared));
+    CHECK(two.account->text == payload_of(two.a.shared));
 }
 
 TEST_CASE("A merge that breaks a format limit keeps the local data, writes nothing and says why", "[unit][cloud_sync]")
@@ -282,8 +277,10 @@ TEST_CASE("A payload too large to send is refused before anything changes", "[un
     SaveData local = make_device(DEVICE_A);
     for (int i = 0; i < 20'000; ++i)
     {
-        local.shared.top10.push_back(
-            ScoreEntry{.name = "BIG LIST NAM", .score = 20'000 - i, .device = std::string(DEVICE_A), .seq = i + 1});
+        local.shared.top10.push_back(ScoreEntry{.name = "BIG LIST NAM",
+                                                .score = std::int64_t{20'000} - i,
+                                                .device = std::string(DEVICE_A),
+                                                .seq = static_cast<std::int64_t>(i) + 1});
     }
     local.device.next_seq = 20'001;
     REQUIRE(payload_of(local.shared, huge).size() > CLOUD_PAYLOAD_LIMIT_BYTES);
@@ -332,7 +329,7 @@ TEST_CASE("A merged part with nobody left makes up one player, and sends that pl
     CHECK(active_player_count(two.b.shared) == 1);
     CHECK(current_player(two.b) != nullptr);
     CHECK(current_player(two.b)->id.substr(4) == hex_id(MADE_UP_PLAYER_BITS).substr(4)); // after the 4 digit counter
-    CHECK(*two.account->text == payload_of(two.b.shared)); // the made-up player is in the cloud copy, so A makes none
+    CHECK(two.account->text == payload_of(two.b.shared)); // the made-up player is in the cloud copy, so A makes none
 
     const Run other = sync(two.store_a, two.a);
     CHECK(other.ids_asked == 0);

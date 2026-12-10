@@ -13,7 +13,7 @@ constexpr std::int64_t NS_PER_MS = 1'000'000;
 
 } // namespace
 
-BackedHapticsService::BackedHapticsService(HapticBackend& backend, const Clock& clock, HapticTimer& timer)
+BackedHapticsService::BackedHapticsService(HapticBackend& backend, const Clock& clock, HapticTimer& timer) noexcept
     : m_Backend(backend), m_Clock(clock), m_Timer(timer)
 {
 }
@@ -69,7 +69,7 @@ void BackedHapticsService::suspend()
     stop_all();
 }
 
-void BackedHapticsService::resume()
+void BackedHapticsService::resume() noexcept
 {
     m_Suspended = false;
 }
@@ -84,7 +84,7 @@ std::int64_t BackedHapticsService::now_ms() const
     return m_Clock.now_ns() / NS_PER_MS;
 }
 
-std::int64_t BackedHapticsService::since_last_ms(std::int64_t now) const
+std::int64_t BackedHapticsService::since_last_ms(std::int64_t now) const noexcept
 {
     // Nothing has fired yet: as long ago as can be, so no gap applies.
     return m_LastFiredMs.has_value() ? now - *m_LastFiredMs : INT32_MAX;

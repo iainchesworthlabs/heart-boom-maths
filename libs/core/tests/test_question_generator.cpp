@@ -30,19 +30,19 @@ constexpr int SEEDS_PER_LEVEL = 300;
 // Levels 1 to 12 from the campaign table, then endless levels near the start of the ramp, at its end and far past it.
 constexpr std::array<int, 17> ALL_TEST_LEVELS{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 20, 40, 100};
 
-const Tuning& tuning()
+const Tuning& tuning() noexcept
 {
     return Tuning::defaults();
 }
 
 int largest_number(int level)
 {
-    return level <= tuning().campaign_levels ? tuning().levels[static_cast<std::size_t>(level - 1)].largest_number
+    return level <= tuning().campaign_levels ? tuning().levels[static_cast<std::size_t>(level) - 1].largest_number
                                              : tuning().endless.largest_number;
 }
 
 // The value of the sentence as a child would work it out, written separately from the generator's own arithmetic.
-int answer_of(const Question& q)
+int answer_of(const Question& q) noexcept
 {
     if (q.shape == QuestionShape::MISSING_ADDEND)
     {
@@ -1002,13 +1002,14 @@ std::int64_t enumerated_count(QuestionKind kind, int m, int top)
 
 // The same count as a sum over the total (the result, or the sum before a take-away), with the number of ways to split
 // each total written out by hand. It is cheap at every release size, including the four-term kind at 1,000.
-std::int64_t summed_count(QuestionKind kind, int m, int top)
+constexpr std::int64_t summed_count(QuestionKind kind, int m, int top) noexcept
 {
     std::int64_t count = 0;
     for (std::int64_t s = 1; s <= top; ++s)
     {
-        const std::int64_t two_parts = s >= 2 * m ? s - 2 * m + 1 : 0;
-        const std::int64_t three_parts = s >= 3 * m ? (s - 3 * m + 2) * (s - 3 * m + 1) / 2 : 0;
+        const std::int64_t least = m;
+        const std::int64_t two_parts = s >= 2 * least ? s - 2 * least + 1 : 0;
+        const std::int64_t three_parts = s >= 3 * least ? (s - 3 * least + 2) * (s - 3 * least + 1) / 2 : 0;
         const std::int64_t takes = s >= m ? s - m + 1 : 0;
         switch (kind)
         {
@@ -1034,7 +1035,7 @@ std::int64_t summed_count(QuestionKind kind, int m, int top)
 }
 
 // A closed form for the four-term kind at a minimum of 1: a + b + c - d has 3 * C(largest + 1, 4) questions.
-std::int64_t four_term_closed_form(std::int64_t top)
+constexpr std::int64_t four_term_closed_form(std::int64_t top) noexcept
 {
     return 3 * ((top + 1) * top * (top - 1) * (top - 2) / 24);
 }
@@ -1042,7 +1043,7 @@ std::int64_t four_term_closed_form(std::int64_t top)
 // True when the question is one of the kind for these numbers, checked from its own numbers and not from a list.
 bool is_kind_question(const Question& q, QuestionKind kind, int m, int top)
 {
-    if (!std::all_of(q.tiles.begin(), q.tiles.end(), [](int tile) { return tile == 0; }))
+    if (!std::ranges::all_of(q.tiles, [](int tile) { return tile == 0; }))
     {
         return false; // the tiles are not dealt by these functions
     }
@@ -1135,16 +1136,16 @@ TEST_CASE("Every question of a kind has exactly one index", "[unit][generator]")
 TEST_CASE("Every question of the four-term kind has one index in a mid-size range", "[unit][generator]")
 {
     // 3 * C(41, 4) = 334,730 questions: enough to reach every branch of the three-way split at larger totals.
-    const int m = 1;
-    const int top = 40;
-    const std::int64_t count = question_kind_count(QuestionKind::ADD_ADD_SUB4, m, top);
-    REQUIRE(count == four_term_closed_form(top));
-    REQUIRE(count == enumerated_count(QuestionKind::ADD_ADD_SUB4, m, top));
+    constexpr int MINIMUM = 1;
+    constexpr int LARGEST = 40;
+    const std::int64_t count = question_kind_count(QuestionKind::ADD_ADD_SUB4, MINIMUM, LARGEST);
+    REQUIRE(count == four_term_closed_form(LARGEST));
+    REQUIRE(count == enumerated_count(QuestionKind::ADD_ADD_SUB4, MINIMUM, LARGEST));
     std::set<KindKey> dealt;
     for (std::int64_t index = 0; index < count; ++index)
     {
-        const Question q = question_kind_at(QuestionKind::ADD_ADD_SUB4, m, top, index);
-        REQUIRE(is_kind_question(q, QuestionKind::ADD_ADD_SUB4, m, top));
+        const Question q = question_kind_at(QuestionKind::ADD_ADD_SUB4, MINIMUM, LARGEST, index);
+        REQUIRE(is_kind_question(q, QuestionKind::ADD_ADD_SUB4, MINIMUM, LARGEST));
         dealt.insert({q.terms, q.answer});
     }
     REQUIRE(static_cast<std::int64_t>(dealt.size()) == count);
@@ -1246,9 +1247,9 @@ TEST_CASE("Indexes across a release-size kind give questions in range", "[unit][
     // Too many questions to list, so check the first, the last and a spread of others.
     for (const QuestionKind kind : ALL_KINDS)
     {
-        const int m = 1;
-        const int top = 1000;
-        const std::int64_t count = question_kind_count(kind, m, top);
+        constexpr int MINIMUM = 1;
+        constexpr int LARGEST = 1000;
+        const std::int64_t count = question_kind_count(kind, MINIMUM, LARGEST);
         REQUIRE(count > 0);
         Rng noise(static_cast<std::uint64_t>(kind) + 11);
         std::vector<std::int64_t> indexes{0, 1, count / 2, count - 2, count - 1};
@@ -1258,9 +1259,9 @@ TEST_CASE("Indexes across a release-size kind give questions in range", "[unit][
         }
         for (const std::int64_t index : indexes)
         {
-            const Question q = question_kind_at(kind, m, top, index);
+            const Question q = question_kind_at(kind, MINIMUM, LARGEST, index);
             INFO("kind " << static_cast<int>(kind) << " index " << index);
-            REQUIRE(is_kind_question(q, kind, m, top));
+            REQUIRE(is_kind_question(q, kind, MINIMUM, LARGEST));
         }
     }
 }

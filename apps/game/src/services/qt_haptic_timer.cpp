@@ -6,10 +6,10 @@
 namespace heart_boom_maths::game
 {
 
-QtHapticTimer::QtHapticTimer()
+QtHapticTimer::QtHapticTimer(Qt::TimerType precision)
 {
     m_Timer.setSingleShot(true);
-    m_Timer.setTimerType(Qt::PreciseTimer);
+    m_Timer.setTimerType(precision);
     QObject::connect(&m_Timer, &QTimer::timeout,
                      [this]
                      {

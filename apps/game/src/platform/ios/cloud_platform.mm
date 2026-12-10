@@ -93,7 +93,7 @@ public:
         return true;
     }
 
-    void set_change_handler(ChangeHandler handler) override
+    void set_change_handler(ChangeHandler handler) noexcept override
     {
         const bool wanted = static_cast<bool>(handler);
         m_Shared->handler = std::move(handler);

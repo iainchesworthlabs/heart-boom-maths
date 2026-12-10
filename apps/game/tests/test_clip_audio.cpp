@@ -182,8 +182,8 @@ TEST_CASE("A clip that cannot be read or decoded is logged and stays silent, and
 
     CHECK(backend->loaded_clips() == 7);
     REQUIRE(world.logged.size() == 2);
-    CHECK(world.logged[0].find("coin_chime.wav") != std::string::npos);
-    CHECK(world.logged[1].find("music_menu.wav") != std::string::npos);
+    CHECK(world.logged[0].contains("coin_chime.wav"));
+    CHECK(world.logged[1].contains("music_menu.wav"));
 
     backend->play_effect(SoundId::COIN_CHIME, clip_of(SoundId::COIN_CHIME));
     backend->play_music(MusicId::MENU, clip_of(MusicId::MENU));

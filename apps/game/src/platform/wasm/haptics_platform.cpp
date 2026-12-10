@@ -83,7 +83,7 @@ public:
         hbm_vibrate(pattern[0], pattern[1], pattern[2]);
     }
 
-    void cancel() override
+    void cancel() noexcept override
     {
         hbm_vibrate_cancel();
     }
