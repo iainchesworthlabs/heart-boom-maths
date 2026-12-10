@@ -151,7 +151,11 @@ if [ "$icloud" = on ]; then
   if $signed; then
     [ "$found_icloud" = on ] || fail "the signature does not carry the iCloud key-value store entitlement: the App ID or the profile lacks the capability"
     # Xcode has expanded the value: the team and the bundle identifier, as the profile of the App ID holds it.
-    signed_value="$(plutil -extract "$icloud_key" raw -o - - <<<"$signed_entitlements" 2>/dev/null || true)"
+    # PlistBuddy, because plutil -extract reads the dots of this key as a path through nested dictionaries and finds nothing.
+    signed_plist="$(mktemp)"
+    printf '%s' "$signed_entitlements" >"$signed_plist"
+    signed_value="$(/usr/libexec/PlistBuddy -c "Print :$icloud_key" "$signed_plist" 2>/dev/null || true)"
+    rm -f "$signed_plist"
     case "$signed_value" in
       ?*."$bundle_id") ;;
       *) fail "the signature carries $icloud_key = '$signed_value', not <team>.$bundle_id" ;;
