@@ -15,14 +15,14 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs.yml@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
 
   publish:
     name: Build site for Pages
     if: github.event_name == 'push'
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs.yml@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
     with:
       upload: true
 
@@ -33,4 +33,4 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy.yml@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40

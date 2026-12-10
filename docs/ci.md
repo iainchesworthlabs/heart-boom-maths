@@ -1,8 +1,9 @@
 # Continuous integration
 
 The workflows in `.github/workflows/` call reusable workflows in `icl-common-infra`, pinned by
-commit SHA. Dependabot proposes the SHA bump; the pull request also needs
-`tools/ci/sync_cmake.py` run, because the CMake modules are vendored.
+commit SHA. The CMake modules in `cmake/icl` are vendored from the same commit, so a new tag is taken with
+`tools/ci/repin.py`, which moves both, in a pull request of its own. Dependabot's own bump of those lines leaves the modules
+behind and fails the Plan job.
 
 ## What runs
 
