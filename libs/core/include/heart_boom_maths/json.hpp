@@ -61,6 +61,8 @@ enum class Kind
 
 /// One JSON value. An object keeps its members sorted by key with no repeats, so the writer's output depends only on
 /// the content and never on the order members were added.
+// A value holds values, so copying and comparing one recurse by nature; the parser limits how deep a document goes.
+// NOLINTNEXTLINE(misc-no-recursion)
 class Value
 {
 public:
@@ -70,8 +72,8 @@ public:
 
     Value() = default; // false
 
-    [[nodiscard]] static Value boolean(bool value);
-    [[nodiscard]] static Value integer(std::int64_t value);
+    [[nodiscard]] static Value boolean(bool value) noexcept;
+    [[nodiscard]] static Value integer(std::int64_t value) noexcept;
     [[nodiscard]] static Value string(std::string value);
     [[nodiscard]] static Value array(Array items = {});
     [[nodiscard]] static Value object();
@@ -98,7 +100,7 @@ public:
     /// Object only: removes a member. Returns whether one was removed.
     bool erase(std::string_view key);
 
-    friend bool operator==(const Value&, const Value&) = default;
+    friend bool operator==(const Value&, const Value&) = default; // NOLINT(misc-no-recursion)
 
 private:
     std::variant<bool, std::int64_t, std::string, Array, Object> m_Data;

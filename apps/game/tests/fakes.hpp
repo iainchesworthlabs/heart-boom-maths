@@ -61,23 +61,23 @@ public:
         music.push_back(id);
     }
 
-    void set_enabled(bool effects_on, bool music_on) override
+    void set_enabled(bool effects_on, bool music_on) noexcept override
     {
         effects_enabled = effects_on;
         music_enabled = music_on;
     }
 
-    void suspend() override
+    void suspend() noexcept override
     {
         ++suspends;
     }
 
-    void resume() override
+    void resume() noexcept override
     {
         ++resumes;
     }
 
-    void unlock() override
+    void unlock() noexcept override
     {
         ++unlocks;
     }
@@ -102,9 +102,9 @@ public:
 class RecordingHaptics final : public HapticsService
 {
 public:
-    explicit RecordingHaptics(bool is_available = true) : m_Available(is_available) {}
+    explicit RecordingHaptics(bool is_available = true) noexcept : m_Available(is_available) {}
 
-    [[nodiscard]] bool available() const override
+    [[nodiscard]] bool available() const noexcept override
     {
         return m_Available;
     }
@@ -118,18 +118,18 @@ public:
         }
     }
 
-    void set_enabled(bool on) override
+    void set_enabled(bool on) noexcept override
     {
         enabled = on;
     }
 
-    void suspend() override
+    void suspend() noexcept override
     {
         suspended = true;
         ++suspends;
     }
 
-    void resume() override
+    void resume() noexcept override
     {
         suspended = false;
         ++resumes;
@@ -163,12 +163,12 @@ struct FiredBeat
 class RecordingHapticBackend final : public HapticBackend
 {
 public:
-    explicit RecordingHapticBackend(const Clock& clock, bool is_available = true)
+    explicit RecordingHapticBackend(const Clock& clock, bool is_available = true) noexcept
         : m_Clock(clock), m_Available(is_available)
     {
     }
 
-    [[nodiscard]] bool available() const override
+    [[nodiscard]] bool available() const noexcept override
     {
         return m_Available;
     }
@@ -178,7 +178,7 @@ public:
         fired.push_back({beat, m_Clock.now_ns() / 1'000'000});
     }
 
-    void cancel() override
+    void cancel() noexcept override
     {
         ++cancels;
     }
@@ -186,6 +186,7 @@ public:
     [[nodiscard]] std::vector<HapticId> ids() const
     {
         std::vector<HapticId> out;
+        out.reserve(fired.size());
         for (const FiredBeat& beat : fired)
         {
             out.push_back(beat.id);
@@ -205,7 +206,7 @@ private:
 class ManualHapticTimer final : public HapticTimer
 {
 public:
-    explicit ManualHapticTimer(const Clock& clock) : m_Clock(clock) {}
+    explicit ManualHapticTimer(const Clock& clock) noexcept : m_Clock(clock) {}
 
     void start(int delay_ms, std::function<void()> on_fire) override
     {
@@ -214,17 +215,17 @@ public:
         ++starts;
     }
 
-    void stop() override
+    void stop() noexcept override
     {
         m_Callback = nullptr;
     }
 
-    [[nodiscard]] bool armed() const
+    [[nodiscard]] bool armed() const noexcept
     {
         return static_cast<bool>(m_Callback);
     }
 
-    [[nodiscard]] std::int64_t due_ms() const
+    [[nodiscard]] std::int64_t due_ms() const noexcept
     {
         return m_DueMs;
     }
@@ -232,7 +233,7 @@ public:
     /// Fires what is pending, once. The callback may arm the timer again.
     void fire()
     {
-        auto callback = std::move(m_Callback);
+        const auto callback = std::move(m_Callback);
         m_Callback = nullptr;
         if (callback)
         {
@@ -251,7 +252,7 @@ private:
 /// The real haptic rules over a recording device, a hand-driven timer and a clock that moves only when told to.
 struct HapticRig
 {
-    explicit HapticRig(bool device_can = true)
+    explicit HapticRig(bool device_can = true) noexcept
         : backend(clock, device_can), timer(clock), service(backend, clock, timer)
     {
     }
@@ -296,14 +297,14 @@ public:
 class RecordingScores final : public ScoreService
 {
 public:
-    explicit RecordingScores(bool is_available = false) : m_Available(is_available) {}
+    explicit RecordingScores(bool is_available = false) noexcept : m_Available(is_available) {}
 
-    [[nodiscard]] bool available() const override
+    [[nodiscard]] bool available() const noexcept override
     {
         return m_Available;
     }
 
-    void set_enabled(bool on) override
+    void set_enabled(bool on) noexcept override
     {
         enabled = on;
     }
@@ -338,7 +339,7 @@ public:
     {
     }
 
-    [[nodiscard]] bool available() const override
+    [[nodiscard]] bool available() const noexcept override
     {
         ++available_calls;
         return m_Available;
@@ -361,7 +362,7 @@ public:
         return true;
     }
 
-    void set_change_handler(ChangeHandler new_handler) override
+    void set_change_handler(ChangeHandler new_handler) noexcept override
     {
         if (new_handler)
         {
@@ -374,7 +375,7 @@ public:
         handler = std::move(new_handler);
     }
 
-    void set_available(bool is_available)
+    void set_available(bool is_available) noexcept
     {
         m_Available = is_available;
     }
@@ -388,7 +389,7 @@ public:
         }
     }
 
-    [[nodiscard]] int calls() const
+    [[nodiscard]] int calls() const noexcept
     {
         return reads + writes + handlers_installed + handlers_removed;
     }
@@ -411,7 +412,7 @@ private:
 // had them, and the controller gives them to its own device id when it loads.
 
 /// The wallet of the current player.
-inline std::int64_t wallet_of(const heart_boom_maths::SaveData& data)
+inline std::int64_t wallet_of(const heart_boom_maths::SaveData& data) noexcept
 {
     const heart_boom_maths::Player* player = heart_boom_maths::current_player(data);
     return player != nullptr ? heart_boom_maths::player_wallet(*player) : 0;
@@ -423,7 +424,7 @@ inline void give_wallet(heart_boom_maths::SaveData& data, std::int64_t coins)
     heart_boom_maths::Player* player = heart_boom_maths::current_player(data);
     if (player != nullptr)
     {
-        (void)heart_boom_maths::record_wallet(*player, data.device.id, coins);
+        [[maybe_unused]] const auto recorded = heart_boom_maths::record_wallet(*player, data.device.id, coins);
     }
 }
 

@@ -38,18 +38,18 @@ class BackedHapticsService final : public HapticsService
 {
 public:
     /// Nothing is owned: the backend, the clock and the timer must outlive the service.
-    BackedHapticsService(HapticBackend& backend, const Clock& clock, HapticTimer& timer);
+    BackedHapticsService(HapticBackend& backend, const Clock& clock, HapticTimer& timer) noexcept;
 
     [[nodiscard]] bool available() const override;
     void play(HapticId id) override;
     void set_enabled(bool enabled) override;
     void suspend() override;
-    void resume() override;
+    void resume() noexcept override;
 
 private:
     [[nodiscard]] bool usable() const;
     [[nodiscard]] std::int64_t now_ms() const;
-    [[nodiscard]] std::int64_t since_last_ms(std::int64_t now) const;
+    [[nodiscard]] std::int64_t since_last_ms(std::int64_t now) const noexcept;
     void stop_all();
     void begin(HapticId id);
     void run_next_beat();

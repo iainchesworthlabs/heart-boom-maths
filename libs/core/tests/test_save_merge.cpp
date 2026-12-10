@@ -40,7 +40,7 @@ ScoreEntry entry(std::string name, std::int64_t score, std::string_view device, 
     return ScoreEntry{std::move(name), score, std::string(device), seq};
 }
 
-SharedData shared_of(std::vector<Player> players, std::vector<ScoreEntry> top10 = {})
+SharedData shared_of(std::vector<Player> players, std::vector<ScoreEntry> top10 = {}) noexcept
 {
     return SharedData{std::move(players), std::move(top10)};
 }
@@ -92,7 +92,7 @@ std::vector<std::string> device_ids()
     return {"", std::string(DEVICE_A), std::string(DEVICE_B), std::string(DEVICE_C)};
 }
 
-bool chance(Rng& rng, std::uint64_t one_in)
+bool chance(Rng& rng, std::uint64_t one_in) noexcept
 {
     return rng.below(one_in) == 0;
 }
@@ -299,6 +299,7 @@ TEST_CASE("add_player puts a new player at its canonical place", "[unit][save][m
     REQUIRE(add_player(shared, std::string(PLAYER_2), roomy).has_value());
     REQUIRE(add_player(shared, "ffffffffffffffff", roomy).has_value());
     std::vector<std::string> ids;
+    ids.reserve(shared.players.size());
     for (const Player& player : shared.players)
     {
         ids.push_back(player.id);
@@ -598,7 +599,7 @@ TEST_CASE("a merged result is in canonical form and passes validate", "[unit][sa
 {
     SharedData a = shared_of({make_player(PLAYER_4, "DOT", 1), make_player("first", "ADA", 1)},
                              {entry("A", 5, DEVICE_B, 1), entry("B", 5, DEVICE_A, 1)});
-    SharedData b = shared_of({make_player(PLAYER_2, "BEN", 1)}, {entry("C", 8, DEVICE_C, 1)});
+    const SharedData b = shared_of({make_player(PLAYER_2, "BEN", 1)}, {entry("C", 8, DEVICE_C, 1)});
     a.players[0].coins = {{std::string(DEVICE_B), 1, 0}, {std::string(DEVICE_A), 2, 0}};
     const SharedData result = merged(a, b);
     REQUIRE(result == canonical(result));
@@ -785,7 +786,7 @@ TEST_CASE("the payload is an envelope round the very object a save holds", "[uni
     for (const std::string_view key :
          {"\"run\"", "\"run_player\"", "\"cloud_sync\"", "\"current_player\"", "\"next_seq\"", "\"sound\""})
     {
-        REQUIRE(payload->find(key) == std::string::npos);
+        REQUIRE_FALSE(payload->contains(key));
     }
 }
 
@@ -810,7 +811,7 @@ TEST_CASE("a shared part that breaks a rule of the format is not written", "[uni
     data = rich_shared();
     for (int i = 0; i < 20; ++i)
     {
-        data.top10.push_back(entry("LOW", 1, DEVICE_C, 100 + i));
+        data.top10.push_back(entry("LOW", 1, DEVICE_C, std::int64_t{100} + i));
     }
     REQUIRE(serialise_shared(data) == std::unexpected(SaveError::TOP10_TOO_LONG));
 }
@@ -830,19 +831,19 @@ TEST_CASE("a payload that cannot be read is damaged", "[unit][save][merge]")
     damaged("not json", SaveError::NOT_JSON);
     damaged("[]", SaveError::NOT_AN_OBJECT);
     damaged("{}", SaveError::MISSING_FIELD);
-    damaged("{\"version\":\"2\"}", SaveError::WRONG_TYPE);
+    damaged(R"({"version":"2"})", SaveError::WRONG_TYPE);
     damaged("{\"version\":2}", SaveError::MISSING_FIELD);
-    damaged("{\"version\":2,\"shared\":[]}", SaveError::WRONG_TYPE);
-    damaged("{\"version\":2,\"shared\":{}}", SaveError::MISSING_FIELD);
-    damaged("{\"version\":2,\"shared\":{\"players\":[],\"top10\":5}}", SaveError::WRONG_TYPE);
-    damaged("{\"version\":2.5,\"shared\":{\"players\":[],\"top10\":[]}}", SaveError::NOT_JSON);
+    damaged(R"({"version":2,"shared":[]})", SaveError::WRONG_TYPE);
+    damaged(R"({"version":2,"shared":{}})", SaveError::MISSING_FIELD);
+    damaged(R"({"version":2,"shared":{"players":[],"top10":5}})", SaveError::WRONG_TYPE);
+    damaged(R"({"version":2.5,"shared":{"players":[],"top10":[]}})", SaveError::NOT_JSON);
     damaged(good + "x", SaveError::NOT_JSON);
 
     SECTION("a version below 2 does not exist as a payload")
     {
-        damaged("{\"version\":1,\"shared\":{\"players\":[],\"top10\":[]}}", SaveError::BAD_VERSION);
-        damaged("{\"version\":0,\"shared\":{\"players\":[],\"top10\":[]}}", SaveError::BAD_VERSION);
-        damaged("{\"version\":-5,\"shared\":{\"players\":[],\"top10\":[]}}", SaveError::BAD_VERSION);
+        damaged(R"({"version":1,"shared":{"players":[],"top10":[]}})", SaveError::BAD_VERSION);
+        damaged(R"({"version":0,"shared":{"players":[],"top10":[]}})", SaveError::BAD_VERSION);
+        damaged(R"({"version":-5,"shared":{"players":[],"top10":[]}})", SaveError::BAD_VERSION);
     }
     SECTION("data that fails validation is damaged, not partly read")
     {
@@ -855,8 +856,7 @@ TEST_CASE("a payload that cannot be read is damaged", "[unit][save][merge]")
         damaged("{\"shared\":{\"players\":[{\"best\":0,\"coins\":[],\"id\":\"zz\",\"name\":\"\",\"name_rev\":0,"
                 "\"removed\":false,\"won_once\":false}],\"top10\":[]},\"version\":2}",
                 SaveError::PLAYER_ID_INVALID);
-        damaged("{\"shared\":{\"players\":[],\"top10\":[{\"device\":\"\",\"name\":\"A\",\"score\":0,\"seq\":1}]},"
-                "\"version\":2}",
+        damaged(R"({"shared":{"players":[],"top10":[{"device":"","name":"A","score":0,"seq":1}]},"version":2})",
                 SaveError::SCORE_INVALID);
     }
     SECTION("every prefix of a payload is damaged")
@@ -871,7 +871,7 @@ TEST_CASE("a payload that cannot be read is damaged", "[unit][save][merge]")
 
 TEST_CASE("a payload from a later build is newer and is not read", "[unit][save][merge]")
 {
-    const SharedParseResult plain = parse_shared("{\"version\":3,\"shared\":{\"players\":[],\"top10\":[]}}");
+    const SharedParseResult plain = parse_shared(R"({"version":3,"shared":{"players":[],"top10":[]}})");
     REQUIRE(plain.status == LoadStatus::NEWER);
     REQUIRE(plain.file_version == 3);
     REQUIRE(plain.data == SharedData{});
@@ -1036,7 +1036,7 @@ TEST_CASE("adopting a merge in which the run's player is missing drops the run",
 {
     SaveData local = local_save();
     local.device.current_player = "first";
-    SharedData incoming = shared_of({make_player("first", "ADA", 1)});
+    const SharedData incoming = shared_of({make_player("first", "ADA", 1)});
     REQUIRE(adopt_shared(local, incoming, hex_id(77)).has_value());
     REQUIRE_FALSE(local.device.run.has_value());
     REQUIRE(local.device.run_player.empty());

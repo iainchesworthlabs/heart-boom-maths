@@ -41,7 +41,7 @@ struct Shell
 
     [[nodiscard]] bool visible(const char* name) const
     {
-        QQuickItem* item = h.find_item(QLatin1String(name));
+        const QQuickItem* item = h.find_item(QLatin1String(name));
         return item != nullptr && item->isVisible();
     }
 
@@ -68,7 +68,7 @@ struct Shell
 
     [[nodiscard]] QString switch_word(const char* name) const
     {
-        for (QQuickItem* child : item(name)->findChildren<QQuickItem*>())
+        for (const QQuickItem* child : item(name)->findChildren<QQuickItem*>())
         {
             if (child->objectName() == "switchLabel")
             {
@@ -183,7 +183,7 @@ TEST_CASE("The Haptics switch is on to begin with and writes through the control
     CHECK(s.switch_word("hapticsSwitch") == "OFF");
     CHECK_FALSE(property_of(s.item("hapticsSwitch"), "checked").toBool());
     REQUIRE(s.rig.store.text().has_value());
-    const ParseResult off = parse_save(*s.rig.store.text());
+    const ParseResult off = parse_save(s.rig.store.text().value_or(""));
     REQUIRE(off.status == LoadStatus::OK);
     CHECK_FALSE(off.data.device.haptics);
     CHECK(off.data.device.sound); // the other switches are as they were
@@ -192,7 +192,7 @@ TEST_CASE("The Haptics switch is on to begin with and writes through the control
     s.tap("hapticsSwitch");
     CHECK(s.rig.controller.haptics_enabled());
     CHECK(s.switch_word("hapticsSwitch") == "ON");
-    CHECK(parse_save(*s.rig.store.text()).data.device.haptics);
+    CHECK(parse_save(s.rig.store.text().value_or("")).data.device.haptics);
 }
 
 TEST_CASE("Turning haptics on is felt, as a preview, and turning them off is not", "[ui][haptics][settings]")
@@ -338,7 +338,7 @@ TEST_CASE("Screenshots of Settings with the Haptics row for the hand check", "[.
 
     struct Size
     {
-        const char* name;
+        const char* name = nullptr;
         QSize size;
     };
     for (const Size& size :

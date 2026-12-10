@@ -1,0 +1,1 @@
+**The nightly checks and the performance run work again.** The static analysis findings are fixed, the sanitizer runs know about one leak in the system's font library, and the performance tests no longer need a display. The game behaves as before.

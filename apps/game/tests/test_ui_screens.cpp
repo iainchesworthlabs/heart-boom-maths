@@ -31,8 +31,8 @@ constexpr QSize PHONE{390, 844};
 constexpr QSize TABLET{820, 1180};
 constexpr QSize DESKTOP{1280, 800};
 
-const QString PRIVACY_URL = QStringLiteral("https://iainchesworthlabs.com/heart-boom-maths/privacy/");
-const QString REPOSITORY_URL = QStringLiteral("https://github.com/iainchesworthlabs/heart-boom-maths");
+constexpr const char* PRIVACY_URL = "https://iainchesworthlabs.com/heart-boom-maths/privacy/";
+constexpr const char* REPOSITORY_URL = "https://github.com/iainchesworthlabs/heart-boom-maths";
 
 /// A save with a best score of 1,640 and 61 coins, as the Title board shows.
 std::string board_save()
@@ -78,7 +78,7 @@ struct Screens
 
     [[nodiscard]] bool visible(const char* name) const
     {
-        QQuickItem* item = h.find_item(QLatin1String(name));
+        const QQuickItem* item = h.find_item(QLatin1String(name));
         return item != nullptr && item->isVisible();
     }
 
@@ -145,7 +145,7 @@ struct Screens
 
     [[nodiscard]] bool gate_open_enabled() const
     {
-        QQuickItem* button = gate_open_button();
+        const QQuickItem* button = gate_open_button();
         return button != nullptr && button->isEnabled();
     }
 
@@ -276,7 +276,7 @@ TEST_CASE("The player card is one button across the top with the name, the best 
     CAPTURE(arrangement.name, saved_run);
     Screens s(arrangement.size, false, saved_run ? saved_run_text() : widest_player_save());
     REQUIRE(s.visible("titleScreen"));
-    QQuickItem* card = s.item("playerChip");
+    const QQuickItem* card = s.item("playerChip");
 
     // One white button, the width of the column, inside the window, with a hit target as large as the card.
     CHECK(property_of(card, "variant").toString() == "secondary");
@@ -296,7 +296,7 @@ TEST_CASE("The player card is one button across the top with the name, the best 
     const QRectF box(card->mapToScene(QPointF(0, 0)), QSizeF(card->width(), card->height()));
     const auto rect_of = [&](const char* object_name)
     {
-        QQuickItem* item = s.item(object_name);
+        const QQuickItem* item = s.item(object_name);
         return QRectF(item->mapToScene(QPointF(0, 0)), QSizeF(item->width(), item->height()));
     };
     const QRectF name_box = rect_of("playerChipName");
@@ -430,12 +430,12 @@ TEST_CASE("Settings shows the switches with ON and OFF in words and writes them 
     CHECK_FALSE(s.visible("gameCenterSwitch"));
 
     // Both are on to begin with. The word, the knob's side and the colour agree, so colour is not the only cue.
-    QObject* sound = s.h.find("soundSwitch");
+    const QObject* sound = s.h.find("soundSwitch");
     CHECK(property_of(sound, "checked").toBool());
     const auto label_of = [&](const char* name)
     {
-        QQuickItem* parent_item = s.item(name);
-        for (QQuickItem* child : parent_item->findChildren<QQuickItem*>())
+        const QQuickItem* parent_item = s.item(name);
+        for (const QQuickItem* child : parent_item->findChildren<QQuickItem*>())
         {
             if (child->objectName() == "switchLabel")
             {
@@ -446,8 +446,8 @@ TEST_CASE("Settings shows the switches with ON and OFF in words and writes them 
     };
     const auto knob_right = [&](const char* name)
     {
-        QQuickItem* switch_item = s.item(name);
-        for (QQuickItem* child : switch_item->findChildren<QQuickItem*>())
+        const QQuickItem* switch_item = s.item(name);
+        for (const QQuickItem* child : switch_item->findChildren<QQuickItem*>())
         {
             if (child->objectName() == "switchKnob")
             {
@@ -640,7 +640,7 @@ TEST_CASE("About shows the version, the build, the font licences and four rows",
 
     // On a window tall enough for all of it nothing needs scrolling; on any window the page scrolls instead of cutting
     // off.
-    QQuickItem* flick = s.item("aboutFlick");
+    const QQuickItem* flick = s.item("aboutFlick");
     CHECK(flick->width() > 0);
     CHECK(s.inside(flick));
     if (arrangement.size == DESKTOP)
@@ -677,7 +677,7 @@ TEST_CASE("About never cuts a card flat: it fits, or scrolls with a bar and reac
     s.h.settle();
 
     QQuickItem* flick = s.item("aboutFlick");
-    QQuickItem* last = s.item("sourceButton");
+    const QQuickItem* last = s.item("sourceButton");
     const bool scrolls = property_of(flick, "interactive").toBool();
     CHECK(s.visible("aboutScrollBar") == scrolls);
     if (!scrolls)
@@ -690,7 +690,7 @@ TEST_CASE("About never cuts a card flat: it fits, or scrolls with a bar and reac
     {
         // The thumb is shorter than the track by as much as the content is longer than the window, and at the top of
         // it.
-        QQuickItem* bar = s.item("aboutScrollBar");
+        const QQuickItem* bar = s.item("aboutScrollBar");
         CHECK(bar->height() < flick->height());
         CHECK(bar->y() == 0);
         // Scrolled to the end, the last card is whole inside the window and the thumb is at the foot.
@@ -704,7 +704,7 @@ TEST_CASE("About never cuts a card flat: it fits, or scrolls with a bar and reac
 
 TEST_CASE("The build date reads as day, month name and year", "[ui][about]")
 {
-    auto h = QmlHarness::from_source(R"(
+    const auto h = QmlHarness::from_source(R"(
 import QtQuick
 import HeartBoomMaths
 Item {
@@ -714,8 +714,8 @@ Item {
     property string odd: Theme.formatBuildDate("2026-13-01")
 }
 )",
-                                     QSize(100, 100));
-    QQuickItem* root = h.root();
+                                           QSize(100, 100));
+    const QQuickItem* root = h.root();
     CHECK(property_of(root, "iso").toString() == "14 Nov 2026");
     CHECK(property_of(root, "single").toString() == "5 Jan 2027");
     CHECK(property_of(root, "local").toString() == "dev");

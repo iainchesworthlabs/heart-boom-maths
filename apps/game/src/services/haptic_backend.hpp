@@ -22,19 +22,19 @@ public:
     virtual void fire(HapticId beat) = 0;
 
     /// Stops what the device may still be doing from an earlier beat, where the system allows it.
-    virtual void cancel() {}
+    virtual void cancel() noexcept {}
 };
 
 /// The backend of a platform with no haptics.
 class NullHapticBackend final : public HapticBackend
 {
 public:
-    [[nodiscard]] bool available() const override
+    [[nodiscard]] bool available() const noexcept override
     {
         return false;
     }
 
-    void fire(HapticId) override {}
+    void fire(HapticId) noexcept override {}
 };
 
 } // namespace heart_boom_maths::game

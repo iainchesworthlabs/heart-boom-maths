@@ -104,8 +104,13 @@ export TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1:ignore_noninstrument
 On Windows and macOS leave `detect_leaks=1` out: those runtimes have no leak check. `ignore_noninstrumented_modules=1` makes
 TSan ignore what Qt's prebuilt libraries do. They are not built with TSan, it cannot see their locks, and every hand-over of
 an object to a Qt thread would be reported as a race on the allocator. A race between this project's own threads is still
-found, because the project's code is instrumented. There is no suppressions file; if a report ever has to be hidden, add
+found, because the project's code is instrumented. TSan has no suppressions file; if a report ever has to be hidden, add
 `tools/sanitizers/tsan.supp` with the reason on every entry and name it in `TSAN_OPTIONS`.
+
+The application and its tests also carry two defaults in an ASan or TSan build (`apps/game/tests/sanitizer_defaults.cpp`),
+so that a pull request's leg, which sets no options, needs none: `ignore_noninstrumented_modules=1` for TSan, and
+LeakSanitizer's one suppression, for the 320 bytes the system's fontconfig keeps when Qt first registers one of the game's
+fonts.
 
 Run a leg by hand on Linux or in WSL (Clang 23 and a Qt kit; set `CC` and `CXX`, and `ICL_QT_ROOT` or `CMAKE_PREFIX_PATH`):
 
@@ -133,7 +138,7 @@ which also runs the `perf` label. To leave it out, build the preset and run
 | clang-tidy | `.clang-tidy`: `bugprone`, `clang-analyzer`, `performance`, `portability`, and chosen `cert`, `concurrency`, `cppcoreguidelines`, `misc`, `modernize` and `readability` checks, plus the naming rules. The file says which noisy checks are left out and why | Bugs, ownership slips, wasted copies, names that break the conventions |
 | cppcheck | `--enable=warning,performance,portability --std=c++23 --inline-suppr`; suppressions in `tools/static-analysis/cppcheck-suppressions.txt` | A second opinion from a different engine: bad conditions, uninitialised members, arguments passed the wrong way |
 | GCC analyzer | `-fanalyzer` over `libs/core` (preset `linux-gcc-analyzer`) | Null dereference, use after free, leaks and uninitialised values on the paths the compiler follows |
-| MSVC analyze | `/analyze` with the C++ Core Guidelines checker (preset `windows-msvc-analyze`) | Buffer and arithmetic overflow, uninitialised use, Core Guidelines violations. Five rules that ask for the Guidelines Support Library (`gsl::at`, `gsl::span` and the like) are off, as the preset's description says |
+| MSVC analyze | `/analyze` with the C++ Core Guidelines checker (preset `windows-msvc-analyze`) | Buffer and arithmetic overflow, uninitialised use, Core Guidelines violations. Six rules that ask for the Guidelines Support Library (`gsl::not_null`, `gsl::span` and the like) are off, as the preset's description says |
 
 A tool's output is read by `tools/ci/static_analysis.py`. It counts findings per check and file (a count does not move
 when a line does) and compares them with `tools/static-analysis-baseline.json`, the findings that are accepted for now.

@@ -14,7 +14,8 @@ namespace
 
 using json::Value;
 
-std::expected<bool, SaveError> read_bool(const Value& object, std::string_view key, std::optional<bool> fallback)
+std::expected<bool, SaveError> read_bool(const Value& object, std::string_view key,
+                                         std::optional<bool> fallback) noexcept
 {
     const Value* field = object.find(key);
     if (field == nullptr)
@@ -33,7 +34,7 @@ std::expected<bool, SaveError> read_bool(const Value& object, std::string_view k
     return *value;
 }
 
-std::expected<std::int64_t, SaveError> read_integer(const Value& object, std::string_view key)
+std::expected<std::int64_t, SaveError> read_integer(const Value& object, std::string_view key) noexcept
 {
     const Value* field = object.find(key);
     if (field == nullptr)
@@ -512,7 +513,7 @@ void append_device(std::string& out, const DeviceData& device)
 
 // Room for a typical save, so the text does not grow by halves on the way: about 80 bytes for a top 10 entry, 130 and
 // 70 for a player and each of its coin entries, up to 20 for a number of the run.
-std::size_t estimated_size(const SharedData& shared)
+std::size_t estimated_size(const SharedData& shared) noexcept
 {
     std::size_t size = 64 + shared.top10.size() * 80;
     for (const Player& player : shared.players)

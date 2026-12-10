@@ -40,6 +40,12 @@ int main(int argc, char* argv[])
     {
         qputenv("QSG_RENDER_LOOP", "basic");
     }
+    // The case skips itself unless HBM_PERF_GPU=1, so without it the program must not need a window system: CTest runs
+    // the program to list its cases, and on a machine with no display Qt aborts there, and the whole perf run with it.
+    if (qgetenv("HBM_PERF_GPU") != "1" && !qEnvironmentVariableIsSet("QT_QPA_PLATFORM"))
+    {
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+    }
     QGuiApplication app(argc, argv);
     return Catch::Session().run(argc, argv);
 }

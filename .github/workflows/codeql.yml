@@ -16,11 +16,13 @@ permissions: {}
 jobs:
   codeql:
     name: CodeQL
+    # The four the called workflow asks for: with any of them missing, GitHub refuses to start the run.
     permissions:
       security-events: write
       contents: read
+      actions: read
       issues: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@7298129e789aab3e34c523aace5c699dc24e0001 # v0.1.25
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
     with:
       runner: '["ubuntu-26.04"]'
       languages: >-

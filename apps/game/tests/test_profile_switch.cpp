@@ -14,7 +14,7 @@ using namespace heart_boom_maths::game::profiling;
 namespace
 {
 
-StartupDecision decide(bool default_on, const char* environment, std::vector<std::string_view> arguments = {})
+StartupDecision decide(bool default_on, const char* environment, const std::vector<std::string_view>& arguments = {})
 {
     return decide_startup(default_on, environment, arguments);
 }

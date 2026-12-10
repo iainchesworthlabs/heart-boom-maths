@@ -13,7 +13,7 @@ namespace heart_boom_maths::game
 namespace
 {
 
-CloudSyncResult refused(std::string_view reason)
+constexpr CloudSyncResult refused(std::string_view reason) noexcept
 {
     return {.outcome = CloudSyncOutcome::REFUSED, .write_failed = false, .reason = reason};
 }
@@ -62,7 +62,7 @@ CloudSyncResult sync_with_cloud(CloudStore& cloud, SaveData& local,
         return replace_cloud_copy(cloud, local.shared, tuning);
     }
 
-    SharedParseResult parsed = parse_shared(*stored, tuning);
+    const SharedParseResult parsed = parse_shared(*stored, tuning);
     if (parsed.status == LoadStatus::NEWER)
     {
         return {.outcome = CloudSyncOutcome::SKIPPED_NEWER, .write_failed = false, .reason = {}};

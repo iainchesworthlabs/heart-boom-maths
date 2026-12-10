@@ -34,7 +34,7 @@ public:
         return false;
     }
 
-    [[nodiscard]] static bool wait_for_profiler(std::chrono::milliseconds /*timeout*/)
+    [[nodiscard]] static bool wait_for_profiler(std::chrono::milliseconds /*timeout*/) noexcept
     {
         return false;
     }
@@ -42,12 +42,12 @@ public:
 
 inline void note_main_started() noexcept {}
 
-inline void prepare_scene_graph_log(std::span<const std::string_view> /*arguments*/) {}
+inline void prepare_scene_graph_log(std::span<const std::string_view> /*arguments*/) noexcept {}
 
-inline void profile_window(QQuickWindow& /*window*/) {}
+inline void profile_window(QQuickWindow& /*window*/) noexcept {}
 
 [[nodiscard]] inline bool start_profile_run(GameController& /*controller*/, QQuickWindow& /*window*/,
-                                            std::span<const std::string_view> /*arguments*/)
+                                            std::span<const std::string_view> /*arguments*/) noexcept
 {
     return false;
 }

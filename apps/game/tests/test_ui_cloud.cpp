@@ -37,7 +37,7 @@ struct Shell
 
     [[nodiscard]] bool visible(const char* name) const
     {
-        QQuickItem* item = h.find_item(QLatin1String(name));
+        const QQuickItem* item = h.find_item(QLatin1String(name));
         return item != nullptr && item->isVisible();
     }
 
@@ -87,7 +87,7 @@ struct Shell
 
     [[nodiscard]] QString switch_word(const char* name) const
     {
-        for (QQuickItem* child : item(name)->findChildren<QQuickItem*>())
+        for (const QQuickItem* child : item(name)->findChildren<QQuickItem*>())
         {
             if (child->objectName() == "switchLabel")
             {
@@ -183,7 +183,7 @@ TEST_CASE("The iCloud sync note says in plain words that a grown-up is needed", 
     s.tap("settingsButton");
     REQUIRE(s.visible("cloudSyncRow"));
     QString note;
-    for (QQuickItem* child : s.item("cloudSyncRow")->findChildren<QQuickItem*>())
+    for (const QQuickItem* child : s.item("cloudSyncRow")->findChildren<QQuickItem*>())
     {
         if (child->objectName() == "settingHint")
         {

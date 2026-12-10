@@ -19,7 +19,7 @@ namespace
 constexpr QSize SMALL{400, 300};
 
 /// The first object of that name below `parent`, which may be any QObject.
-QObject* child(QObject* parent, const char* name)
+QObject* child(const QObject* parent, const char* name)
 {
     return parent->findChild<QObject*>(QLatin1String(name));
 }
@@ -28,7 +28,7 @@ QObject* child(QObject* parent, const char* name)
 
 TEST_CASE("The theme holds the tokens and both fonts load from resources", "[ui][theme]")
 {
-    auto h = QmlHarness::from_source(R"(
+    const auto h = QmlHarness::from_source(R"(
 import QtQuick
 import HeartBoomMaths
 Item {
@@ -51,8 +51,8 @@ Item {
     property string two: Theme.countWord(2)
 }
 )",
-                                     SMALL);
-    QObject* host = h.root();
+                                           SMALL);
+    const QObject* host = h.root();
     CHECK(property_of(host, "fontsReady").toBool());
     // The crossed seven is the default: the fonts are the modified copies, under new names.
     CHECK(property_of(host, "display").toString() == "HBM Display");
@@ -74,7 +74,7 @@ Item {
 
 TEST_CASE("The crossed seven is on, and turning it off gives back the original fonts", "[ui][theme]")
 {
-    auto h = QmlHarness::from_source(R"(
+    const auto h = QmlHarness::from_source(R"(
 import QtQuick
 import HeartBoomMaths
 Item {
@@ -86,8 +86,8 @@ Item {
     Component.onCompleted: crossedSevenAtStart = Theme.crossedSeven
 }
 )",
-                                     SMALL);
-    QObject* host = h.root();
+                                           SMALL);
+    const QObject* host = h.root();
     CHECK(property_of(host, "crossedSevenAtStart").toBool());
     CHECK(property_of(host, "fontsReady").toBool());
     // A modified font takes a new name: Lilita One reserves its own.
@@ -179,7 +179,7 @@ Item {
 
 TEST_CASE("The star burst fits its title inside the inner polygon", "[ui][burst]")
 {
-    auto h = QmlHarness::from_source(R"(
+    const auto h = QmlHarness::from_source(R"(
 import QtQuick
 import HeartBoomMaths
 Item {
@@ -202,7 +202,7 @@ Item {
     }
 }
 )",
-                                     QSize{400, 300});
+                                           QSize{400, 300});
     QObject* paused = h.find("paused");
     QObject* narrow = h.find("narrow");
     REQUIRE(paused != nullptr);
@@ -373,7 +373,7 @@ Item {
 
 TEST_CASE("The question card reads one line for two terms and two for more", "[ui][question]")
 {
-    auto h = QmlHarness::from_source(R"(
+    const auto h = QmlHarness::from_source(R"(
 import QtQuick
 import HeartBoomMaths
 Item {
@@ -395,7 +395,7 @@ Item {
     }
 }
 )",
-                                     QSize{400, 320});
+                                           QSize{400, 320});
     QObject* short_card = h.find("short");
     QObject* long_card = h.find("long");
     REQUIRE(short_card != nullptr);
@@ -422,7 +422,7 @@ Item {
     }
     REQUIRE(lines.size() == 2);
     const double card_middle = h.find_item("long")->mapToScene(QPointF(h.find_item("long")->width() / 2, 0)).x();
-    for (QQuickItem* line : lines)
+    for (const QQuickItem* line : lines)
     {
         CHECK_THAT(line->mapToScene(QPointF(line->width() / 2, 0)).x(), WithinAbs(card_middle, 1.0));
     }

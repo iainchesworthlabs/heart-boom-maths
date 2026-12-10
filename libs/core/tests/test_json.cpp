@@ -107,7 +107,7 @@ TEST_CASE("json refuses malformed documents", "[unit][json]")
     REQUIRE(error_of("{} x") == ErrorCode::TRAILING_CONTENT);
     REQUIRE(error_of("\"abc") == ErrorCode::UNEXPECTED_END);
     REQUIRE(error_of("// comment\n1") == ErrorCode::UNEXPECTED_CHARACTER);
-    REQUIRE(error_of(std::string("\xEF\xBB\xBF{}")) == ErrorCode::UNEXPECTED_CHARACTER); // a byte order mark
+    REQUIRE(error_of("\xEF\xBB\xBF{}") == ErrorCode::UNEXPECTED_CHARACTER); // a byte order mark
 }
 
 TEST_CASE("json strings decode the standard escapes", "[unit][json]")
@@ -128,8 +128,8 @@ TEST_CASE("json refuses bad escapes and bad text", "[unit][json]")
     REQUIRE(error_of(R"("\ude00")") == ErrorCode::BAD_ESCAPE);
     REQUIRE(error_of("\"\\") == ErrorCode::UNEXPECTED_END);
     REQUIRE(error_of("\"\\u12") == ErrorCode::UNEXPECTED_END);
-    REQUIRE(error_of(std::string("\"a\nb\"")) == ErrorCode::CONTROL_CHARACTER);
-    REQUIRE(error_of(std::string("\"a\tb\"")) == ErrorCode::CONTROL_CHARACTER);
+    REQUIRE(error_of("\"a\nb\"") == ErrorCode::CONTROL_CHARACTER);
+    REQUIRE(error_of("\"a\tb\"") == ErrorCode::CONTROL_CHARACTER);
     REQUIRE(error_of(std::string("\"a\0b\"", 5)) == ErrorCode::CONTROL_CHARACTER);
 }
 
@@ -357,18 +357,24 @@ TEST_CASE("json reads arrays and objects of any length, inside each other", "[un
             text += i % 2 == 0 ? "[" + std::to_string(i) + ",[\"x\"]]" : std::to_string(i);
             object_text += (i == 0 ? "" : ",") + ("\"" + key + "\":[" + std::to_string(i) + ",[\"x\"]]");
         }
-        text += "]";
-        object_text += "}";
+        text += ']';
+        object_text += '}';
 
         const auto parsed_array = json::parse(text);
         REQUIRE(parsed_array.has_value());
-        REQUIRE(*parsed_array == Value::array(std::move(items)));
+        const Value expected_array = Value::array(std::move(items));
+        REQUIRE(*parsed_array == expected_array);
         const auto parsed_object = json::parse(object_text);
         REQUIRE(parsed_object.has_value());
         REQUIRE(*parsed_object == object);
 
         // The same inside each other, and a document that goes on after them reads on from the right place.
-        const auto both = json::parse("{\"b\":" + text + ",\"a\":" + object_text + ",\"c\":[1]}");
+        std::string document = "{\"b\":";
+        document += text;
+        document += ",\"a\":";
+        document += object_text;
+        document += ",\"c\":[1]}";
+        const auto both = json::parse(document);
         REQUIRE(both.has_value());
         REQUIRE(*both->find("b") == *parsed_array);
         REQUIRE(*both->find("a") == *parsed_object);

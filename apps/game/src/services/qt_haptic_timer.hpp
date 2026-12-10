@@ -13,7 +13,7 @@ namespace heart_boom_maths::game
 class QtHapticTimer final : public HapticTimer
 {
 public:
-    QtHapticTimer();
+    explicit QtHapticTimer(Qt::TimerType precision);
 
     void start(int delay_ms, std::function<void()> on_fire) override;
     void stop() override;
