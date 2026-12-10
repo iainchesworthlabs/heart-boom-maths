@@ -56,12 +56,13 @@ Whether each word is in the STE dictionary, with the approved meaning and part o
 These stay as they are, whether or not the dictionary has them.
 
 - Products and platforms: Heart Boom Maths, Iain Chesworth Labs, App Store, iPhone, iPad, iOS, iPadOS, Apple Account, Apple Games, iCloud, iCloud Backup, Game Center, Android, GitHub, Chrome, Edge, Firefox, Safari, Screen Time, Downtime, Family Link, Digital Wellbeing, COPPA, GDPR, GPL-3.0-or-later.
-- The game: Best score (the name of the Game Center leaderboard), heart bomb, burst of stars, timer, level, sum, answer, tile, coin, hint, points, endless mode, top 10, player, player card, parental gate, iCloud sync, haptics, title screen, gear button.
-- Labels on screen, written as the game shows them: PLAY, NEW GAME, CONTINUE, RESUME, QUIT, ADD PLAYER, REMOVE, OPEN, TURN ON, ABOUT, Settings, Sound effects, Music, Privacy policy, Source code, ASK A GROWN-UP, WHO'S PLAYING.
-- Technical verbs: tap, add, subtract, download, install, upload, sync, delete, back up, sign in.
+- The game: Best score (the name of the Game Center leaderboard), heart bomb, star burst, burst of stars, streak, timer, level, sum, answer, tile, coin, hint, points, endless mode, top 10, player, player card, parental gate, iCloud sync, haptics, title screen, gear button.
+- Labels on screen, written as the game shows them: PLAY, NEW GAME, CONTINUE, RESUME, QUIT, ADD PLAYER, REMOVE, OPEN, TURN ON, ABOUT, Settings, Sound effects, Music, Privacy policy, Source code, ASK A GROWN-UP, WHO'S PLAYING, PLAY AGAIN, NOT QUITE, BOOM.
+- Technical verbs: tap, add, subtract, solve, beat (a score or the bomb), download, install, upload, sync, delete, back up, sign in.
 
 ## Other choices
 
 - Spelling is Australian English: colour, licence (noun), maths. The App Store keyword `math` is for searches from the United States.
 - Say "adult", not "grown-up". Say "sum" for one question.
+- The landing page sells a game. Keep it lively with short sentences, "you", real sums and the words that the game shows. The rules above still apply.
 - Do not say who designed the game, and say nothing about any particular child.
