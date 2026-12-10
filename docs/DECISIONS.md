@@ -111,6 +111,17 @@ The project owner reports that the question of shipping this GPL-3.0-or-later ga
 
 Alert is the last 10 s of the 60 and gives no extra time. Correct answers keep adding time during the alert. Coins survive the bomb. Wrong answers cost time with clear feedback. When the bomb goes off the game is over, and a new game starts at level 1. 12 levels, then endless mode. Four answer tiles on every level, and a hint removes two wrong ones (removing one is the alternative to playtest). Look is Comic Pop. Name is Heart Boom Maths (first chosen as Star Bomb, then changed because Star Boom was already taken). The bomb is a pink heart (option A on the design canvas) and the explosion is a star burst. The game-over card shows a best score, and a high score earns a typed name on a top 10 that stays on the device. Settings (sound, music) and About exist. Game Center is integrated on Apple devices and assumed allowed at this rating. Target age rating is the lowest in each store. Diamonds, characters and the bonus animal are parked. The ESP32-P4 handheld is v2.
 
+## Kids Category and Game Center (10 Dec 2026)
+
+The project owner made two release decisions.
+
+| Item | Decided |
+|---|---|
+| Apple Kids Category | The app goes in it, age band 6 to 8. Apple does not let this be undone once the app is approved. The check against Apple's rules, and its weak points, are in [Compliance](COMPLIANCE.md#apple-kids-category) |
+| Game Center | Ships in v1.0 with one leaderboard, **Best score**, `com.iainchesworthlabs.heartboommaths.leaderboard.highscore`: a whole number, highest first, the best score of each player. A workflow run by hand makes App Store Connect match the file in the repository ([iOS](ios.md#the-leaderboard)) |
+
+The game is still described as for ages 5 to 12, which is wider than the band of 6 to 8. Not changed, for the owner to settle: `SPEC.md`, `CLAUDE.md`, `README.md`, the privacy policy, the landing page (`index.md`, `site/landing.md`, `mkdocs.yml`), the "Ages 5 to 12" line of the company site kit (`tools/docs/site-kit`, which comes from the company site's repository), and the Google Play target age groups. The App Store text gives no age range.
+
 ## Hosting (10 Dec 2026)
 
 The project owner asked for a product site for the game, with the playable web version on it, released on its own, the way
@@ -147,10 +158,11 @@ Two small drawing gaps in the plan and canvas: the navigation diagram has no Gam
 |---|---|---|
 | WebAssembly storage: the default file system is in memory, and the `QSettings` backend needs cookies and is limited to 5 MB | One `QSettings` key, proved in the web spike, with a small JavaScript storage bridge as the fallback | M2 |
 | Cross-platform differences in the core | Integer-only state, the core's own PRNG, and the state hash compared on every platform in Tier 2 | M1, M3 |
-| Game Center on a child account: behaviour and how a child appears on global leaderboards are unverified | Switch off by default and behind the gate. If device tests are unsatisfactory, ship `NullScoreService` everywhere | M5 |
+| Game Center on a child account: behaviour and how a child appears on global leaderboards are unverified, and no Apple text says that it suits the Kids Category | Switch off by default and behind the gate. If device tests are unsatisfactory or App Review objects, ship `NullScoreService` everywhere | M5, M7 |
 | Screen-time signals: not yet confirmed that each limit moves the app out of the Active state | Device tests on child accounts. Add platform hooks if a case is missed | M5 |
 | Audio: Qt Multimedia on the web is unconfirmed, and no sound assets exist yet | Web spike. Assets are original or licensed and are listed in the notices | M2, M4 |
-| Parental gate form: Apple or Google may judge it too easy | Check current guidelines at M4 and adjust before M7 | M4, M7 |
+| Parental gate form: Apple or Google may judge it too easy. Checked against Apple's rules on 10 Dec 2026: the form matches Apple's own example, but a child who reads number words can pass | A harder task if App Review objects. Google's rules are still to check | M7 |
+| No contact address inside the app, which guideline 1.5 asks for | A line on the About screen, if the owner approves | M7 |
 | Store name: availability of "Heart Boom Maths" is unchecked, and an earlier name was taken | Search both stores and the trademark registers before reserving the name | Before M5 |
 | Parental controls on Windows and Linux are not researched | Research and record. The pause path already covers the general case | M5 |
 | Australian Children's Online Privacy Code: registration due by 10 Dec 2026 | Re-read the Code once registered and update the PRD | M7 |

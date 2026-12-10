@@ -207,16 +207,9 @@ class Store(Case):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertRaises(ValueError, check_ste.check, self.root)
 
-    def test_only_the_review_notes_and_the_kids_sentence_name_children(self) -> None:
-        self.assertIn("Kids Category", self.problems(description="A game for children."))
-        self.assertIn("Kids Category", self.problems(description="For ages 5 to 12."))
-        self.fields["description"] = "Tap the answer."
-        self.assertEqual(self.problems(review_notes="The game is for children.", kids_category_addition="For children."), "")
-
-    def test_the_description_fits_with_its_optional_paragraphs(self) -> None:
-        long = "\n".join(["- " + "a" * 98] * 39)
-        self.assertEqual(self.problems(description=long), "")
-        self.assertIn("with its optional paragraphs", self.problems(game_center_addition="a" * 200))
+    def test_the_copy_can_say_that_the_app_is_for_children(self) -> None:
+        # The app is in the Kids Category, so Apple permits it (guideline 2.3.8).
+        self.assertEqual(self.problems(description="A game for children."), "")
 
 
 class Repository(unittest.TestCase):

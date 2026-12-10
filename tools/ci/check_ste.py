@@ -25,9 +25,8 @@ pictures. It tests these rules:
   - No semicolon and no long dash.
   - None of the words and phrases of AVOID below, each with what to write instead.
 
-For the App Store it also tests that every field of REQUIRED_FIELDS is there, that each field keeps to its limit
-(FIELD_LIMITS), and that no field outside the review notes says that the app is for children, which Apple permits only
-in the Kids Category.
+For the App Store it also tests that every field of REQUIRED_FIELDS is there and that each field keeps to its limit
+(FIELD_LIMITS).
 
 The word rules have exceptions. An exception of tools/docs/ste_exceptions.json names one file and the words around the
 word and says why the text has to stay: a label that the game shows, quoted exactly. An exception that matches nothing
@@ -69,12 +68,7 @@ FIELD_LIMITS = {
     "review-notes": (4000, "bytes"),
 }
 REQUIRED_FIELDS = (*FIELD_LIMITS, "screenshot-captions")
-# Paragraphs the owner may add to the description; the description must still fit with them.
-DESCRIPTION_ADDITIONS = ("game-center-addition", "kids-category-addition")
 NOT_PROSE_FIELDS = {"keywords"}
-# Apple reviewers read the notes; only the Kids Category sentence is meant to name children.
-AUDIENCE_ALLOWED_FIELDS = {"review-notes", "kids-category-addition"}
-AUDIENCE = re.compile(r"\b(kids?|child|children|ages? \d+)\b", re.IGNORECASE)
 FIELD_MARKER = re.compile(r"^<!--\s*store-field:\s*([a-z-]+)\s*-->$")
 OPEN_MARKER = re.compile(r"\[OPEN:", re.IGNORECASE)
 
@@ -418,17 +412,8 @@ def check_store(name: str, text: str, exceptions: list[dict], used: set[int]) ->
             length = length_of(field.text, unit)
             if length > most:
                 problems.append(f"{where} has {length} {unit}; the limit is {most}")
-        if field.name not in AUDIENCE_ALLOWED_FIELDS:
-            for match in AUDIENCE.finditer(field.text):
-                problems.append(f"{where}: {match.group(0)!r} says the app is for children; Apple permits that only in the Kids Category")
         if field.name not in NOT_PROSE_FIELDS:
             problems.extend(check_prose(name, field.text, field.line - 1, exceptions, used))
-    if "description" in by_name:
-        most, unit = FIELD_LIMITS["description"]
-        extra = [by_name[f].text for f in DESCRIPTION_ADDITIONS if f in by_name]
-        length = length_of("\n\n".join([by_name["description"].text, *extra]), unit)
-        if extra and length > most:
-            problems.append(f"{name}: the description with its optional paragraphs has {length} {unit}; the limit is {most}")
     return problems
 
 

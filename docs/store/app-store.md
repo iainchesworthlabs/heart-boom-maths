@@ -6,10 +6,11 @@ Each block that follows a `store-field` comment is text to paste into App Store 
 
 ## Settle before pasting
 
-1. **Game Center does not work yet.** `GAME_CENTER_LEADERBOARD_ID` is a placeholder, so every score submission fails, but the Settings switch still shows. Create the leaderboard and replace the identifier, or ship `NullScoreService`. Apple rejects placeholder content (guideline 2.1, verify). The description does not mention Game Center. If it ships and works, add the sentence under [Description](#description).
+1. **Create the Game Center leaderboard and add it to version 1.0** ([steps](../ios.md#the-leaderboard)). The description and the review notes say that it works.
 2. **iCloud sync is not yet proved in a signed build.** The profile used for the TestFlight build of 14 Nov had no iCloud entitlement, and the profile secret was replaced afterwards. If the release build shows no iCloud sync switch, delete the iCloud sync parts of the description (replace them as shown there), the review notes and [the landing page](../site/landing.md).
-3. **Kids Category.** Apple allows words that say the main audience is children only in the Kids Category (guidelines 2.3.8 and 5.1.4, verify). So no block below says "kids", "children" or an age, and the checker enforces that outside the review notes. If the owner enters the Kids Category, add the sentence under [Kids Category](#kids-category-and-childrens-rules).
+3. **The privacy policy is still a draft.** It says so, and it has two open items (the effective date, and how to delete the iCloud copy). Apple rejects placeholder text and wants working addresses (guideline 2.1(a)). Settle both items and remove the draft note.
 4. **The addresses are not live.** See [URLs](#urls-and-other-fields). The About screen of the app must open the same privacy address.
+5. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
 
 ## Name
 
@@ -37,14 +38,14 @@ Add and subtract with a timer
 
 <!-- store-field: promotional-text -->
 ```text
-Answer the sum before the heart bomb pops into stars. A free mental arithmetic game with 12 levels and endless mode. No ads, no purchases and no accounts.
+Answer the sum before the heart bomb pops into stars. A free maths game for children, with 12 levels and endless mode. No ads, no purchases and no accounts.
 ```
 
 ## Description
 
 <!-- store-field: description -->
 ```text
-Heart Boom Maths is a free mental arithmetic game. Add and subtract against a timer. If the time gets to zero, the heart bomb pops into a burst of stars.
+Heart Boom Maths is a free mental arithmetic game for children. Add and subtract against a timer. If the time gets to zero, the heart bomb pops into a burst of stars.
 
 HOW TO PLAY
 
@@ -71,7 +72,11 @@ Each sound also has a picture on the screen. Colour is never the only signal. Yo
 
 NO ADS AND NO PURCHASES
 
-The game has no ads, no purchases, no accounts, no chat and no notifications. It sends no data to us. You can play without an internet connection. An adult must pass a parental gate before a link opens.
+The game has no ads, no purchases, no accounts, no chat, no analytics and no notifications. It has no server of its own. You can play without an internet connection. An adult must pass a parental gate before a link opens.
+
+GAME CENTER
+
+Game Center is optional, and it is off until an adult turns it on in Settings. The game then sends one number, the score, to the leaderboard Best score. Other players can see the Game Center nickname and the score there.
 
 ICLOUD SYNC
 
@@ -91,20 +96,11 @@ YOUR DATA
 The game saves names and scores on your device.
 ```
 
-Add this paragraph only if Game Center works in the release build and is allowed at the chosen rating:
-
-<!-- store-field: game-center-addition -->
-```text
-GAME CENTER
-
-An adult can turn on Game Center in Settings, which is off until then. The game then sends one number, your score, to a Game Center leaderboard.
-```
-
 ## Keywords
 
 <!-- store-field: keywords -->
 ```text
-math,sums,mental,arithmetic,addition,subtraction,number,quiz,school,practice,numeracy,brain
+math,sums,mental,arithmetic,addition,subtraction,number,quiz,school,practice,numeracy,brain,kids
 ```
 
 The words of the name and subtitle are not repeated, because Apple searches those already (verify).
@@ -130,6 +126,10 @@ No sign-in is necessary, and there is no demo account.
 
 Build number: [OPEN: the number of the build that you submit]
 
+KIDS CATEGORY
+
+The app is for the Kids Category, age band 6 to 8. It has no advertising, analytics or purchases. Each link out of the app is behind a parental gate.
+
 HOW TO PLAY
 
 1. Tap PLAY. Level 1 starts.
@@ -154,9 +154,14 @@ The game makes no network requests of its own. It has no ads, analytics, crash r
 
 GAME CENTER
 
-Game Center is off by default. When it is on, the game sends one number, the final score. It does not read the name, picture or friends of the player.
+Game Center is off by default, behind the parental gate. When it is on, the game sends one number, the final score, to the leaderboard Best score. The identifier is com.iainchesworthlabs.heartboommaths.leaderboard.highscore. The game does not read the name, picture or friends of the player. It has no chat, challenges or multiplayer.
 
-[OPEN: the leaderboard identifier is a placeholder. Fix this before you submit, then delete this line.]
+The game does not show the leaderboard itself. To test it:
+
+1. Open Settings, turn on Game Center and pass the gate.
+2. Tap PLAY and answer some sums.
+3. Tap the pause button, then QUIT. The game sends the score.
+4. Open the Apple Games app to see the leaderboard.
 
 ICLOUD SYNC
 
@@ -187,8 +192,7 @@ One caption for each screen of the [shot list](#screenshots), in the same order.
 |---|---|---|
 | Primary | Games | Owner decides between Games and Education |
 | Secondary | Education | Owner decides |
-
-If the app enters the Kids Category, a Kids subcategory is also chosen.
+| Kids Category | Yes, age band 6 to 8 | Decided on 10 December 2026. Set in the age rating, not here ([Kids Category](#kids-category)) |
 
 ## URLs and other fields
 
@@ -199,6 +203,8 @@ If the app enters the Kids Category, a Kids subcategory is also chosen.
 | Marketing URL | Optional. `https://iainchesworthlabs.com/heart-boom-maths/` (not live yet) |
 | Copyright line | Owner to supply (the repository files say "Iain Chesworth Labs contributors") |
 | Price | Free |
+| Apple Vision Pro availability | Off (Pricing and Availability). Apple does not offer a Kids Category app on visionOS |
+| Game Center (on the version page) | Ticked, with the leaderboard added ([steps](../ios.md#the-leaderboard)) |
 | Trader status | Apple asks developers who distribute in the European Union to declare whether they are a trader, and shows contact details publicly if so. Owner to decide and supply (verify) |
 
 ## Age rating questionnaire
@@ -218,6 +224,7 @@ The goal is the lowest rating, 4+. Apple's questionnaire and rating levels chang
 | Advertising | None | |
 | In-app purchases | None | |
 | Parental controls or age assurance features inside the app | None | The game defers to Screen Time and the device |
+| Age Categories and Override | **Made for Kids**, ages 6 to 8 | The calculated rating must be 4+ or 9+ |
 
 ## App Privacy ("nutrition label")
 
@@ -225,27 +232,18 @@ Answer **Data Not Collected**. The game has no analytics, advertising or account
 
 Check these points (verify):
 
-- Game Center. The game sends a score to Apple's own service, only when a grown-up turns the switch on. Confirm with Apple's definition of "collect" that this need not be declared. If it must, the likely answer is Gameplay Content, not linked to the user, not used for tracking. If score submission is removed (`NullScoreService` everywhere), there is nothing to declare.
+- Game Center. The game sends a score to Apple's own service, only when an adult turns the switch on. Apple says that a developer does not declare data that Apple collects, but does declare data that the developer gets from Apple's services. App Store Connect shows the developer the top 100 scores with player names. The owner decides. The cautious answer is Gameplay Content, linked to the user, for app functionality, not used for tracking, and then `PrivacyInfo.xcprivacy` and `verify_game_app.sh` must say the same.
 - iCloud sync. The data stays in the person's own iCloud, where the developer cannot reach it, which on Apple's definition is not collected. Apple's page does not name iCloud, so the owner confirms this ([iOS](../ios.md)).
 
 Tracking: No. Required-reason APIs: confirm in the Xcode privacy report that the build, including Qt's own privacy manifest, lists no tracking domains (verify).
 
-## Kids Category and children's rules
+## Kids Category
 
-Entering the Kids Category is a separate decision (see [Compliance](../COMPLIANCE.md)). Points that apply if the owner enters it (verify against Apple's current Kids Category text):
+The owner decided on 10 December 2026: the app goes in the Kids Category, age band **6 to 8**. In App Store Connect it is App Information, Age Ratings, Age Categories and Override, **Made for Kids**. Apple says that this cannot be changed after App Review approves the app, and that every later update must follow the Kids Category rules.
 
-- An age band is chosen at submission (Apple offers bands such as 5 and under, 6 to 8 and 9 to 11). The game is for 5 to 12, so the owner decides which band to declare.
-- A parental gate in front of any link out, purchase or permission request. The game has one, on every link out, the Game Center switch, the iCloud sync switch and removing a player. Apple may judge the form too easy (risk in [Decisions](../DECISIONS.md)).
-- No third-party analytics or advertising. The game has none.
-- A privacy policy, linked from the listing and from the app.
-- Confirm whether Game Center is allowed in the Kids Category. If not, remove score submission.
+[Compliance](../COMPLIANCE.md#apple-kids-category) records the check of the app against guidelines 1.3 and 5.1.4, and what is still weak.
 
-In the Kids Category only, this sentence goes after the first sentence of the description:
-
-<!-- store-field: kids-category-addition -->
-```text
-It is for children from 5 to 12 years old.
-```
+The copy may now say that the app is for children (guideline 2.3.8). No block gives an age range, because the store shows the band. The game's spec and the public pages say 5 to 12, which does not match the band ([Decisions](../DECISIONS.md)).
 
 ## Export compliance
 

@@ -21,7 +21,8 @@ Heart Boom Maths is a mental arithmetic game for children from 5 to 12 years old
 - It does not send notifications.
 - All the data that the game saves stays on your device. There is one exception: iCloud sync, which an adult can turn on.
 - The game makes no network requests of its own.
-- We never get the data that the game saves.
+- On an iPhone or iPad, an adult can turn on Game Center. The game then sends your score to a leaderboard.
+- We never get the file that the game saves.
 
 ## What the game saves on your device
 
@@ -60,11 +61,13 @@ The link then opens in the web browser of your device. The privacy policy of tha
 
 Game Center is on iPhone and iPad only. The game can send a score to Apple Game Center. This function is off when you install the game. To turn it on in **Settings**, an adult must pass the parental gate. While it is off, the game does not contact Game Center.
 
-When it is on, the game sends one number: the final score of a game. The game does not read your Game Center name, picture or friends. It does not send the names in the top 10 of the game.
+When it is on, the game sends one number: the final score of a game. Game Center puts it on a leaderboard with the name **Best score**, which shows the highest score of each player. The game does not read your Game Center name, picture or friends. It does not send the names in the top 10 of the game.
 
-Apple and the parental controls of your device control what Game Center does with the score, and what other players can see. Refer to [Apple's information about Game Center and privacy](https://www.apple.com/legal/privacy/data/en/game-center/).
+Other players can see your Game Center nickname and your score on the leaderboard. Apple, your Game Center settings and the parental controls of your device control who can see them. Refer to [Apple's information about Game Center and privacy](https://www.apple.com/legal/privacy/data/en/game-center/).
 
-**Open item:** the Game Center leaderboard for this game does not exist yet. Until it exists, Game Center cannot record a score.
+We can also see the leaderboard. Apple's tools for developers show us the top 100 scores, with the Game Center nickname of each player. We use these tools only to remove a score from the leaderboard.
+
+You can turn off Game Center in **Settings** at any time. You do not need the parental gate for this. The game then sends no more scores, but Game Center keeps the scores that it has. To ask us to remove your score, send an email to [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com).
 
 ## iCloud sync
 
@@ -100,7 +103,9 @@ Screen Time, Downtime, Family Link and Digital Wellbeing are parental controls o
 
 The game is for children from 5 to 12 years old. It collects no personal information from any person.
 
-Some laws, such as COPPA in the United States and the GDPR in Europe, protect this information. Because we collect none, a parent does not need to give consent, and we have no data to delete.
+Some laws, such as COPPA in the United States and the GDPR in Europe, protect this information. Because the game collects none, it does not ask a parent for consent.
+
+The links out of the game, [Game Center](#game-center) and [iCloud sync](#icloud-sync) are behind the parental gate.
 
 If this changes, we will change this policy first. The release notes will describe the change.
 
