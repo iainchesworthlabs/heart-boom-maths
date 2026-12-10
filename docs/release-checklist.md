@@ -88,7 +88,7 @@ Nothing here is automated, and nothing is filed from the repository.
 
 ## 5. Decisions only the owner can make
 
-- [ ] Qt on the App Store under GPL-3.0-or-later: get written advice. Options are a commercial Qt licence for the iOS build, or iOS after v1 ([Decisions](DECISIONS.md), open risks).
+- [x] Qt on the App Store under GPL-3.0-or-later: resolved outside the repository ([Decisions](DECISIONS.md), 10 December 2026).
 - [ ] Whether to enter the Apple Kids Category, and the age band and Google target age groups to declare.
 - [ ] Whether Game Center ships at this age rating. If not, `NullScoreService` everywhere.
 - [ ] The final name, once checked.

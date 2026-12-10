@@ -103,6 +103,10 @@ The owner reported that the questions felt less random than they should. The gen
 
 The rules are in `SPEC.md`, Question generation. Every golden replay is regenerated with the change.
 
+## Qt and GPL on the App Store (10 Dec 2026)
+
+The project owner reports that the question of shipping this GPL-3.0-or-later game, with Qt linked statically, on the App Store has been resolved outside the repository, and that it is fine. It no longer holds back the iOS release.
+
 ## Earlier decisions (7 and 14 Nov)
 
 Alert is the last 10 s of the 60 and gives no extra time. Correct answers keep adding time during the alert. Coins survive the bomb. Wrong answers cost time with clear feedback. When the bomb goes off the game is over, and a new game starts at level 1. 12 levels, then endless mode. Four answer tiles on every level, and a hint removes two wrong ones (removing one is the alternative to playtest). Look is Comic Pop. Name is Heart Boom Maths (first chosen as Star Bomb, then changed because Star Boom was already taken). The bomb is a pink heart (option A on the design canvas) and the explosion is a star burst. The game-over card shows a best score, and a high score earns a typed name on a top 10 that stays on the device. Settings (sound, music) and About exist. Game Center is integrated on Apple devices and assumed allowed at this rating. Target age rating is the lowest in each store. Diamonds, characters and the bonus animal are parked. The ESP32-P4 handheld is v2.
@@ -129,7 +133,6 @@ Two small drawing gaps in the plan and canvas: the navigation diagram has no Gam
 | Risk | Response | Settled in |
 |---|---|---|
 | WebAssembly storage: the default file system is in memory, and the `QSettings` backend needs cookies and is limited to 5 MB | One `QSettings` key, proved in the web spike, with a small JavaScript storage bridge as the fallback | M2 |
-| Qt on the App Store under GPL-3.0-or-later: Qt for iOS links statically, LGPL is a known problem on the App Store, and GPL is reported to conflict with Apple's terms | Unresolved. Get written advice. Options: a commercial Qt licence for the iOS build, or iOS after v1. Not legal advice | M2, then a final check before M7 |
 | Cross-platform differences in the core | Integer-only state, the core's own PRNG, and the state hash compared on every platform in Tier 2 | M1, M3 |
 | Game Center on a child account: behaviour and how a child appears on global leaderboards are unverified | Switch off by default and behind the gate. If device tests are unsatisfactory, ship `NullScoreService` everywhere | M5 |
 | Screen-time signals: not yet confirmed that each limit moves the app out of the Active state | Device tests on child accounts. Add platform hooks if a case is missed | M5 |

@@ -114,13 +114,8 @@ are then removed.
   QML and platform plugins are imported by Qt's own finalisation (`qmlimportscanner`, from the host kit).
 - **The game is GPL-3.0-or-later**, and Qt is available under the GPL, the LGPL and a commercial licence. The About screen
   already carries the Qt notice and the source address.
-- **The App Store question is open and is not decided here.** `DECISIONS.md` records it: with Qt linked statically, the
-  LGPL is a known problem on the App Store, and the GPL is reported to conflict with Apple's terms. The options recorded
-  there are a commercial Qt licence for the iOS build, or iOS after v1. What an App Store build needs from the owner is
-  written advice on the licence position (to be taken before any upload), and, if the answer is a commercial Qt licence,
-  the licence itself and the way it is applied to the iOS build alone. The CI compile of this page proves the game builds;
-  it says nothing about whether it may be distributed through the store. The release workflow can upload a build to
-  **TestFlight** (internal testers, not the store) before the question is settled; releasing to the App Store waits for it.
+- **The App Store licence question is resolved.** The project owner settled it outside the repository
+  ([Decisions](DECISIONS.md), 10 December 2026).
 
 ## Safe area and the privacy manifest
 
@@ -350,17 +345,16 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
 
 ## What remains for the owner
 
-1. **Decide the licence position** for the App Store ([Decisions](DECISIONS.md)), on written advice.
-2. The **Game Center capability** turned on for the App ID `com.iainchesworthlabs.heartboommaths` (Apple Developer
+1. The **Game Center capability** turned on for the App ID `com.iainchesworthlabs.heartboommaths` (Apple Developer
    account, Identifiers), then the **App Store provisioning profile made again** from that App ID, and its base64 put
    into the secret `IOS_PROVISIONING_PROFILE_BASE64`. Until then TestFlight builds are signed without the Game Center
    entitlement (above) and Game Center sign-in does not work in them. The signing secrets and the variable
    `SIGN_IOS_UPLOAD` are in [Releasing](releasing.md).
-3. The **leaderboard** (App Store Connect, the app, Game Center, Leaderboards: a single score, highest first, the best
+2. The **leaderboard** (App Store Connect, the app, Game Center, Leaderboards: a single score, highest first, the best
    score). Put its identifier into `GAME_CENTER_LEADERBOARD_ID`.
-4. The real **app icon** (a 1024 x 1024 picture, no transparency, replacing `AppIcon-1024.png`) and a **privacy policy
+3. The real **app icon** (a 1024 x 1024 picture, no transparency, replacing `AppIcon-1024.png`) and a **privacy policy
    URL** for App Store Connect (the game collects nothing, and the page says so: [Compliance](COMPLIANCE.md)).
-5. For **iCloud sync**: turn the **iCloud capability with Key-value storage** on for the same App ID, make the App Store
+4. For **iCloud sync**: turn the **iCloud capability with Key-value storage** on for the same App ID, make the App Store
    profile again (one profile can hold Game Center and iCloud, so do both before making it) and set the secret again.
    Until then builds are signed without the entitlement and the Settings row is not offered. Then **review the App
    Privacy answers** in App Store Connect (see "Unconfirmed" above: the game keeps the players and the top 10 only in the
@@ -369,7 +363,7 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
    page advises against sensitive data there) are acceptable. Run the **device tests** of the iCloud items in
    [Compliance](COMPLIANCE.md): two devices on one account, a child's account, iCloud signed out and iCloud Drive off, and a
    traffic capture with the switch on and off. Record the results there, and settle each "Unconfirmed" item above.
-6. **Device tests** from [Compliance](COMPLIANCE.md), with the results recorded there:
+5. **Device tests** from [Compliance](COMPLIANCE.md), with the results recorded there:
    - the app limit and Downtime on an iPhone with a child Apple Account: the game pauses, saves and resumes;
    - Game Center multiplayer and adding friends set to Don't Allow: a score is still sent, or not, as intended (the game
      treats only `GKErrorParentalControlsBlocked` as a restriction, which this test confirms or changes);
@@ -377,7 +371,7 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
      and with the switch on only Game Center's own traffic appears;
    - how a child's account appears on a global leaderboard, before score submission is turned on;
    - what the sign-in sheet looks like when the switch is turned on while signed out.
-7. The **age rating**, privacy, Game Center and iCloud answers in App Store Connect.
+6. The **age rating**, privacy, Game Center and iCloud answers in App Store Connect.
 
 ## Things the first macOS run may show
 
