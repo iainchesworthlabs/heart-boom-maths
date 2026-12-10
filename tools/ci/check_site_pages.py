@@ -17,7 +17,8 @@ Every page except 404.html
   pages must work under a preview address, so they use relative links). An absolute link is allowed to the hosts of
   ALLOWED_HOSTS only. A link to app/ is not followed without --app;
 - has no <script> except a JSON-LD data block, no <style> and no style= attribute (a preview blocks every script);
-- loads nothing from another host, in its HTML or its style sheets, and has no mailto: link;
+- loads nothing from another host, in its HTML or its style sheets, and has no mailto: link except to the company's
+  support address;
 - gives every <img> an alt attribute (alt="" for a picture that only decorates; any other alt is a description of at
   least 10 characters, not a file name), and a width and a height in pixels, of the same shape as the file for a PNG or
   a WebP, so the page does not shift as the picture loads. Whether the alt text is true of the picture is for a person
@@ -48,6 +49,8 @@ FIXED = ["index.html", "privacy/index.html", "support/index.html", "theme.css", 
          "assets/heart-boom-maths.css", "assets/img/icon.png", "assets/img/social-card.png"]
 STYLE_SHEETS = ("theme.css", "assets/heart-boom-maths.css", "assets/icl.css")
 ALLOWED_HOSTS = {"github.com", "www.gnu.org", "www.apple.com"}
+# The one address the owner publishes. No other address, and nobody's own, goes on a page.
+SUPPORT_MAILTO = "mailto:support@iainchesworthlabs.com"
 APP_PREFIX = "app/"  # the web version of the game, added by docs.yml after the build
 DECK = Path("docs/site/landing.md")
 # Parts of the deck that the page may leave out: the deck says when they are true (docs/index.md says why).
@@ -293,7 +296,8 @@ def check_site(site: Path, root: Path, with_app: bool = False) -> list[str]:
             if not value or value.startswith(("data:", "javascript:")):
                 continue
             if value.startswith("mailto:"):
-                problems.append(f"{where}: {value}: the pages give no email address")
+                if value != SUPPORT_MAILTO:
+                    problems.append(f"{where}: {value}: the only email address a page gives is the support address")
                 continue
             parts = urlparse(value)
             if parts.scheme in ("http", "https") or value.startswith("//"):

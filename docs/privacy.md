@@ -86,11 +86,9 @@ You can turn off iCloud sync in **Settings**. You do not need the parental gate 
 
 ## The web version
 
-The web version runs in your web browser. Your browser downloads the game files from the website iainchesworthlabs.com. The web host can keep usual server logs, for example the IP address of each visit.
+The web version runs in your web browser. Your browser downloads the game files from the website iainchesworthlabs.com. Amazon Web Services hosts this website, and it gets your IP address when it sends you the files. We do not keep access logs for the website.
 
 After the game loads, it sends nothing. It saves its file in the storage of your browser, on your device. The web version has no Game Center and no iCloud sync.
-
-**Open item:** the owner must confirm which server logs the web host keeps.
 
 ## App stores and parental controls
 
@@ -116,6 +114,6 @@ This page is part of the source code, so its history is public. If a release cha
 
 ## Contact
 
-**Open item:** the email address for privacy questions. The owner supplies it.
+For a question about privacy, send an email to [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com).
 
 You can also report a question as an issue on GitHub. All issues are public. Do not include personal information, or any information about a child. Refer to the [support page](support.md).

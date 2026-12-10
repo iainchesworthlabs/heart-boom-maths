@@ -99,7 +99,7 @@ You need a GitHub account.
 5. Write what you did, and what you saw.
 6. Write what you expected to see.
 
-**Open item:** an email address for people who do not want to use GitHub. The owner supplies it.
+If you do not want to use GitHub, send an email to [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com). An email is not public.
 
 ## Privacy
 
