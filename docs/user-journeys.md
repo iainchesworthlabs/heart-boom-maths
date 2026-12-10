@@ -52,7 +52,7 @@ Every state of the core has exactly one screen, and every screen can be left by 
 
 ## State and transition table
 
-The controller states, the trigger of each move, and what is written to the save at the moment of the move. "Disk" means `save.json` through `SaveManager`; nothing is written while the save is blocked by a newer file.
+The controller states, the trigger of each move, and what is written to the save at the moment of the move. "Disk" means `save.json` through `SaveManager`; nothing is written while the save is blocked by a newer file, or by a damaged one that could not be moved aside.
 
 | From | Trigger | To | Disk |
 |---|---|---|---|
@@ -210,7 +210,7 @@ In the alert zone a red frame pulses round the window, and a white flash crosses
 | An iCloud sync that changed the local data | the player list, the wallets and the top 10 (the device's own settings, run and current player stay) |
 | Any other time the app leaves the foreground | everything that is current |
 
-Writes are atomic (a temporary file renamed over the old one). A damaged file is moved to `save.json.bad` before the first write and the game starts on defaults. A file with a higher version is read as defaults, no save is written for the whole session, and the file is never touched (`A save from a newer version is never overwritten`, and the newer-save journey above). A saved run is never offered from either kind of file.
+Writes are atomic (a temporary file renamed over the old one). A damaged file is moved to `save.json.bad` before the first write and the game starts on defaults; if it cannot be moved, no save is written for the whole session. A file with a higher version is read as defaults, no save is written for the whole session, and the file is never touched (`A save from a newer version is never overwritten`, and the newer-save journey above). A saved run is never offered from either kind of file.
 
 ## Keys
 
