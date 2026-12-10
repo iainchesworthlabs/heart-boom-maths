@@ -9,10 +9,10 @@ extern "C" const char* __tsan_default_options();
 
 extern "C" const char* __lsan_default_suppressions()
 {
-    // The system's fontconfig keeps 320 bytes of its configuration when Qt first registers a font of the application
-    // (QFontconfigDatabase::addApplicationFont, then FcConfigGetFonts) and never frees them. The game cannot: it holds
-    // no handle to them. Only a leak allocated beneath that call is hidden.
-    return "leak:FcConfigGetFonts\n";
+    // The system's fontconfig keeps 320 bytes of its configuration and never frees them. Which call of Qt's loads the
+    // configuration first (adding an application font, or resolving the default family) decides the stack, so the
+    // library is named and not a function. The game never calls fontconfig, so no leak of its own can hide here.
+    return "leak:libfontconfig.so\n";
 }
 
 extern "C" const char* __tsan_default_options()
