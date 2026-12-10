@@ -1,0 +1,55 @@
+name: Publish the site
+
+# Puts a change that touches only the site's pages live between releases, with an approval and without a release or the
+# application CI (docs/ci.md, "Publishing the site between releases"). The work is the shared publish-site.yml of
+# icl-common-infra, the same for every repository that has a site:
+#
+#   plan     lists the site files that `site` would change, in the job summary, and
+#   release  waits for the owner's approval of the environment `site-release`, then makes one commit on top of `site` that
+#            holds those files, and pushes it to `site`. docs.yml deploys on that push.
+#
+# The site files are the ones in tools/docs/site_paths.json, and the `paths:` below are the same list (a test checks that).
+# A change to the game, the build files, the workflows or the changelog reaches `site` with a release, which moves `site`
+# to the tag (the job `site` of release.yml). Run it by hand on develop to publish again:
+#
+#   gh workflow run publish-site.yml --ref develop
+#
+# What develop holds has been through the merge queue already. The push is made with the release bot's App token, because a
+# push made with GITHUB_TOKEN does not start workflows. The `site-publish-only` ruleset lets that App, and nothing else, create
+# or move the branch.
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "docs/index.md"
+      - "docs/privacy.md"
+      - "docs/support.md"
+      - "docs/theme.css"
+      - "docs/icl-app.json"
+      - "docs/assets/**"
+      - "docs/site/**"
+      - "mkdocs.yml"
+      - "requirements/docs.txt"
+      - "tools/docs/**"
+      - "tools/ci/check_site_*.py"
+      - "tools/ci/check_ste.py"
+      - "tools/ci/test_check_ste.py"
+  workflow_dispatch:
+
+# One publish at a time, in the order of the pushes. A run that waits for approval is not cancelled by a later one.
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish the site
+    permissions:
+      contents: read
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/publish-site.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    secrets:
+      RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
+      RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}

@@ -229,7 +229,7 @@ Implementations: `FileSaveStore` (iOS, Android, desktop), `WebSaveStore` (browse
 Rules:
 
 - Atomic writes: write a temporary file and rename it over the old one.
-- A file that fails to parse is renamed to `save.json.bad` and the game starts on defaults. It never crashes on a save.
+- A file that fails to parse is renamed to `save.json.bad` and the game starts on defaults. If it cannot be renamed, it is left alone and nothing is saved that session. It never crashes on a save.
 - A file with a higher `version` than the build knows is left alone. The game runs on defaults for that session and does not overwrite it.
 - Each schema step is one function from version n to n + 1 in `libs/core`, with a fixture file in `libs/core/tests/` for every old version.
 - `libs/core` carries a small JSON reader and writer limited to objects, arrays, strings, integers and booleans. Round-trip and random-input tests cover it.
@@ -377,7 +377,7 @@ Deviations from the sketches above, all small:
 - `ScoreService` gains `set_enabled(bool)`, called when the Game Center switch changes, so the controller always calls `submit` once and the service stays idle while the switch is off. `available()` is false on a platform without a leaderboard, and the switch is then ignored.
 - `AudioService` gains `stop_effect(SoundId)` so the ticking can end when the timer leaves the alert zone, or the level stops running. `SoundId` and `MusicId` are in `services/audio_service.hpp`; `MusicId` is `NONE`, `MENU` and `PLAY` (a placeholder until music is chosen).
 - `AudioService` also gains `unlock()` (empty by default), called on the first tap so a browser lets sound start. The Qt Multimedia service is `BackedAudioService` over a thin `AudioBackend`; see [Audio](audio.md).
-- `SaveStore` only loads and stores, so moving a damaged file aside is a second interface, `SaveQuarantine`, that `FileSaveStore` also implements. The controller moves a damaged file to `save.json.bad` before its first write. A newer file stays untouched because `SaveManager` refuses every save after it.
+- `SaveStore` only loads and stores, so moving a damaged file aside is a second interface, `SaveQuarantine`, that `FileSaveStore` also implements. The controller moves a damaged file to `save.json.bad` before its first write, and writes nothing that session when the move fails. A newer file stays untouched because `SaveManager` refuses every save after it.
 - The controller is built from `GameServices` (pointers) and `GameOptions` (tuning, session seed, gate seed source, build information). The clock is the `Clock` interface (`SteadyClock`, and `ManualClock` for tests), and `TickDriver` is plain C++ with integer arithmetic only.
 - The gate asks for a three-digit number in English words (`parental_gate.hpp`). A wrong answer deals a new number. Only the two link purposes and the Game Center switch use it.
 
@@ -503,7 +503,7 @@ Every target builds from one CMake project through presets, named as in the temp
 |---|---|---|---|
 | iPhone and iPad | macOS runner with Xcode, Qt for iOS linked statically | Signed `.ipa` | TestFlight, then App Store |
 | Android | Linux runner with the NDK, `arm64-v8a` and `x86_64` | Signed `.aab` | Play internal testing, then Google Play |
-| Browser | Linux runner with Emscripten, single-threaded Qt build | Static `.html`, `.js` and `.wasm` files | Static host, chosen when the web build is ready. GitHub Pages is the default candidate |
+| Browser | Linux runner with Emscripten, single-threaded Qt build | Static `.html`, `.js` and gzipped `.wasm` files | The project's site, `/heart-boom-maths/app/` (`web.md`) |
 | macOS | macOS runner | Signed and notarised `.dmg` | GitHub Release |
 | Windows | Windows runner with MSVC and `windeployqt` | Zip archive | GitHub Release |
 | Linux | Linux runner | AppImage | GitHub Release |

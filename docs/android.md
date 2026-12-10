@@ -81,8 +81,10 @@ A permission is added only with the code that needs it and a decision in `DECISI
 - **Touch is not required.** A Chromebook or a tablet with a keyboard can install and play it.
 - **The launch colour** is the page yellow (`Theme.background`), so a launch is not a flash of the system's default colour.
   The system's own launch screen on Android 12 and later is the icon on the same colour.
-- **The icon is a placeholder**: a pink heart on yellow, drawn in vector XML (`res/drawable/ic_launcher_foreground.xml`).
-  The real icon is not designed yet; replace the two files and add a monochrome layer for themed icons then.
+- **The icon** is an adaptive icon: the heart bomb (`res/drawable/ic_launcher_foreground.xml`) on the yellow page with
+  its dots (`res/drawable/ic_launcher_background.xml`). `tools/icons/make_icons.py` writes both and keeps the whole
+  drawing, the star of the fuse included, inside the 66 dp circle that no launcher mask cuts. Change the script, not the
+  files. There is no monochrome layer, so a launcher with themed icons shows the icon in its own colours.
 - **System bars.** Android 15 and later draw the app edge to edge whatever the app asks for, and the theme gives the bars
   dark icons over the yellow page. `SafeAreaFrame.qml` lays the whole application out inside Qt's `SafeArea.margins`
   (Qt 6.9 and later), with the yellow page running under the bars, so a camera cut-out or a status bar does not cover the

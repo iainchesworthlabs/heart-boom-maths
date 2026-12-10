@@ -1068,8 +1068,7 @@ TEST_CASE("The two addresses About opens are https and written once", "[integrat
     MemorySaveStore memory;
     Rig rig(memory);
     GameController& c = rig.controller;
-    CHECK(c.privacy_policy_url() ==
-          QStringLiteral("https://iainchesworthlabs.github.io/heart-boom-maths/privacy-policy/"));
+    CHECK(c.privacy_policy_url() == QStringLiteral("https://iainchesworthlabs.com/heart-boom-maths/privacy/"));
     CHECK(c.repository_url() == QStringLiteral("https://github.com/iainchesworthlabs/heart-boom-maths"));
     // Each is accepted by requestLink, which needs https.
     CHECK(c.requestLink(c.privacy_policy_url()));

@@ -1,0 +1,68 @@
+/* The layout of Heart Boom Maths on top of the company shell (assets/icl.css). Colours come only from the shell's
+   variables and the palette in theme.css. No web font, no image from another site, no inline style anywhere.
+   The look follows the game's (apps/game/qml/Theme.qml): thick outlines and a hard offset shadow with no blur. */
+
+/* Menu for narrow screens: the shell hides the app bar's links below 40rem, so a native <details> carries them. */
+.hbm-menu { position: relative; }
+.hbm-menu summary { cursor: pointer; list-style: none; min-height: 2.75rem; display: inline-flex; align-items: center; padding-inline: var(--icl-space-3); font-weight: 650; border: 2px solid var(--icl-fg); border-radius: var(--icl-radius-s); }
+.hbm-menu summary::-webkit-details-marker { display: none; }
+.hbm-menu ul { position: absolute; right: 0; top: 100%; z-index: 5; min-width: 14rem; margin: var(--icl-space-2) 0 0; padding: var(--icl-space-2); list-style: none; background: var(--icl-surface); border: 2px solid var(--icl-fg); border-radius: var(--icl-radius-s); }
+.hbm-menu li a { display: block; padding: var(--icl-space-3); color: var(--icl-fg); text-decoration: none; font-weight: 560; }
+.hbm-menu li a:hover, .hbm-menu li a[aria-current] { text-decoration: underline; }
+@media (min-width: 40rem) { .hbm-menu { display: none; } }
+
+/* Hero: the words on the left, the pictures on the right. */
+.icl-hero--app a { color: var(--app-on-gradient); }
+.icl-hero--app .icl-button { background: var(--app-primary); color: var(--app-on-primary); border-color: var(--app-on-gradient); border-width: 3px; box-shadow: 0.25rem 0.25rem 0 var(--app-on-gradient); }
+.icl-hero--app .icl-button:hover { text-decoration: underline; }
+.icl-hero--app .icl-button:active { transform: translate(0.25rem, 0.25rem); box-shadow: none; }
+.icl-hero--app h1 { max-width: 12ch; }
+.hbm-tagline { margin: 0 0 var(--icl-space-3); font-size: var(--icl-step-2); font-weight: 750; line-height: 1.25; max-width: 24ch; }
+.icl-hero--app .icl-lead { max-width: 46ch; }
+.icl-hero__icon { border: 3px solid var(--app-on-gradient); box-shadow: 0.25rem 0.25rem 0 var(--app-on-gradient); }
+@media (min-width: 52rem) { .icl-hero--app .icl-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.icl-hero--app .icl-hero__grid > div { min-width: 0; }
+
+/* A button that does nothing yet, because the app is not in the store: no link, a dashed outline and the words. */
+.hbm-soon { display: inline-flex; flex-direction: column; align-items: flex-start; min-height: 2.75rem; justify-content: center; padding: var(--icl-space-2) var(--icl-space-5); border: 3px dashed currentColor; border-radius: 999px; font-weight: 680; line-height: 1.3; }
+.hbm-soon small { font-size: var(--icl-step--1); font-weight: 560; }
+
+/* The pictures of the hero: the iPad picture, with the iPhone picture in front of it at the bottom right. */
+.hbm-shots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; padding-bottom: var(--icl-space-5); }
+.hbm-tablet { grid-column: 1 / 10; grid-row: 1; margin: 0; padding: 0.5rem; background: #111111; border-radius: 1.5rem; box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); }
+.hbm-tablet img { display: block; width: 100%; height: auto; border-radius: 1rem; }
+.hbm-shots .icl-device { grid-column: 9 / 13; grid-row: 1; width: 100%; box-sizing: border-box; transform: translateY(var(--icl-space-5)); }
+.icl-device img { height: auto; }
+
+/* Cards: the features and the places to play. Six features make two rows of three on a wide screen. */
+.icl-points { gap: var(--icl-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.icl-points li, .hbm-platforms li { padding: var(--icl-space-4) var(--icl-space-5); background: var(--icl-surface); border: 3px solid var(--icl-fg); border-radius: var(--icl-radius-m); box-shadow: 0.35rem 0.35rem 0 var(--icl-fg); }
+.hbm-platforms { display: grid; gap: var(--icl-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.hbm-platforms li { display: flex; flex-direction: column; align-items: flex-start; }
+.hbm-platforms h3 { margin-bottom: var(--icl-space-2); }
+.hbm-platforms p { color: var(--icl-fg-muted); }
+.hbm-platforms .icl-button, .hbm-platforms .hbm-soon { margin-top: auto; }
+
+/* The screenshot gallery: iPhone pictures with their captions, in one, two or three columns, so six make full rows. */
+.hbm-gallery { display: grid; gap: var(--icl-space-7) var(--icl-space-5); grid-template-columns: minmax(0, 1fr); align-items: start; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 34rem) { .hbm-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 52rem) { .hbm-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hbm-gallery figure { margin: 0; justify-self: center; }
+.hbm-gallery .icl-device { width: min(100%, 14rem); margin-inline: auto; }
+.hbm-gallery figcaption { max-width: 14rem; margin: var(--icl-space-3) auto 0; font-weight: 650; text-align: center; }
+
+/* Privacy and Support: Markdown inside .icl-prose. */
+.icl-prose h1::after { content: ""; display: block; width: 4rem; height: 0.4rem; margin-top: var(--icl-space-4); background: var(--app-accent); }
+.icl-prose h2 { margin-top: var(--icl-space-7); }
+.icl-prose h3 { margin-top: var(--icl-space-5); }
+.icl-prose ul, .icl-prose ol { padding-left: 1.25rem; }
+.icl-prose li { margin-bottom: var(--icl-space-2); }
+.icl-prose blockquote { margin: var(--icl-space-5) 0; padding: var(--icl-space-3) var(--icl-space-5); background: var(--app-tint); border-left: 0.4rem solid var(--app-accent); }
+.icl-prose blockquote p { margin: 0; }
+.icl-prose a { overflow-wrap: anywhere; }
+
+/* The row of links above the company footer */
+.hbm-more { padding-block: var(--icl-space-6); border-top: 1px solid var(--icl-border); font-size: var(--icl-step--1); }
+.hbm-more p { margin: 0 0 var(--icl-space-3); color: var(--icl-fg-muted); }
+.hbm-more ul { display: flex; flex-wrap: wrap; gap: var(--icl-space-1) var(--icl-space-5); margin: 0; padding: 0; list-style: none; }
+.hbm-more a { display: inline-block; padding: var(--icl-space-2) 0; }

@@ -1,0 +1,84 @@
+name: Game Center
+
+# Makes the Game Center leaderboard in App Store Connect the same as apps/game/ios/game-center/leaderboards.json
+# (tools/game-center/sync_app_store_connect.py, docs/ios.md). Run by hand only:
+#
+#   gh workflow run game-center.yml                  says what would change, and changes nothing
+#   gh workflow run game-center.yml -f apply=true    the same, then waits for the owner in the `release` environment and
+#                                                    makes the changes (from develop only)
+#
+# It never deletes or archives, never changes an identifier, and never adds a leaderboard to a version of the app or
+# sends one for review: those are the owner's, in App Store Connect.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Make the changes, once the owner approves. Off says what would change and changes nothing.
+        type: boolean
+        default: false
+
+permissions: {}
+
+# One run at a time, and none cut short: a run that is making changes must finish.
+concurrency:
+  group: game-center
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Say what would change
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      changes: ${{ steps.plan.outputs.changes }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No secret is in the environment of this step.
+      - name: Check the script and the file
+        run: |
+          python3 tools/game-center/sync_app_store_connect.py --self-test
+          python3 tools/game-center/sync_app_store_connect.py --validate
+
+      # The key is read, and nothing is written: without --apply the script only asks Apple what is there.
+      - name: Compare App Store Connect with the file
+        id: plan
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: >-
+          python3 tools/game-center/sync_app_store_connect.py
+          --summary "$GITHUB_STEP_SUMMARY" --output "$GITHUB_OUTPUT"
+
+  apply:
+    name: Make the changes
+    # Only when asked, only from develop, only when there is something to change, and only after the owner approves the
+    # environment.
+    if: inputs.apply && github.ref == 'refs/heads/develop' && needs.plan.outputs.changes != '0'
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Make App Store Connect the same as the file
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: >-
+          python3 tools/game-center/sync_app_store_connect.py --apply
+          --summary "$GITHUB_STEP_SUMMARY"

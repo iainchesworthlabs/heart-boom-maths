@@ -1,0 +1,12 @@
+{
+  "leaderboards": [
+    {
+      "id": "com.iainchesworthlabs.heartboommaths.leaderboard.highscore",
+      "referenceName": "Best score",
+      "scoreFormat": "INTEGER",
+      "sort": "DESC",
+      "submission": "BEST_SCORE",
+      "en": { "name": "Best score" }
+    }
+  ]
+}

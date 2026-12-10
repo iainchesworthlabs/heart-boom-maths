@@ -162,6 +162,54 @@ TEST_CASE("A damaged save is moved aside and the game starts on defaults", "[int
     CHECK(read_file(path + QStringLiteral(".bad")) == "{ this is not json");
 }
 
+TEST_CASE("A damaged save that cannot be moved aside is never overwritten", "[integration][file_store]")
+{
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    const QString path = QDir(directory.path()).filePath(QStringLiteral("save.json"));
+    write_file(path, "{ this is not json");
+    // A folder holds the .bad name, so the damaged file cannot be moved there, while save.json could still be written.
+    REQUIRE(QDir().mkpath(path + QStringLiteral(".bad/occupied")));
+
+    FileRig rig(directory.path());
+    CHECK(rig.controller.save_blocked());
+    CHECK(rig.controller.wallet() == 0);
+
+    rig.controller.setMusicEnabled(false);
+    rig.controller.startGame();
+    rig.controller.answer(rig.controller.session_view().question.correct_tile);
+    rig.controller.pause();
+    rig.controller.on_application_state(false);
+    rig.controller.quit();
+
+    CHECK(read_file(path) == "{ this is not json");
+}
+
+TEST_CASE("A damaged save with nothing to move it aside is never overwritten", "[integration][file_store]")
+{
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    FileSaveStore store(directory.path());
+    write_file(store.file_path(), "{ this is not json");
+
+    ManualClock clock;
+    RecordingAudio audio;
+    RecordingScores scores;
+    RecordingLinks links;
+    GameServices services;
+    services.store = &store; // no quarantine
+    services.audio = &audio;
+    services.scores = &scores;
+    services.links = &links;
+    services.clock = &clock;
+    GameController controller(services, GameOptions{});
+    CHECK(controller.save_blocked());
+
+    controller.setMusicEnabled(false);
+    controller.on_application_state(false);
+    CHECK(read_file(store.file_path()) == "{ this is not json");
+}
+
 TEST_CASE("A save from a newer version is never overwritten", "[integration][file_store]")
 {
     QTemporaryDir directory;

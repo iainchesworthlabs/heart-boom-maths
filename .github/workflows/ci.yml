@@ -111,7 +111,8 @@ jobs:
           fi
 
   # The rules in CLAUDE.md that no compiler enforces: the core includes only the C++ standard library, and the game opens
-  # a URL in one place. Python only, so it runs on every pull request, drafts included, in a few seconds.
+  # a URL in one place; the writing rules of the public copy; and the wiring of the site's publication. Python only, so
+  # it runs on every pull request, drafts included, in a few seconds.
   project-rules:
     name: Project rules
     needs: plan
@@ -140,6 +141,12 @@ jobs:
         run: |
           python3 tools/ci/check_presets_tracy.py --self-test
           python3 tools/ci/check_presets_tracy.py
+      - name: The public copy keeps the writing rules
+        run: |
+          python3 tools/ci/check_ste.py --self-test
+          python3 tools/ci/check_ste.py
+      - name: The site is published the shared way, and the Game Center sync works
+        run: python3 -m unittest discover -s tools/tests -v
 
   build-fast:
     name: Build (fast)

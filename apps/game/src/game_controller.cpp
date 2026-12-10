@@ -117,9 +117,10 @@ GameController::GameController(GameServices services, GameOptions options, QObje
     case LoadStatus::DAMAGED:
         // Moved aside before any save, which would replace it. Defaults run this session.
         qCWarning(lc_game) << "The save file is damaged; keeping it as save.json.bad and starting on defaults";
-        if (m_Services.quarantine != nullptr && !m_Services.quarantine->set_damaged_aside())
+        if (m_Services.quarantine == nullptr || !m_Services.quarantine->set_damaged_aside())
         {
-            qCWarning(lc_game) << "The damaged save could not be moved aside";
+            qCWarning(lc_game) << "The damaged save could not be moved aside; not saving";
+            m_SaveBlocked = true;
         }
         break;
     case LoadStatus::NEWER:
@@ -537,7 +538,7 @@ void GameController::requestCloudSync(bool enabled)
         }
         return;
     }
-    // A save that came from a newer build is never written, so a switch could not be kept.
+    // While saving is blocked nothing is written, so a switch could not be kept.
     if (!m_Save.device.cloud_sync && !m_SaveBlocked)
     {
         begin_gate(GatePurpose::CloudSync);
@@ -993,6 +994,11 @@ void GameController::save_now()
 {
     HBM_ZONE("controller.save_now");
     record_session_in_save();
+    // The manager refuses to replace a newer file by itself, but not a damaged one that could not be moved aside.
+    if (m_SaveBlocked)
+    {
+        return;
+    }
     const SaveOutcome outcome = m_SaveManager.save(m_Save);
     switch (outcome)
     {

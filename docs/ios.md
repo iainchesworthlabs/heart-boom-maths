@@ -102,10 +102,10 @@ The files are in `apps/game/ios/`, applied by `ios.cmake` to the game target.
 | `Assets.xcassets` | The launch colour and the app icon |
 | `verify_game_app.sh` | The check of the built bundle (see above) |
 
-The **app icon is a placeholder**. It is a flat heart with a fuse, drawn by `tools/assets/make_placeholder_icon.py` from a
-formula with no outside art, and the test `game.icon_placeholder` keeps the file equal to the script. The real icon has not
-been designed; a designer's 1024 x 1024 picture (no transparency) replaces `AppIcon-1024.png`, and the script and its test
-are then removed.
+The **app icon** is the heart bomb with its face on the yellow page. `tools/icons/make_icons.py` draws it from the game's
+own art and writes `AppIcon-1024.png` (1024 x 1024, no transparency), along with the Android and website icons. CI does
+not run the script, because it needs Python packages that CI does not install. After a change to the character, the
+colours or the script, run it and commit the files; `python3 tools/icons/make_icons.py --check` says whether they match.
 
 ## What the spike found
 
@@ -114,13 +114,8 @@ are then removed.
   QML and platform plugins are imported by Qt's own finalisation (`qmlimportscanner`, from the host kit).
 - **The game is GPL-3.0-or-later**, and Qt is available under the GPL, the LGPL and a commercial licence. The About screen
   already carries the Qt notice and the source address.
-- **The App Store question is open and is not decided here.** `DECISIONS.md` records it: with Qt linked statically, the
-  LGPL is a known problem on the App Store, and the GPL is reported to conflict with Apple's terms. The options recorded
-  there are a commercial Qt licence for the iOS build, or iOS after v1. What an App Store build needs from the owner is
-  written advice on the licence position (to be taken before any upload), and, if the answer is a commercial Qt licence,
-  the licence itself and the way it is applied to the iOS build alone. The CI compile of this page proves the game builds;
-  it says nothing about whether it may be distributed through the store. The release workflow can upload a build to
-  **TestFlight** (internal testers, not the store) before the question is settled; releasing to the App Store waits for it.
+- **The App Store licence question is resolved.** The project owner settled it outside the repository
+  ([Decisions](DECISIONS.md), 10 December 2026).
 
 ## Safe area and the privacy manifest
 
@@ -192,12 +187,34 @@ What `GameCenterScoreService` does:
   player: no alias, no friends, no avatar, no player identifier. If GameKit hands the handler a sign-in sheet, it is
   presented, which is possible only while the switch is on.
 
-### The leaderboard identifier
+### The leaderboard
 
-`GAME_CENTER_LEADERBOARD_ID` in `game_center_score_service.hpp` is the one place the identifier is written. It is a
-**placeholder** (`...highscore.placeholder`): no such leaderboard exists, so until the owner replaces it a submission
-fails at Apple's end and is logged and swallowed. A TestFlight build made with Game Center off (see above) never gets as
-far as a submission.
+There is one: **Best score**, `com.iainchesworthlabs.heartboommaths.leaderboard.highscore`, a whole number, highest
+first, keeping each player's best score. `apps/game/ios/game-center/leaderboards.json` is the record of it, and
+`GAME_CENTER_LEADERBOARD_ID` in `game_center_score_service.hpp` names the same identifier (a test compares them). An
+identifier can never be changed once it is in App Store Connect.
+
+`tools/game-center/sync_app_store_connect.py` makes App Store Connect match the file, with the organisation's API key
+(`APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID`, `APPSTORE_API_PRIVATE_KEY`). It turns Game Center on for the app if it
+is off, creates the leaderboard and its English name, and changes what differs. It never deletes. Without `--apply` it
+only says what it would do, and `--self-test` runs its tests against a stand-in for Apple. It has not been run against
+App Store Connect yet.
+
+Until the leaderboard exists, a submission fails at Apple's end and is logged and swallowed.
+
+What the owner does, once, after the workflow is on `develop`:
+
+1. `gh workflow run game-center.yml`, and read the summary of the run: it should create one leaderboard and its name.
+2. `gh workflow run game-center.yml -f apply=true`, and approve the `release` environment.
+3. In App Store Connect, open version 1.0 of the app, scroll to **Game Center**, tick it, and add the leaderboard
+   **Best score** to the version
+   ([Apple](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-an-app-version-for-game-center)).
+4. In the Game Center section, select the leaderboard, **Add for Review**, and add it to the **same draft submission** as
+   version 1.0. Apple asks for this for an app's first Game Center component
+   ([Apple](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-game-center-components)).
+   Once submitted, a leaderboard cannot be deleted.
+5. On a TestFlight build, turn Game Center on, finish a game and find the score in the Apple Games app. The game shows no
+   leaderboard of its own.
 
 ## iCloud sync
 
@@ -334,10 +351,11 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
 | The Game Center rules: idle until the switch, handler installed once and only then, no send when signed out or restricted, a late answer ignored, the identifier passed through | Every desktop, in CI | `game.*` tests in `tests/test_game_center.cpp`, over a fake backend |
 | The Settings path: the gate must be passed before the service is enabled, and a finished game then sends one score | Every desktop, in CI | The same tests, with the real `GameController` |
 | `NullScoreService` elsewhere, the Settings row hidden | Every desktop, in CI | Existing controller and UI tests |
+| The leaderboard record, the identifier in the code, and the sync script (a dry run writes nothing, nothing is deleted) | Linux, in CI | `tools/tests/test_game_center_sync.py`, over a stand-in for App Store Connect |
 | The iCloud sync rules: no payload, a later version, an unreadable payload, a merge that is refused, a write the store does not take, a made-up player, and two devices settling on the same data (players, coins, a rename, a removal, top 10 entries) | Every desktop, in CI | `game.*` tests in `tests/test_cloud_sync.cpp`, over a fake store |
 | The sync in the controller: the gate to turn on, no gate to turn off, no store call of any kind while the switch is off, each trigger, an owed sync running at the next allowed moment, a name pending, the current player removed elsewhere, the coins of another device never booked as spent | Every desktop, in CI | `game.*` tests in `tests/test_cloud_controller.cpp` |
 | The Settings row of iCloud sync and its gate, at both size classes | Every desktop, in CI | `ui.*` tests in `tests/test_ui_cloud.cpp` |
-| The icon equals its script | Every desktop, in CI | `game.icon_placeholder` |
+| The icon files equal the drawing | By hand, not in CI | `python3 tools/icons/make_icons.py --check` |
 | The game compiles and links for a device against static Qt, and the bundle has the right keys, entitlement file, GameKit and none of the forbidden frameworks | A `macos-26` runner | `ios-game-build.yml` |
 | The sound rules: the clips loaded at start-up, volumes, looping, the session activated by the first sound, interruption and reset, a clip that fails to load | Every desktop, in CI | `game.*` tests in `tests/test_clip_audio.cpp`, over a fake host and fake players |
 | The sound files are in the executable, and AVFoundation is linked | A `macos-26` runner | `verify_game_app.sh` |
@@ -350,26 +368,22 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
 
 ## What remains for the owner
 
-1. **Decide the licence position** for the App Store ([Decisions](DECISIONS.md)), on written advice.
-2. The **Game Center capability** turned on for the App ID `com.iainchesworthlabs.heartboommaths` (Apple Developer
-   account, Identifiers), then the **App Store provisioning profile made again** from that App ID, and its base64 put
-   into the secret `IOS_PROVISIONING_PROFILE_BASE64`. Until then TestFlight builds are signed without the Game Center
-   entitlement (above) and Game Center sign-in does not work in them. The signing secrets and the variable
+1. The **Game Center capability** is done: the release log of 14 Nov shows the profile with the Game Center entitlement
+   on. If the profile is ever made again, keep the capability on the App ID. The signing secrets and the variable
    `SIGN_IOS_UPLOAD` are in [Releasing](releasing.md).
-3. The **leaderboard** (App Store Connect, the app, Game Center, Leaderboards: a single score, highest first, the best
-   score). Put its identifier into `GAME_CENTER_LEADERBOARD_ID`.
-4. The real **app icon** (a 1024 x 1024 picture, no transparency, replacing `AppIcon-1024.png`) and a **privacy policy
-   URL** for App Store Connect (the game collects nothing, and the page says so: [Compliance](COMPLIANCE.md)).
-5. For **iCloud sync**: turn the **iCloud capability with Key-value storage** on for the same App ID, make the App Store
+2. The **leaderboard**: create it with the workflow and add it to version 1.0 ([The leaderboard](#the-leaderboard)).
+3. A **privacy policy URL** for App Store Connect (the game collects nothing, and the page says so:
+   [Compliance](COMPLIANCE.md)).
+4. For **iCloud sync**: turn the **iCloud capability with Key-value storage** on for the same App ID, make the App Store
    profile again (one profile can hold Game Center and iCloud, so do both before making it) and set the secret again.
    Until then builds are signed without the entitlement and the Settings row is not offered. Then **review the App
    Privacy answers** in App Store Connect (see "Unconfirmed" above: the game keeps the players and the top 10 only in the
    family's own iCloud, which the developer cannot read) and the iCloud wording of the
-   [privacy policy](privacy-policy.md), and decide whether nicknames kept unencrypted in the key-value store (Apple's
+   [privacy policy](privacy.md), and decide whether nicknames kept unencrypted in the key-value store (Apple's
    page advises against sensitive data there) are acceptable. Run the **device tests** of the iCloud items in
    [Compliance](COMPLIANCE.md): two devices on one account, a child's account, iCloud signed out and iCloud Drive off, and a
    traffic capture with the switch on and off. Record the results there, and settle each "Unconfirmed" item above.
-6. **Device tests** from [Compliance](COMPLIANCE.md), with the results recorded there:
+5. **Device tests** from [Compliance](COMPLIANCE.md), with the results recorded there:
    - the app limit and Downtime on an iPhone with a child Apple Account: the game pauses, saves and resumes;
    - Game Center multiplayer and adding friends set to Don't Allow: a score is still sent, or not, as intended (the game
      treats only `GKErrorParentalControlsBlocked` as a restriction, which this test confirms or changes);
@@ -377,7 +391,8 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
      and with the switch on only Game Center's own traffic appears;
    - how a child's account appears on a global leaderboard, before score submission is turned on;
    - what the sign-in sheet looks like when the switch is turned on while signed out.
-7. The **age rating**, privacy, Game Center and iCloud answers in App Store Connect.
+6. The **age rating** (Made for Kids, ages 6 to 8), privacy, Game Center and iCloud answers in App Store Connect
+   ([App Store draft](store/app-store.md)).
 
 ## Things the first macOS run may show
 

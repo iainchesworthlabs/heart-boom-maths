@@ -32,7 +32,7 @@ constexpr int SHORT_HOLD_MS = 40;
 constexpr int PAST_HOLD_MS = 160;
 constexpr std::uint64_t SEED = 20261114;
 
-constexpr const char* PRIVACY_URL = "https://iainchesworthlabs.github.io/heart-boom-maths/privacy-policy/";
+constexpr const char* PRIVACY_URL = "https://iainchesworthlabs.com/heart-boom-maths/privacy/";
 
 /// The text of a save that holds a full top 10, 100 points down to 10.
 std::string full_list_save()

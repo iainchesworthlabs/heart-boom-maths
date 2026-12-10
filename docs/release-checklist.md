@@ -8,7 +8,7 @@ Done by hand before each release, and in full before `v1.0.0`. The rules behind 
 - [ ] Replays and `tuning.json` are consistent: no replay changed without a deliberate rule or tuning change.
 - [ ] The notices file builds, and every dependency has a licence file.
 - [ ] The version in `CMakeLists.txt` and `vcpkg.json` matches the tag, and the changelog section exists (see [Releasing](releasing.md)).
-- [ ] Store text matches the app: every statement in the [App Store](store/app-store.md) and [Google Play](store/google-play.md) drafts and in the [privacy policy](privacy-policy.md) is still true of this build.
+- [ ] Store text matches the app: every statement in the [App Store](store/app-store.md) and [Google Play](store/google-play.md) drafts and in the [privacy policy](privacy.md) is still true of this build.
 - [ ] The privacy policy page is live at the address the About screen opens, and the address in each store listing is the same.
 
 ## 2. Device tests
@@ -38,7 +38,9 @@ Run on real devices, with the release build and no debugger. Compare with the [C
 - [ ] Every link on About opens only after the gate is passed, and does nothing when it is failed. A wrong answer deals a new number.
 - [ ] The Game Center switch cannot be turned on without the gate.
 - [ ] No other control in the app opens a web address. (CI counts the calls; this is the by-hand check.)
-- [ ] The gate form is checked against the current Apple and Google rules for children's apps (risk in [Decisions](DECISIONS.md)).
+- [ ] The gate form is checked against the current Apple and Google rules for children's apps ([Compliance](COMPLIANCE.md#apple-kids-category)).
+- [ ] With Game Center on, neither GameKit's welcome banner nor its sign-in sheet leads out of the game without the gate.
+- [ ] A TestFlight build sends a score, and it shows on the **Best score** leaderboard.
 
 ### Saved data
 
@@ -81,24 +83,30 @@ The owner holds every secret. No one who works in the repository reads, prints o
 Nothing here is automated, and nothing is filed from the repository.
 
 - [ ] Store names are checked in both stores and in the trademark registers, before the name is reserved.
-- [ ] Apple: App Information, age rating, App Privacy, export compliance, Kids Category decision, review notes, screenshots, build selected ([App Store draft](store/app-store.md)).
+- [ ] Apple: App Information, age rating, App Privacy, export compliance, review notes, screenshots, build selected ([App Store draft](store/app-store.md)).
+- [ ] Apple, Kids Category: in the age rating, **Made for Kids**, ages 6 to 8. It cannot be undone after approval. Apple Vision Pro is off under Pricing and Availability.
+- [ ] Apple, Kids Category rules re-read ([Compliance](COMPLIANCE.md#apple-kids-category)), and each row marked "Not yet" there is done.
+- [ ] Game Center: the leaderboard is created, Game Center is ticked on version 1.0 with the leaderboard added, and the leaderboard is in the same submission as the version ([steps](ios.md#the-leaderboard)).
+- [ ] The privacy policy has no draft note and no open item, and it and the support page are live.
 - [ ] Google: store listing, content rating, target audience, Data safety, app access, ads declaration, internal testing then production ([Google Play draft](store/google-play.md)).
 - [ ] Both stores' children's rules are re-read on the day, and the "verify" lines in the drafts are resolved.
 - [ ] Australian Children's Online Privacy Code: re-read once registered and confirm the game's scope (due 10 December 2026, see [Compliance](COMPLIANCE.md)).
 
 ## 5. Decisions only the owner can make
 
-- [ ] Qt on the App Store under GPL-3.0-or-later: get written advice. Options are a commercial Qt licence for the iOS build, or iOS after v1 ([Decisions](DECISIONS.md), open risks).
-- [ ] Whether to enter the Apple Kids Category, and the age band and Google target age groups to declare.
-- [ ] Whether Game Center ships at this age rating. If not, `NullScoreService` everywhere.
+- [x] Qt on the App Store under GPL-3.0-or-later: resolved outside the repository ([Decisions](DECISIONS.md), 10 December 2026).
+- [x] The Apple Kids Category, age band 6 to 8 ([Decisions](DECISIONS.md), 10 December 2026).
+- [x] Game Center ships in v1.0 (the same decision).
+- [ ] The Google target age groups to declare, and whether "5 to 12" stays in the public copy.
+- [ ] Whether to add a contact address to the About screen, and to make the parental gate harder ([Compliance](COMPLIANCE.md#apple-kids-category)).
 - [ ] The final name, once checked.
 - [ ] Price, store accounts and fees, and the public contact details and trader status each store asks for.
-- [ ] The privacy contact email, the effective date, the web host for the browser build, and the final privacy page address.
-- [ ] Whether the privacy page must go live before the first final release. The docs site deploys on a push to `main`, and `main` moves only on a final release tag ([Releasing](releasing.md)).
+- [ ] The privacy contact email and the effective date.
+- [ ] The site is set up ([Setting it up](ci.md#setting-it-up)), and the privacy and support pages are live before the store listing is sent. A final release publishes them; before the first one, the branch `site` is created by hand.
 - [ ] Tagging `v1.0.0`.
 
 ## 6. After the tag
 
 - [ ] Verify the downloads as described in [Releasing](releasing.md).
-- [ ] The docs site shows the privacy page at the address the app opens.
+- [ ] The site shows the privacy page at the address the app opens, and the web version at `/heart-boom-maths/app/` is the new release.
 - [ ] Install the store build on a clean device and run section 2's no-traffic and gate checks once more.

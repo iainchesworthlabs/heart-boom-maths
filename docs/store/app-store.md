@@ -1,55 +1,190 @@
 # App Store listing (draft)
 
-> **Draft text for the owner's review.** Nothing here has been filed or submitted. Every line marked "verify" must be checked against Apple's current text on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply; the steps are in the [release checklist](../release-checklist.md). Character limits are those known when this was written (verify).
+> **Nothing here has been filed or submitted.** The app record exists in App Store Connect and builds have been uploaded to TestFlight. Every line marked "verify" must be checked against Apple's current text on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply; the steps are in the [release checklist](../release-checklist.md).
+
+Each block that follows a `store-field` comment is text to paste into App Store Connect. It is written to the [writing style](../writing-style.md). `python3 tools/ci/check_ste.py` checks the words and the limits, and `--counts` prints the length of each field. Do not paste a block that still holds an `[OPEN: ...]` marker.
+
+## Settle before pasting
+
+1. **Create the Game Center leaderboard and add it to version 1.0** ([steps](../ios.md#the-leaderboard)). The description and the review notes say that it works.
+2. **iCloud sync is not yet proved in a signed build.** The profile used for the TestFlight build of 14 Nov had no iCloud entitlement, and the profile secret was replaced afterwards. If the release build shows no iCloud sync switch, delete the iCloud sync parts of the description (replace them as shown there), the review notes and [the landing page](../site/landing.md).
+3. **The privacy policy is still a draft.** It says so, and it has two open items (the effective date, and how to delete the iCloud copy). Apple rejects placeholder text and wants working addresses (guideline 2.1(a)). Settle both items and remove the draft note.
+4. **The addresses are not live.** See [URLs](#urls-and-other-fields). The About screen of the app must open the same privacy address.
+5. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
 
 ## Name
 
-| Candidate | Length | Note |
-|---|---|---|
-| Heart Boom Maths | 16 | The chosen name. Availability in both stores and in the trademark registers is **unchecked and is a human task** (an earlier name was taken) |
-| Heart Boom Math | 15 | United States spelling, if the listing is localised for that store |
-| Heart Boom Sums | 15 | Fallback if the first is unavailable |
-
-The name limit is 30 characters (verify). The name under the icon comes from `HEART_BOOM_MATHS_DISPLAY_NAME`.
-
-## Subtitle (limit 30)
-
-`Quick sums against the clock` (28)
-
-## Promotional text (limit 170)
-
-`Answer ten number sentences a level before the heart bomb pops into stars. Short levels, no ads, no accounts, and nothing leaves your device.` (verify the count when pasting)
-
-## Description (limit 4,000)
-
+<!-- store-field: name -->
 ```text
-Heart Boom Maths is a quick mental-arithmetic game for children from 5 to 12.
-
-A heart-shaped bomb is ticking. Answer the number sentence before it pops into a burst of stars! Each level has ten questions. Tap the right answer from four tiles. Right answers add time and points, a run of right answers builds a multiplier, and a wrong answer costs a few seconds, so think fast and think well.
-
-- 12 levels that grow from adding small numbers to adding and taking away numbers up to 1,000, with missing-number and longer sums along the way
-- Endless mode once every level is cleared
-- Earn coins and spend them on hints that remove two wrong answers
-- A top 10 of the best scores, kept on the device
-- Short levels, about a minute each, with no daily rewards and no pressure to keep playing
-- Sound and music can be switched off, every sound has a matching picture, and colour is never the only clue
-
-No ads. No purchases. No accounts. No analytics. The game makes no network requests of its own, and names typed in the game never leave the device.
-
-Heart Boom Maths is free software, made by Iain Chesworth Labs. Its source code is at github.com/iainchesworthlabs/heart-boom-maths.
+Heart Boom Maths
 ```
 
-Owner to decide: price (the text assumes a free app) and whether to add the Game Center sentence below. Add it only if score submission ships and is allowed at the chosen age rating:
+| Candidate | Note |
+|---|---|
+| Heart Boom Maths | The chosen name. Availability in the trademark registers is **unchecked and is a human task** (an earlier name was taken) |
+| Heart Boom Math | United States spelling, if the listing is localised for that store |
+| Heart Boom Sums | Fallback if the first is unavailable |
 
+The name under the icon comes from `HEART_BOOM_MATHS_DISPLAY_NAME`.
+
+## Subtitle
+
+<!-- store-field: subtitle -->
 ```text
-On iPhone and iPad, a grown-up can switch on an optional Game Center leaderboard in Settings. It is off by default and sends one number, the score.
+Add and subtract with a timer
 ```
 
-## Keywords (limit 100)
+## Promotional text
 
-`maths,math,sums,mental,arithmetic,addition,subtraction,kids,children,number,quiz,brain,practice` (verify the count)
+<!-- store-field: promotional-text -->
+```text
+Answer the sum before the heart bomb pops into stars. A free maths game for children, with 12 levels and endless mode. No ads, no purchases and no accounts.
+```
 
-Do not repeat the app name or the category in the keywords.
+## Description
+
+<!-- store-field: description -->
+```text
+Heart Boom Maths is a free mental arithmetic game for children. Add and subtract against a timer. If the time gets to zero, the heart bomb pops into a burst of stars.
+
+HOW TO PLAY
+
+1. Read the sum, for example 8 + ? = 13.
+2. Tap the correct answer. There are 4 answers.
+3. Answer 10 sums to complete the level.
+
+A correct answer gives you points and a coin, and it adds time. A wrong answer removes 3 seconds, and the game shows you the correct answer.
+
+THE GAME
+
+- 12 levels. The first level adds numbers up to 5. The last level uses numbers up to 1,000.
+- Addition, subtraction, missing numbers, and sums with 3 or 4 numbers.
+- Endless mode after level 12.
+- More points for correct answers one after the other.
+- Hints. A hint costs 2 coins and removes 2 wrong answers. You get coins when you play. You cannot buy them.
+- As many as 4 players on one device, each with their own coins and best score.
+- A top 10 list of the best scores.
+- The game pauses and saves when you leave it.
+
+PLAY WITH THE SOUND OFF
+
+Each sound also has a picture on the screen. Colour is never the only signal. You can turn off the sound effects and the music.
+
+NO ADS AND NO PURCHASES
+
+The game has no ads, no purchases, no accounts, no chat, no analytics and no notifications. It has no server of its own. You can play without an internet connection. An adult must pass a parental gate before a link opens.
+
+GAME CENTER
+
+Game Center is optional, and it is off until an adult turns it on in Settings. The game then sends one number, the score, to the leaderboard Best score. Other players can see the Game Center nickname and the score there.
+
+ICLOUD SYNC
+
+The game saves names and scores on your device. An adult can turn on iCloud sync, which is off until then. It puts a copy of the players and the top 10 in your own iCloud account, so that your devices show the same data. We cannot see it.
+
+OPEN SOURCE
+
+You can read the source code of the game at github.com/iainchesworthlabs/heart-boom-maths.
+```
+
+If the release build has no iCloud sync, replace the `ICLOUD SYNC` heading and its paragraph with this:
+
+<!-- store-field: no-icloud-replacement -->
+```text
+YOUR DATA
+
+The game saves names and scores on your device.
+```
+
+## Keywords
+
+<!-- store-field: keywords -->
+```text
+math,sums,mental,arithmetic,addition,subtraction,number,quiz,school,practice,numeracy,brain,kids
+```
+
+The words of the name and subtitle are not repeated, because Apple searches those already (verify).
+
+## What's New (version 1.0)
+
+App Store Connect may not show this field for a first version (verify).
+
+<!-- store-field: whats-new -->
+```text
+This is the first version of Heart Boom Maths.
+
+- 12 levels of addition and subtraction, then endless mode.
+- Coins, hints and a top 10 list.
+- As many as 4 players on one device.
+```
+
+## Review notes
+
+<!-- store-field: review-notes -->
+```text
+No sign-in is necessary, and there is no demo account.
+
+Build number: [OPEN: the number of the build that you submit]
+
+KIDS CATEGORY
+
+The app is for the Kids Category, age band 6 to 8. It has no advertising, analytics or purchases. Each link out of the app is behind a parental gate.
+
+HOW TO PLAY
+
+1. Tap PLAY. Level 1 starts.
+2. Tap the correct answer. Answer 10 sums to complete the level.
+3. Tap the pause button to see RESUME and QUIT.
+4. On the title screen, tap the gear button to open Settings.
+
+PARENTAL GATE
+
+The screen ASK A GROWN-UP shows a number in words, for example "three hundred and forty-two". Type it in digits (342). Then tap OPEN, TURN ON or REMOVE.
+
+The gate protects these items:
+
+- The links "Privacy policy" and "Source code" on the ABOUT screen, which you open from Settings.
+- The Game Center switch in Settings.
+- The iCloud sync switch in Settings.
+- The REMOVE button on the WHO'S PLAYING screen. To open that screen, tap the player card on the title screen.
+
+NETWORK AND DATA
+
+The game makes no network requests of its own. It has no ads, analytics, crash reports, purchases, accounts, chat or notifications.
+
+GAME CENTER
+
+Game Center is off by default, behind the parental gate. When it is on, the game sends one number, the final score, to the leaderboard Best score. The identifier is com.iainchesworthlabs.heartboommaths.leaderboard.highscore. The game does not read the name, picture or friends of the player. It has no chat, challenges or multiplayer.
+
+The game does not show the leaderboard itself. To test it:
+
+1. Open Settings, turn on Game Center and pass the gate.
+2. Tap PLAY and answer some sums.
+3. Tap the pause button, then QUIT. The game sends the score.
+4. Open the Apple Games app to see the leaderboard.
+
+ICLOUD SYNC
+
+iCloud sync is off by default. It uses the iCloud key-value store of the Apple Account on the device, for the players and the top 10. We cannot access this data. The switch shows only when the device is signed in to iCloud.
+
+CONTENT
+
+The bomb is a cartoon heart. When the timer gets to zero, it pops into a burst of stars. No person or animal gets hurt.
+```
+
+## Screenshot captions
+
+One caption for each screen of the [shot list](#screenshots), in the same order.
+
+<!-- store-field: screenshot-captions -->
+```text
+1. Answer before the heart bomb pops.
+2. Correct answers in a row give more points.
+3. In the last 10 seconds, the timer turns red.
+4. The time that is left becomes points.
+5. Put your name in the top 10.
+6. Up to 4 players can use one device.
+```
 
 ## Categories
 
@@ -57,20 +192,20 @@ Do not repeat the app name or the category in the keywords.
 |---|---|---|
 | Primary | Games | Owner decides between Games and Education |
 | Secondary | Education | Owner decides |
-
-If the app enters the Kids Category, a Kids subcategory is also chosen.
+| Kids Category | Yes, age band 6 to 8 | Decided on 10 December 2026. Set in the age rating, not here ([Kids Category](#kids-category)) |
 
 ## URLs and other fields
 
 | Field | Value |
 |---|---|
-| Privacy policy URL | The published [privacy policy](../privacy-policy.md) page (address to confirm) |
-| Support URL | `https://github.com/iainchesworthlabs/heart-boom-maths/issues`, or an address the owner supplies |
-| Marketing URL | Optional. The repository page |
+| Privacy policy URL | `https://iainchesworthlabs.com/heart-boom-maths/privacy/` (the [privacy policy](../privacy.md); not live yet) |
+| Support URL | `https://iainchesworthlabs.com/heart-boom-maths/support/` (the [support page](../support.md); not live yet) |
+| Marketing URL | Optional. `https://iainchesworthlabs.com/heart-boom-maths/` (not live yet) |
 | Copyright line | Owner to supply (the repository files say "Iain Chesworth Labs contributors") |
-| Price | Owner to decide |
-| Trader status | Apple asks developers who sell in the European Union to declare whether they are a trader, and shows contact details publicly if so. Owner to decide and supply (verify) |
-| Review notes | Say there is no sign-in, so no demo account. Explain the parental gate (a number in words typed back as digits), that the game makes no network requests of its own, and that the Game Center switch is off by default. List the build number |
+| Price | Free |
+| Apple Vision Pro availability | Off (Pricing and Availability). Apple does not offer a Kids Category app on visionOS |
+| Game Center (on the version page) | Ticked, with the leaderboard added ([steps](../ios.md#the-leaderboard)) |
+| Trader status | Apple asks developers who distribute in the European Union to declare whether they are a trader, and shows contact details publicly if so. Owner to decide and supply (verify) |
 
 ## Age rating questionnaire
 
@@ -78,7 +213,7 @@ The goal is the lowest rating, 4+. Apple's questionnaire and rating levels chang
 
 | Topic | Answer | Why |
 |---|---|---|
-| Cartoon or fantasy violence | None | The bomb pops into a star burst. No character is harmed and nothing is shown that is frightening. **This is the answer most likely to be challenged**, so the review notes should describe the art. If Apple's questionnaire will not accept None, the 4+ target needs a decision from the owner and the designer |
+| Cartoon or fantasy violence | None | The bomb pops into a star burst. No character is harmed and nothing is shown that is frightening. **This is the answer most likely to be challenged**, so the review notes describe the art. If Apple's questionnaire will not accept None, the 4+ target needs a decision from the owner |
 | Realistic violence, weapons, blood | None | |
 | Sexual content or nudity, profanity, horror, mature or suggestive themes | None | |
 | Alcohol, tobacco, drugs | None | |
@@ -89,27 +224,26 @@ The goal is the lowest rating, 4+. Apple's questionnaire and rating levels chang
 | Advertising | None | |
 | In-app purchases | None | |
 | Parental controls or age assurance features inside the app | None | The game defers to Screen Time and the device |
+| Age Categories and Override | **Made for Kids**, ages 6 to 8 | The calculated rating must be 4+ or 9+ |
 
 ## App Privacy ("nutrition label")
 
-Answer **Data Not Collected**. The game has no analytics, advertising or accounts, and the app makes no network requests of its own, so no data is sent to the developer or to anyone else.
+Answer **Data Not Collected**. The game has no analytics, advertising or accounts, and the app makes no network requests of its own, so no data is sent to the developer.
 
-Check these two points (verify):
+Check these points (verify):
 
-- Game Center. The game sends a score to Apple's own service, only when a grown-up turns the switch on. Confirm with Apple's definition of "collect" that this need not be declared. If it must, the likely answer is Gameplay Content, not linked to the user, not used for tracking.
-- The status of the Game Center switch must match the release. If score submission is removed (`NullScoreService` everywhere), nothing to declare.
+- Game Center. The game sends a score to Apple's own service, only when an adult turns the switch on. Apple says that a developer does not declare data that Apple collects, but does declare data that the developer gets from Apple's services. App Store Connect shows the developer the top 100 scores with player names. The owner decides. The cautious answer is Gameplay Content, linked to the user, for app functionality, not used for tracking, and then `PrivacyInfo.xcprivacy` and `verify_game_app.sh` must say the same.
+- iCloud sync. The data stays in the person's own iCloud, where the developer cannot reach it, which on Apple's definition is not collected. Apple's page does not name iCloud, so the owner confirms this ([iOS](../ios.md)).
 
 Tracking: No. Required-reason APIs: confirm in the Xcode privacy report that the build, including Qt's own privacy manifest, lists no tracking domains (verify).
 
-## Kids Category and children's rules
+## Kids Category
 
-Entering the Kids Category is a separate decision (see [Compliance](../COMPLIANCE.md)). Points that apply if the owner enters it (verify against Apple's current Kids Category text):
+The owner decided on 10 December 2026: the app goes in the Kids Category, age band **6 to 8**. In App Store Connect it is App Information, Age Ratings, Age Categories and Override, **Made for Kids**. Apple says that this cannot be changed after App Review approves the app, and that every later update must follow the Kids Category rules.
 
-- An age band is chosen at submission (Apple offers bands such as 5 and under, 6 to 8 and 9 to 11). The game is for 5 to 12, so the owner decides which band to declare.
-- A parental gate in front of any link out, purchase or permission request. The game has one, on every link out and on the Game Center switch. Apple may judge the form too easy (risk in [Decisions](../DECISIONS.md)).
-- No third-party analytics or advertising. The game has none.
-- A privacy policy, linked from the listing and from the app.
-- Confirm whether Game Center is allowed in the Kids Category. If not, remove score submission.
+[Compliance](../COMPLIANCE.md#apple-kids-category) records the check of the app against guidelines 1.3 and 5.1.4, and what is still weak.
+
+The copy may now say that the app is for children (guideline 2.3.8). No block gives an age range, because the store shows the band. The game's spec and the public pages say 5 to 12, which does not match the band ([Decisions](../DECISIONS.md)).
 
 ## Export compliance
 
@@ -121,7 +255,7 @@ None. There is no store code, no ad code, no subscription and no way to buy coin
 
 ## Screenshots
 
-Boards are named only by identifier. Use a made-up nickname such as ACE in any top 10 shown, never a real name. Show a muted game at least once, to show the visual cues.
+Boards are named only by identifier. Use a made-up nickname such as ACE in any top 10 or player card shown, never a real name. Show a muted game at least once, to show the visual cues.
 
 | Order | Screen | Board |
 |---|---|---|
@@ -130,13 +264,13 @@ Boards are named only by identifier. Use a made-up nickname such as ACE in any t
 | 3 | The last ten seconds, the alert state | One of CP2 to CP5 or CP13 |
 | 4 | Level complete with the points breakdown | CP6 |
 | 5 | The top 10 | CP12 |
-| 6 | The title screen | CP1 |
+| 6 | WHO'S PLAYING, with four made-up players | None |
 
 The owner picks which of CP2 to CP5 and CP13 shows each play moment. The Settings screen (CP14) and the About screen (CP15) are not needed.
 
 | Device | Size to supply | Note |
 |---|---|---|
 | iPhone | The largest required size, currently 6.9 inch (verify the pixel size) | Portrait |
-| iPad | The 13 inch size, if iPad is supported (verify) | Use the regular layout, boards CP9 and CP10 |
+| iPad | The 13 inch size (the app supports iPad) (verify) | Use the regular layout, boards CP9 and CP10 |
 
 Screenshots come from the real app, not from the boards.

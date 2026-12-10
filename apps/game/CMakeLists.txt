@@ -354,11 +354,6 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
             COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/assets/make_placeholder_sounds.py" --check
                 --output-dir "${CMAKE_CURRENT_SOURCE_DIR}/audio")
         set_tests_properties(game.audio_placeholders PROPERTIES LABELS unit TIMEOUT 120)
-        # The placeholder icon of the iOS bundle, drawn by a script, is the picture the script draws.
-        add_test(NAME game.icon_placeholder
-            COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/assets/make_placeholder_icon.py" --check
-                --output "${CMAKE_CURRENT_SOURCE_DIR}/ios/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png")
-        set_tests_properties(game.icon_placeholder PROPERTIES LABELS unit TIMEOUT 120)
         # The halftone tiles are the pictures their script draws.
         add_test(NAME game.halftone_tiles
             COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/assets/make_halftone_tiles.py" --check)

@@ -25,7 +25,7 @@ Iain accepted all twelve proposals from the Implementation Plan. The PRD and the
 |---|---|
 | Gaps G1 to G8 | All eight accepted as suggested below. M0 writes each into the PRD and pins it with a test |
 | Repository layout | The organisation template's: `libs/core` for the rules and `apps/game` for the Qt and QML application, not the handover's five top-level folders |
-| What is published | Neutral documentation is committed and published through GitHub Pages. The design spec, boards and handover notes stay local in `private/`, which Git ignores |
+| What is published | Neutral documentation is committed and published through GitHub Pages. The design spec, boards and handover notes stay local in `private/`, which Git ignores. The publishing part was replaced on 10 Dec 2026 (Hosting, below) |
 
 ## Approved differences from the design boards (15 Nov 2026)
 
@@ -103,9 +103,41 @@ The owner reported that the questions felt less random than they should. The gen
 
 The rules are in `SPEC.md`, Question generation. Every golden replay is regenerated with the change.
 
+## Qt and GPL on the App Store (10 Dec 2026)
+
+The project owner reports that the question of shipping this GPL-3.0-or-later game, with Qt linked statically, on the App Store has been resolved outside the repository, and that it is fine. It no longer holds back the iOS release.
+
+## App icon and store screenshots (10 Dec 2026)
+
+The project owner chose the icon from three candidates: the smiling heart bomb on the game's yellow, drawn by `tools/icons/make_icons.py`. The App Store screenshots carry headline captions, whose words are in [the App Store listing](store/app-store.md).
+
 ## Earlier decisions (7 and 14 Nov)
 
 Alert is the last 10 s of the 60 and gives no extra time. Correct answers keep adding time during the alert. Coins survive the bomb. Wrong answers cost time with clear feedback. When the bomb goes off the game is over, and a new game starts at level 1. 12 levels, then endless mode. Four answer tiles on every level, and a hint removes two wrong ones (removing one is the alternative to playtest). Look is Comic Pop. Name is Heart Boom Maths (first chosen as Star Bomb, then changed because Star Boom was already taken). The bomb is a pink heart (option A on the design canvas) and the explosion is a star burst. The game-over card shows a best score, and a high score earns a typed name on a top 10 that stays on the device. Settings (sound, music) and About exist. Game Center is integrated on Apple devices and assumed allowed at this rating. Target age rating is the lowest in each store. Diamonds, characters and the bonus animal are parked. The ESP32-P4 handheld is v2.
+
+## Kids Category and Game Center (10 Dec 2026)
+
+The project owner made two release decisions.
+
+| Item | Decided |
+|---|---|
+| Apple Kids Category | The app goes in it, age band 6 to 8. Apple does not let this be undone once the app is approved. The check against Apple's rules, and its weak points, are in [Compliance](COMPLIANCE.md#apple-kids-category) |
+| Game Center | Ships in v1.0 with one leaderboard, **Best score**, `com.iainchesworthlabs.heartboommaths.leaderboard.highscore`: a whole number, highest first, the best score of each player. A workflow run by hand makes App Store Connect match the file in the repository ([iOS](ios.md#the-leaderboard)) |
+
+The game is still described as for ages 5 to 12, which is wider than the band of 6 to 8. Not changed, for the owner to settle: `SPEC.md`, `CLAUDE.md`, `README.md`, the privacy policy, the landing page (`index.md`, `site/landing.md`, `mkdocs.yml`), the "Ages 5 to 12" line of the company site kit (`tools/docs/site-kit`, which comes from the company site's repository), and the Google Play target age groups. The App Store text gives no age range.
+
+## Hosting (10 Dec 2026)
+
+The project owner asked for a product site for the game, with the playable web version on it, released on its own, the way
+the organisation's other apps do it.
+
+| Item | Decided |
+|---|---|
+| Address | `https://iainchesworthlabs.com/heart-boom-maths/`, with the privacy policy at `privacy/`, support at `support/` and the web version of the game at `app/`. `privacy/` and `support/` never move |
+| Host | The company site (S3 and CloudFront, `icl-site`). GitHub Pages is no longer used |
+| What is public | The landing, privacy and support pages. The developer documentation is read in the repository |
+| When it changes | The branch `site` is what is live. A final release moves it. A change to the pages alone goes to it between releases after the owner approves it. The web game therefore stays at the last final release ([Continuous integration](ci.md#the-site)) |
+| The web game's download | The module is stored gzipped and the page unpacks it, because CloudFront does not compress a file over 10 MB ([Browser build](web.md#size)) |
 
 ## Gaps found while writing this pack
 
@@ -129,12 +161,12 @@ Two small drawing gaps in the plan and canvas: the navigation diagram has no Gam
 | Risk | Response | Settled in |
 |---|---|---|
 | WebAssembly storage: the default file system is in memory, and the `QSettings` backend needs cookies and is limited to 5 MB | One `QSettings` key, proved in the web spike, with a small JavaScript storage bridge as the fallback | M2 |
-| Qt on the App Store under GPL-3.0-or-later: Qt for iOS links statically, LGPL is a known problem on the App Store, and GPL is reported to conflict with Apple's terms | Unresolved. Get written advice. Options: a commercial Qt licence for the iOS build, or iOS after v1. Not legal advice | M2, then a final check before M7 |
 | Cross-platform differences in the core | Integer-only state, the core's own PRNG, and the state hash compared on every platform in Tier 2 | M1, M3 |
-| Game Center on a child account: behaviour and how a child appears on global leaderboards are unverified | Switch off by default and behind the gate. If device tests are unsatisfactory, ship `NullScoreService` everywhere | M5 |
+| Game Center on a child account: behaviour and how a child appears on global leaderboards are unverified, and no Apple text says that it suits the Kids Category | Switch off by default and behind the gate. If device tests are unsatisfactory or App Review objects, ship `NullScoreService` everywhere | M5, M7 |
 | Screen-time signals: not yet confirmed that each limit moves the app out of the Active state | Device tests on child accounts. Add platform hooks if a case is missed | M5 |
 | Audio: Qt Multimedia on the web is unconfirmed, and no sound assets exist yet | Web spike. Assets are original or licensed and are listed in the notices | M2, M4 |
-| Parental gate form: Apple or Google may judge it too easy | Check current guidelines at M4 and adjust before M7 | M4, M7 |
+| Parental gate form: Apple or Google may judge it too easy. Checked against Apple's rules on 10 Dec 2026: the form matches Apple's own example, but a child who reads number words can pass | A harder task if App Review objects. Google's rules are still to check | M7 |
+| No contact address inside the app, which guideline 1.5 asks for | A line on the About screen, if the owner approves | M7 |
 | Store name: availability of "Heart Boom Maths" is unchecked, and an earlier name was taken | Search both stores and the trademark registers before reserving the name | Before M5 |
 | Parental controls on Windows and Linux are not researched | Research and record. The pause path already covers the general case | M5 |
 | Australian Children's Online Privacy Code: registration due by 10 Dec 2026 | Re-read the Code once registered and update the PRD | M7 |

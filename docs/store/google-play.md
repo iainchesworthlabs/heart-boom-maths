@@ -12,7 +12,7 @@ The candidates are the same as on the App Store: Heart Boom Maths, Heart Boom Ma
 
 ## Full description (limit 4,000)
 
-Use the description in the [App Store draft](app-store.md), without the Game Center paragraph: v1 on Android does not use Play Games Services.
+Use the description in the [App Store draft](app-store.md), with its `ICLOUD SYNC` section replaced by the `no-icloud-replacement` block and without its `GAME CENTER` section: v1 on Android has no iCloud sync and does not use Play Games Services.
 
 ## Category and tags
 
@@ -26,7 +26,7 @@ Use the description in the [App Store draft](app-store.md), without the Game Cen
 
 | Field | Value |
 |---|---|
-| Privacy policy URL | The published [privacy policy](../privacy-policy.md) page (address to confirm) |
+| Privacy policy URL | `https://iainchesworthlabs.com/heart-boom-maths/privacy/` (the [privacy policy](../privacy.md); not live yet) |
 | Email | Owner to supply. Play shows it publicly |
 | Website | Optional. The repository page |
 | Price | Owner to decide (the text assumes a free app) |

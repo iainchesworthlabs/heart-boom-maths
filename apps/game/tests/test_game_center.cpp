@@ -154,7 +154,7 @@ TEST_CASE("The service sends what it is given and does not filter repeats or dro
     CHECK(log->submitted[2].first == 700);
 }
 
-TEST_CASE("The leaderboard identifier is the one given, and a placeholder by default", "[unit][game_center]")
+TEST_CASE("The leaderboard identifier is the one given, and the game's own by default", "[unit][game_center]")
 {
     const auto log = std::make_shared<BackendLog>();
     GameCenterScoreService service(std::make_unique<FakeBackend>(log), "example.board");
@@ -164,7 +164,7 @@ TEST_CASE("The leaderboard identifier is the one given, and a placeholder by def
     REQUIRE(log->submitted.size() == 1);
     CHECK(log->submitted.front().second == "example.board");
 
-    CHECK(GAME_CENTER_LEADERBOARD_ID.contains("placeholder"));
+    CHECK(GAME_CENTER_LEADERBOARD_ID == "com.iainchesworthlabs.heartboommaths.leaderboard.highscore");
 }
 
 TEST_CASE("Turning the switch off ends submission, and a late answer does not undo it", "[unit][game_center]")

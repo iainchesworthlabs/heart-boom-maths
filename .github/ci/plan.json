@@ -1,11 +1,11 @@
 {
-  "docs": ["docs/**", "*.md", "mkdocs.yml", "LICENSE*", "changelog.d/**", "requirements/docs.txt"],
+  "docs": ["docs/**", "*.md", "mkdocs.yml", "LICENSE*", "changelog.d/**", "requirements/docs.txt", "tools/docs/**"],
   "no_build": [".github/PULL_REQUEST_TEMPLATE*", ".github/CODEOWNERS", ".github/dependabot.yml",
                ".github/rulesets/**", ".github/repo-settings.json", ".github/labels.json",
-               "REUSE.toml", ".editorconfig", "LICENSES/**",
+               "REUSE.toml", ".editorconfig", "LICENSES/**", "tools/tests/**",
                ".clang-tidy", "tools/static-analysis/**", "tools/static-analysis-baseline.json", "requirements/audit.txt"],
   "build": ["libs/**", "apps/**", "tests/**", "CMakeLists.txt", "CMakePresets.json", "vcpkg.json", "cmake/**",
             "tools/coverage-floors.json", "tools/preprocessor-*"],
   "gui": ["apps/game/**"],
-  "machinery": [".github/workflows/**", ".github/ci/**", ".github/toolchain-versions.json", "tools/ci/**"]
+  "machinery": [".github/workflows/**", ".github/actions/**", ".github/ci/**", ".github/toolchain-versions.json", "tools/ci/**"]
 }

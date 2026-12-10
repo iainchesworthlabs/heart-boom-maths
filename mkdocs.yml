@@ -1,38 +1,52 @@
-site_name: heart-boom-maths
-site_description: Cross-platform app and game for iOS, Android, WebAssembly and desktop
+site_name: Heart Boom Maths
+site_description: A free mental arithmetic game for children from 5 to 12 years old.
 repo_url: https://github.com/iainchesworthlabs/heart-boom-maths
+repo_name: iainchesworthlabs/heart-boom-maths
+# The one place that holds the site's address. The web version of the game is served under app/ of this address
+# (docs/web.md, "Hosting"). The privacy/ and support/ pages are printed in the store listing and the app opens
+# privacy/ (apps/game/src/external_links.hpp), so they never move.
+site_url: https://iainchesworthlabs.com/heart-boom-maths/
 docs_dir: docs
+# Not published. These are for the people who work on the game and stay in the repository only, where GitHub shows them.
+# A new developer page goes in this list. A new published page goes in tools/docs/site_paths.json and the paths of
+# .github/workflows/publish-site.yml.
+exclude_docs: |
+  COMPLIANCE.md
+  DECISIONS.md
+  MILESTONES.md
+  SPEC.md
+  adr/
+  android.md
+  architecture.md
+  audio.md
+  building.md
+  ci.md
+  game-architecture.md
+  haptics.md
+  ios.md
+  profiling.md
+  release-checklist.md
+  releasing.md
+  signing-key.asc
+  site/
+  store/
+  testing.md
+  ui-components.md
+  user-journeys.md
+  /web.md
+  writing-style.md
 strict: true
+validation:
+  anchors: warn
+hooks:
+  - tools/docs/site_shell_hook.py
 theme:
   name: material
-  features:
-    - navigation.sections
-    - content.code.copy
-nav:
-  - Home: index.md
-  - Building: building.md
-  - Android: android.md
-  - Architecture: architecture.md
-  - Game:
-      - Specification: SPEC.md
-      - Game architecture: game-architecture.md
-      - User journeys: user-journeys.md
-      - Decisions: DECISIONS.md
-      - Milestones: MILESTONES.md
-      - Compliance: COMPLIANCE.md
-      - Audio: audio.md
-      - Haptics: haptics.md
-      - iOS, Game Center and iCloud sync: ios.md
-      - Browser build: web.md
-  - Release:
-      - Privacy policy: privacy-policy.md
-      - Release checklist: release-checklist.md
-      - App Store listing: store/app-store.md
-      - Google Play listing: store/google-play.md
-  - Decision records:
-      - "0001 Test framework and JSON": adr/0001-test-framework-and-json.md
-  - UI components: ui-components.md
-  - Testing: testing.md
-  - Profiling: profiling.md
-  - Continuous integration: ci.md
-  - Releasing: releasing.md
+  custom_dir: tools/docs/theme  # the Heart Boom Maths pages (marketing.html); see tools/docs/site_shell_hook.py
+  font: false  # no web font: the site loads nothing from other sites
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+# The pages (marketing.html) carry their own links, so there is no menu to list them in.
