@@ -448,3 +448,26 @@ TEST_CASE("Two devices that were played apart settle on the same data, whatever 
         CHECK(two.a.shared.top10.size() == 2);
     }
 }
+
+TEST_CASE("Players and scores that break the format are never sent", "[unit][cloud_sync]")
+{
+    FakeCloudStore store;
+    SaveData local = make_device(DEVICE_A);
+    SECTION("to an empty cloud") {}
+    SECTION("joined with what the cloud has")
+    {
+        store.account->text = payload_of(make_device(DEVICE_B).shared);
+    }
+    const std::optional<std::string> cloud_before = store.account->text;
+    local.shared.players[0].name = "not a name";
+    local.shared.players[0].name_rev = 5; // newer than the cloud's, so a join keeps it
+    const SaveData before = local;
+
+    const Run run = sync(store, local);
+
+    CHECK(run.result.outcome == CloudSyncOutcome::REFUSED);
+    CHECK_FALSE(run.result.reason.empty());
+    CHECK(store.writes == 0);
+    CHECK(store.account->text == cloud_before);
+    CHECK(local == before);
+}

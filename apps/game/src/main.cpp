@@ -69,19 +69,6 @@ int argument_value(std::span<const std::string_view> arguments, std::string_view
     return 0;
 }
 
-/// Whether a scripted profiling run was asked of a build that can do one.
-constexpr bool wants_scripted_run(std::span<const std::string_view> arguments) noexcept
-{
-    if constexpr (profiling::ENABLED)
-    {
-        return has_argument(arguments, profiling::RUN_FLAG);
-    }
-    else
-    {
-        return false;
-    }
-}
-
 void wait_for_the_profiler(const profiling::Session& profiler, const profiling::StartupDecision& decision)
 {
     static_cast<void>(std::fputs("Tracy profiler started: connect a Tracy 0.14 profiler to 127.0.0.1:8086\n", stderr));
@@ -115,7 +102,11 @@ int main(int argc, char* argv[])
     const bool smoke_test = has_argument(arguments, "--smoke-test");
     // A scripted profiling run (profiling builds only) plays games that are nobody's: they must not reach the player's
     // save.
-    const bool scripted_run = wants_scripted_run(arguments);
+    bool scripted_run = false;
+    if constexpr (profiling::ENABLED)
+    {
+        scripted_run = has_argument(arguments, profiling::RUN_FLAG);
+    }
 
     // The profiler, if one is asked for, is the first thing started and the last stopped, so that it outlives every
     // thread that can be inside a zone. A build without Tracy has nothing to start, and this does nothing.
@@ -209,15 +200,15 @@ int main(int argc, char* argv[])
     {
         profiling::profile_window(*window);
     }
-    if (scripted_run)
+    if constexpr (profiling::ENABLED)
     {
-        if (window == nullptr || !profiling::start_profile_run(controller, *window, arguments))
+        if (scripted_run && (window == nullptr || !profiling::start_profile_run(controller, *window, arguments)))
         {
             static_cast<void>(std::fputs("--profile-run needs a profiling build and a window\n", stderr));
             return 2;
         }
     }
-    else if (std::ranges::find(arguments, profiling::RUN_FLAG) != arguments.end())
+    else if (has_argument(arguments, profiling::RUN_FLAG))
     {
         static_cast<void>(std::fputs(
             "--profile-run needs a profiling build: configure a profile preset (docs/profiling.md)\n", stderr));

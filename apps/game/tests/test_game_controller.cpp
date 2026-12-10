@@ -774,6 +774,7 @@ TEST_CASE("The settings save at once and reach the audio service", "[integration
     CHECK(spy.count() == 2);
 
     c.setSoundEnabled(false); // no change, no signal
+    c.setMusicEnabled(false);
     CHECK(spy.count() == 2);
 }
 
@@ -2837,4 +2838,76 @@ TEST_CASE("A score of 0 is never a new best, even for a player with no best at a
     CHECK_FALSE(rig.controller.new_best());
     CHECK_FALSE(rig.controller.name_entry_pending());
     CHECK(rig.controller.best_score() == 0);
+}
+
+TEST_CASE("A list full of removed players offers no new player", "[integration][controller][players]")
+{
+    // Removed players stay in the list, so it can fill up while only one is left to play.
+    Tuning roomy = Tuning::defaults();
+    roomy.max_players = static_cast<int>(MAX_SAVED_PLAYERS);
+    SaveData data;
+    for (std::uint64_t bits = 1; data.shared.players.size() < MAX_SAVED_PLAYERS; ++bits)
+    {
+        const std::string id = new_player_id(data.shared, bits);
+        REQUIRE(add_player(data.shared, id, roomy).has_value());
+        REQUIRE(remove_player(data.shared, id).has_value());
+    }
+    MemorySaveStore memory(*serialise(data));
+    Rig rig(memory);
+    GameController& c = rig.controller;
+    REQUIRE(c.players().size() == 1);
+
+    CHECK_FALSE(c.can_add_player());
+    CHECK(c.addPlayer().isEmpty());
+
+    CHECK(c.players().size() == 1);
+    CHECK(c.player_id() == QStringLiteral("first"));
+}
+
+TEST_CASE("A new player's id is drawn again when it is already taken", "[integration][controller][players]")
+{
+    // The counter at the front of an id stops at ffff, and from there only the random part tells two players apart.
+    SaveData data;
+    REQUIRE(add_player(data.shared, "ffff000000000001").has_value());
+    MemorySaveStore memory(*serialise(data));
+    Rig rig(memory);
+    GameController& c = rig.controller;
+
+    SECTION("a later draw that is free is used")
+    {
+        // The taken one twice, then another. The count lives in the lambda, which outlives this section.
+        rig.id_override = [draws = 0]() mutable { return static_cast<std::uint64_t>(++draws < 3 ? 1 : 2); };
+
+        CHECK(c.addPlayer() == QStringLiteral("ffff000000000002"));
+        CHECK(c.players().size() == 3);
+    }
+
+    SECTION("a source that only repeats the taken one adds nobody")
+    {
+        rig.id_override = [] { return std::uint64_t{1}; };
+
+        CHECK(c.addPlayer().isEmpty());
+        CHECK(c.players().size() == 2);
+        CHECK(c.player_id() == QStringLiteral("first"));
+    }
+}
+
+TEST_CASE("A run that was saved while it was being played continues on the pause screen", "[integration][controller]")
+{
+    GameSession playing(Tuning::defaults(), 20261114);
+    playing.start_game();
+    REQUIRE(playing.view().state == SessionState::PLAYING);
+    SaveData data;
+    data.device.run = playing.snapshot();
+    data.device.run_player = data.device.current_player;
+    MemorySaveStore memory(*serialise(data));
+    Rig rig(memory);
+    GameController& c = rig.controller;
+
+    REQUIRE(c.continueGame());
+
+    CHECK(c.state() == State::Paused);
+    const int left = c.ticks_left();
+    rig.play_for_ms(2000);
+    CHECK(c.ticks_left() == left); // nothing runs until the player says so
 }

@@ -3,9 +3,11 @@
 #include "fakes.hpp"
 #include "services/haptic_maps.hpp"
 #include "services/haptic_patterns.hpp"
+#include "services/qt_haptic_timer.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <QTest>
 #include <array>
 #include <cstdint>
 #include <set>
@@ -466,4 +468,40 @@ TEST_CASE("The web is asked for short patterns that navigator.vibrate takes", "[
         }
     }
     CHECK(web_vibration(HapticId::TAP)[0] < web_vibration(HapticId::BOOM)[0]);
+}
+
+// The application's timer, on a real event loop
+
+TEST_CASE("The application's haptic timer fires once, and not at all once stopped", "[integration][haptics]")
+{
+    QtHapticTimer timer(Qt::PreciseTimer);
+    int fired = 0;
+
+    timer.start(1, [&fired] { ++fired; });
+    REQUIRE(QTest::qWaitFor([&fired] { return fired > 0; }));
+    QTest::qWait(20);
+    CHECK(fired == 1);
+
+    timer.start(1, [&fired] { ++fired; });
+    timer.stop();
+    QTest::qWait(20);
+    CHECK(fired == 1);
+}
+
+TEST_CASE("The haptic timer's callback may start it again", "[integration][haptics]")
+{
+    QtHapticTimer timer(Qt::PreciseTimer);
+    int first = 0;
+    int second = 0;
+
+    timer.start(1,
+                [&]
+                {
+                    ++first;
+                    timer.start(1, [&second] { ++second; });
+                });
+
+    REQUIRE(QTest::qWaitFor([&second] { return second > 0; }));
+    CHECK(first == 1);
+    CHECK(second == 1);
 }

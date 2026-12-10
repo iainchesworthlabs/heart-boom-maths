@@ -231,3 +231,27 @@ TEST_CASE("The alert zone and the tick rate reach the screens as numbers", "[uni
     CHECK(rig.controller.alert_ticks() == 10 * 20);
     CHECK(rig.controller.alert_ticks() < rig.controller.ticks_total());
 }
+
+TEST_CASE("A feedback taken off its game drops the held look and stops watching", "[unit][feedback]")
+{
+    Held h;
+    const QSignalSpy game_changed(&h.feedback, &AnswerFeedback::gameChanged);
+    const QSignalSpy holds_changed(&h.feedback, &AnswerFeedback::holdTimesChanged);
+    // What it already has is not news.
+    h.feedback.set_game(&h.rig.controller);
+    h.feedback.set_right_hold_ms(SHORT_HOLD_MS);
+    h.feedback.set_wrong_hold_ms(SHORT_HOLD_MS);
+    h.feedback.set_boom_hold_ms(SHORT_HOLD_MS);
+    CHECK(game_changed.count() == 0);
+    CHECK(holds_changed.count() == 0);
+    h.rig.answer_wrong();
+    REQUIRE(h.feedback.active());
+
+    h.feedback.set_game(nullptr);
+
+    CHECK(game_changed.count() == 1);
+    CHECK(h.feedback.game() == nullptr);
+    CHECK_FALSE(h.feedback.active());
+    h.rig.answer_wrong();
+    CHECK_FALSE(h.feedback.active());
+}
