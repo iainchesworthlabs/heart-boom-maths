@@ -1083,11 +1083,9 @@ void GameController::remove_player_now(const std::string& id)
     }
     if (was_current)
     {
-        // Someone is always left: the last player cannot be removed. The empty id is never used for that reason.
-        if (!ensure_current_player(m_Save, std::string(), *m_Tuning))
-        {
-            qCWarning(lc_game) << "There is no current player and none could be made";
-        }
+        // Someone is always left, because the last player cannot be removed, so this cannot fail and the empty id is
+        // never used.
+        [[maybe_unused]] const auto current = ensure_current_player(m_Save, std::string(), *m_Tuning);
         take_current_player_into_session();
         refresh_view();
         emit topScoresChanged();
