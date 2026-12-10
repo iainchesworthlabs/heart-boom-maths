@@ -35,7 +35,7 @@ Item {
     readonly property var shownParts: holding ? feedback.parts : game.questionParts
     readonly property var shownTiles: holding ? feedback.tiles : game.tiles
     readonly property int shownRemoved: holding ? feedback.removedTiles : game.removedTiles
-    readonly property int shownQuestionNumber: holding ? feedback.questionNumber : game.questionNumber
+    readonly property int shownQuestionNumber: holding || boomed ? feedback.questionNumber : game.questionNumber
     // The number that landed in the slot, while a right answer is held.
     readonly property string slotValue: rightHeld && feedback.chosenTile >= 0 && feedback.chosenTile < feedback.tiles.length ? String(feedback.tiles[feedback.chosenTile]) : ""
 

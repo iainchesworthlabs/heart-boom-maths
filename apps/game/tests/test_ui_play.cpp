@@ -734,6 +734,39 @@ TEST_CASE("A run from level 1 to the bomb and back to level 1, through the scree
     CHECK(s.text_of("pointsValue") == "0");
 }
 
+TEST_CASE("The question counter stays on the question the bomb went off on", "[ui][play][boom]")
+{
+    const bool by_wrong_answer = GENERATE(false, true);
+    CAPTURE(by_wrong_answer);
+    Shell s(PHONE);
+    for (int i = 0; i < 7; ++i)
+    {
+        s.tap_right_and_wait();
+    }
+    REQUIRE(s.text_of("questionCount") == "8 / 10");
+
+    // A long hold, so a slow frame cannot clear the boom before the test reads it.
+    s.feedback->setProperty("boomHoldMs", 60000);
+    if (by_wrong_answer)
+    {
+        // So little time is left that the penalty for a wrong answer sets the bomb off.
+        s.rig.play_for_ms((s.rig.controller.seconds_left() - 1) * 1000);
+        s.h.settle();
+        REQUIRE(s.rig.controller.state() == State::Playing);
+        const int correct = s.rig.controller.session_view().question.correct_tile;
+        click(s.tile(correct == 0 ? 1 : 0));
+    }
+    else
+    {
+        s.rig.play_for_ms(61000);
+    }
+    s.h.settle();
+
+    REQUIRE(s.rig.controller.state() == State::GameOver);
+    CHECK(property_of(s.h.find("heartBomb"), "stateName").toString() == "boom");
+    CHECK(s.text_of("questionCount") == "8 / 10");
+}
+
 TEST_CASE("Winning level 12 offers KEEP GOING, and endless levels say so and show the time gained",
           "[ui][shell][endless]")
 {

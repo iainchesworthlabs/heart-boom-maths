@@ -1,0 +1,1 @@
+**The question counter no longer drops when the bomb goes off.** When the time ran out, the counter at the top of the play screen went back by one during the pop, for example from 8 / 10 to 7 / 10. It now stays on the question that was on screen.
