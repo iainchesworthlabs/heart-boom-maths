@@ -8,7 +8,7 @@ include(IclVcpkgRoot)
 icl_resolve_vcpkg("${CMAKE_CURRENT_SOURCE_DIR}" HEART_BOOM_MATHS)
 
 project(heart_boom_maths
-    VERSION 0.1.0
+    VERSION 1.0.0
     DESCRIPTION "Cross-platform app and game for iOS, Android, WebAssembly and desktop"
     HOMEPAGE_URL "https://github.com/iainchesworthlabs/heart-boom-maths"
     LANGUAGES CXX)
