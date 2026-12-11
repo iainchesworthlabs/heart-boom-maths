@@ -1,12 +1,12 @@
 name: Publish the site
 
-# Puts a change that touches only the site's pages live between releases, with an approval and without a release or the
-# application CI (docs/ci.md, "Publishing the site between releases"). The work is the shared publish-site.yml of
+# Puts a change that touches only the site's pages live between releases, without a release or the application
+# CI (docs/ci.md, "Publishing the site between releases"). The work is the shared publish-site.yml of
 # icl-common-infra, the same for every repository that has a site:
 #
 #   plan     lists the site files that `site` would change, in the job summary, and
-#   release  waits for the owner's approval of the environment `site-release`, then makes one commit on top of `site` that
-#            holds those files, and pushes it to `site`. docs.yml deploys on that push.
+#   release  makes one commit on top of `site` that holds those files, and pushes it to `site`. docs.yml deploys on that
+#            push. Its environment `site-release` has no required reviewer, so it does not wait.
 #
 # The site files are the ones in tools/docs/site_paths.json, and the `paths:` below are the same list (a test checks that).
 # A change to the game, the build files, the workflows or the changelog reaches `site` with a release, which moves `site`
@@ -37,7 +37,7 @@ on:
       - "tools/ci/test_check_ste.py"
   workflow_dispatch:
 
-# One publish at a time, in the order of the pushes. A run that waits for approval is not cancelled by a later one.
+# One publish at a time, in the order of the pushes. A later run waits for the one before it and does not cancel it.
 concurrency:
   group: publish-site
   cancel-in-progress: false
