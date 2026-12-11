@@ -11,15 +11,18 @@
 .hbm-menu li a:hover, .hbm-menu li a[aria-current] { text-decoration: underline; }
 @media (min-width: 40rem) { .hbm-menu { display: none; } }
 
-/* Hero: the words on the left, the pictures on the right. */
+/* Hero: the words on the left, the pictures on the right. The last section of the home page has the same colours. */
 .icl-hero--app a { color: var(--app-on-gradient); }
 .icl-hero--app .icl-button { background: var(--app-primary); color: var(--app-on-primary); border-color: var(--app-on-gradient); border-width: 3px; box-shadow: 0.25rem 0.25rem 0 var(--app-on-gradient); }
 .icl-hero--app .icl-button:hover { text-decoration: underline; }
 .icl-hero--app .icl-button:active { transform: translate(0.25rem, 0.25rem); box-shadow: none; }
-.icl-hero--app h1 { max-width: 12ch; }
-.hbm-tagline { margin: 0 0 var(--icl-space-3); font-size: var(--icl-step-2); font-weight: 750; line-height: 1.25; max-width: 24ch; }
-.icl-hero--app .icl-lead { max-width: 46ch; }
-.icl-hero__icon { border: 3px solid var(--app-on-gradient); box-shadow: 0.25rem 0.25rem 0 var(--app-on-gradient); }
+.icl-hero--app .icl-button.hbm-big { min-height: 3.5rem; padding-inline: var(--icl-space-6); font-size: var(--icl-step-1); }
+.icl-hero--app h1 { max-width: none; margin-bottom: var(--icl-space-5); font-size: clamp(2.1rem, 1.35rem + 3vw, 3.6rem); font-weight: 850; line-height: 1.12; }
+.icl-hero--app h1 span { display: block; }
+/* The last words of the headline are a sticker, like the name of the game on its title screen. */
+.icl-hero--app h1 .hbm-punch { width: fit-content; margin-top: var(--icl-space-3); padding: 0.05em 0.3em 0.12em; background: var(--app-primary); color: var(--app-on-primary); border: 3px solid var(--app-on-gradient); border-radius: var(--icl-radius-s); box-shadow: 0.3rem 0.3rem 0 var(--app-on-gradient); transform: rotate(-2deg); }
+.icl-hero--app .icl-lead { max-width: 38ch; font-weight: 560; }
+.icl-hero__meta { max-width: 52ch; font-weight: 650; }
 @media (min-width: 52rem) { .icl-hero--app .icl-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .icl-hero--app .icl-hero__grid > div { min-width: 0; }
 
@@ -34,22 +37,57 @@
 .hbm-shots .icl-device { grid-column: 9 / 13; grid-row: 1; width: 100%; box-sizing: border-box; transform: translateY(var(--icl-space-5)); }
 .icl-device img { height: auto; }
 
-/* Cards: the features and the places to play. Six features make two rows of three on a wide screen. */
+/* Headings and the line under a heading. */
+.hbm-center { text-align: center; }
+.hbm-intro { max-width: 52ch; margin: calc(-1 * var(--icl-space-4)) 0 var(--icl-space-6); font-size: var(--icl-step-1); color: var(--icl-fg-muted); text-wrap: balance; }
+.hbm-center .hbm-intro { margin-inline: auto; }
+
+/* One level in five pictures: five in a row on a wide screen, then three and two, then one under the other. */
+.hbm-story { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--icl-space-7) var(--icl-space-5); margin: 0; padding: 0; list-style: none; counter-reset: hbm-moment; }
+.hbm-story li { flex: 0 1 12.75rem; min-width: 0; counter-increment: hbm-moment; }
+.hbm-story .icl-device { width: 100%; border-radius: 1.75rem; padding: 0.35rem; }
+.hbm-story .icl-device img { border-radius: 1.45rem; }
+.hbm-story h3 { margin: var(--icl-space-4) 0 var(--icl-space-2); }
+.hbm-story h3::before { content: counter(hbm-moment); display: grid; place-items: center; width: 2rem; height: 2rem; margin: 0 auto var(--icl-space-3); background: var(--app-primary); color: var(--app-on-primary); border: 2px solid var(--icl-fg); border-radius: 50%; font-size: var(--icl-step-0); }
+.hbm-story p { margin: 0; color: var(--icl-fg-muted); }
+@media (max-width: 33.99rem) { .hbm-story li { flex-basis: 100%; } .hbm-story .icl-device { width: min(100%, 13rem); margin-inline: auto; } .hbm-story p { max-width: 30ch; margin-inline: auto; } }
+
+/* Cards: thick outline and hard shadow. */
 .icl-points { gap: var(--icl-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
-.icl-points li, .hbm-platforms li { padding: var(--icl-space-4) var(--icl-space-5); background: var(--icl-surface); border: 3px solid var(--icl-fg); border-radius: var(--icl-radius-m); box-shadow: 0.35rem 0.35rem 0 var(--icl-fg); }
+.hbm-cards li, .hbm-ladder li, .hbm-platforms li { padding: var(--icl-space-4) var(--icl-space-5); background: var(--icl-surface); border: 3px solid var(--icl-fg); border-radius: var(--icl-radius-m); box-shadow: 0.35rem 0.35rem 0 var(--icl-fg); }
+
+/* The reasons to play again, with the top 10 beside them. */
+.hbm-chase { display: grid; gap: var(--icl-space-7); align-items: center; }
+@media (min-width: 52rem) { .hbm-chase { grid-template-columns: minmax(0, 1fr) 15rem; } }
+.hbm-chase .icl-device { width: min(100%, 15rem); }
+
+/* The levels: a real sum from each. One, two or three columns, so six make full rows. */
+.hbm-ladder { display: grid; gap: var(--icl-space-5); grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 34rem) { .hbm-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 52rem) { .hbm-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hbm-ladder li { text-align: center; }
+@media (max-width: 33.99rem) { .hbm-ladder { gap: var(--icl-space-4); } .hbm-ladder li { padding-block: var(--icl-space-3); } }
+.hbm-ladder h3 { margin: 0; font-size: var(--icl-step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--icl-fg-muted); }
+.hbm-ladder p { margin: 0; color: var(--icl-fg-muted); }
+.hbm-ladder .hbm-sum { margin: var(--icl-space-2) 0; color: var(--icl-fg); font-size: var(--icl-step-3); font-weight: 820; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+/* The places to play, each with its state. */
 .hbm-platforms { display: grid; gap: var(--icl-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin: 0; padding: 0; list-style: none; }
 .hbm-platforms li { display: flex; flex-direction: column; align-items: flex-start; }
 .hbm-platforms h3 { margin-bottom: var(--icl-space-2); }
 .hbm-platforms p { color: var(--icl-fg-muted); }
+.hbm-platforms .hbm-state { margin: 0 0 var(--icl-space-3); padding: 0.125rem var(--icl-space-3); background: var(--app-tint); color: var(--icl-fg); border: 2px solid var(--icl-fg); border-radius: 999px; font-size: var(--icl-step--1); font-weight: 700; }
 .hbm-platforms .icl-button, .hbm-platforms .hbm-soon { margin-top: auto; }
 
-/* The screenshot gallery: iPhone pictures with their captions, in one, two or three columns, so six make full rows. */
-.hbm-gallery { display: grid; gap: var(--icl-space-7) var(--icl-space-5); grid-template-columns: minmax(0, 1fr); align-items: start; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 34rem) { .hbm-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 52rem) { .hbm-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.hbm-gallery figure { margin: 0; justify-self: center; }
-.hbm-gallery .icl-device { width: min(100%, 14rem); margin-inline: auto; }
-.hbm-gallery figcaption { max-width: 14rem; margin: var(--icl-space-3) auto 0; font-weight: 650; text-align: center; }
+/* Questions: native details, no script. */
+#questions .icl-faq summary { font-size: var(--icl-step-1); }
+.hbm-faq-links { margin: var(--icl-space-5) 0 0; text-align: center; }
+
+/* The last call to play. */
+.hbm-last__icon { display: block; width: 6rem; height: 6rem; margin: 0 auto var(--icl-space-5); border: 3px solid var(--app-on-gradient); border-radius: 1.25rem; box-shadow: 0.25rem 0.25rem 0 var(--app-on-gradient); }
+.icl-section.hbm-last h2 { margin-bottom: var(--icl-space-3); }
+.hbm-last p { font-size: var(--icl-step-2); font-weight: 700; }
+.hbm-last .icl-actions { justify-content: center; }
 
 /* Privacy and Support: Markdown inside .icl-prose. */
 .icl-prose h1::after { content: ""; display: block; width: 4rem; height: 0.4rem; margin-top: var(--icl-space-4); background: var(--app-accent); }

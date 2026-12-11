@@ -7,11 +7,9 @@ layout: prose
 ---
 # Privacy policy
 
-> **This policy is a draft.** It is not final. Each **Open item** on this page is not yet decided, or not yet confirmed on a device.
-
 Heart Boom Maths is a mental arithmetic game for children from 5 to 12 years old. Iain Chesworth Labs makes it.
 
-**Open item:** the effective date. The owner sets it at the release.
+This policy applies from 10 December 2026.
 
 ## Summary
 
@@ -85,7 +83,7 @@ The game has no account, sign-in or server of its own. Apple's iCloud moves the 
 
 You can turn off iCloud sync in **Settings**. You do not need the parental gate for this. The game then stops its use of iCloud. The copy in iCloud stays there, and your other devices keep their data.
 
-**Open item:** how to delete the copy in iCloud. We expect that you can do it in the iPhone or iPad settings, under your name, then **iCloud**, then the storage of your account. We did not confirm on a device that the game appears there.
+The game has no function that deletes the copy in iCloud. Apple keeps it in your Apple Account, and we cannot get access to it. If you want help to remove it, send an email to [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com).
 
 ## The web version
 
