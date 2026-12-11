@@ -76,7 +76,6 @@ The owner holds every secret. No one who works in the repository reads, prints o
 - [ ] The Apple developer account, the App ID for `com.iainchesworthlabs.heartboommaths` and the App Store Connect app record exist (steps in [Releasing](releasing.md)).
 - [ ] A Google Play Console account and an app record exist, and the upload key is registered.
 - [ ] Today's `release.yml` packages Linux, macOS and Windows and, when `SIGN_IOS_UPLOAD` is `true`, iOS, and, when `SIGN_ANDROID_UPLOAD` is `true`, a signed Android AAB (never run yet: try it on a branch first). It has no macOS notarisation job (verify). Add or run that before the release, or release without it and say so.
-- [ ] The `release` environment approval is available to the owner.
 
 ## 4. Store submission by hand
 

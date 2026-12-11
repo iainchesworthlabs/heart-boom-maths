@@ -16,9 +16,9 @@ behind and fails the Plan job.
 | Change to what the Android build reads (a path filter), or a manual run | Android compile check (`android-build.yml`, not required) |
 | Change to what the browser build reads (a path filter), or a manual run | WebAssembly build (`wasm-build.yml`, not required) |
 | Pull request that changes the site | Pages build and checks, and a preview (`docs.yml`, not required) ([The site](#the-site)) |
-| Push to `develop` that changes a site file, or a manual run | Publish the site, after an approval (`publish-site.yml`) |
+| Push to `develop` that changes a site file, or a manual run | Publish the site (`publish-site.yml`) |
 | Push to `site` | Guard, build of the pages and the web game, deploy (`docs.yml`) |
-| A manual run only | Game Center in App Store Connect (`game-center.yml`): says what would change; `apply=true` on `develop` makes the changes after an approval ([iOS](ios.md#the-leaderboard)) |
+| A manual run only | Game Center in App Store Connect (`game-center.yml`): says what would change; `apply=true` on `develop` makes the changes ([iOS](ios.md#the-leaderboard)) |
 | Nightly | CodeQL (`codeql.yml`), `nightly.yml` (sanitizers, static analysis and the dependency audit, below), and the performance tests (`perf.yml`, not required; also by hand) |
 | Tag `v*` | Release |
 
@@ -200,8 +200,9 @@ gh workflow run publish-site.yml --ref develop
 
 1. `plan` lists the files that would change in the job summary. When nothing differs the run ends. While the branch `site`
    does not exist it says so and does nothing.
-2. `release` waits in the environment `site-release` until the owner approves it, then makes one commit of the site files
-   on top of `site` and pushes it, never forced.
+2. `release` makes one commit of the site files on top of `site` and pushes it, never forced. It runs in the environment
+   `site-release`, which has no required reviewer, so it does not wait: what `develop` holds has been through the merge
+   queue.
 3. The push starts `docs.yml`.
 
 **A workflow reaches `site` with a release.** A push to `site` runs `docs.yml` as it is on `site`, so a change to
@@ -231,13 +232,11 @@ Done once, by the owner, in this order. The agent does none of it.
    Out DistributionId               | gh secret set DOCS_DISTRIBUTION_ID --repo $r
    ```
 
-4. Create the environment `site-release` with a required reviewer, **before** the workflows are merged. Without a reviewer
-   the environment does not wait, and the workflow publishes at once (PowerShell):
+4. Create the environment `site-release` with no required reviewer, so the workflow publishes without waiting
+   (PowerShell):
 
    ```powershell
-   $id = gh api user --jq .id
-   $body = ConvertTo-Json -Compress -Depth 5 -InputObject @{ reviewers = @(@{ type = "User"; id = [int]$id }); deployment_branch_policy = $null }
-   $body | gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/environments/site-release --input -
+   '{"reviewers":[],"deployment_branch_policy":null}' | gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/environments/site-release --input -
    ```
 
 5. After the merge to `develop`, apply the new `branch-names` ruleset, which lets the branch `site` be created (Git Bash,

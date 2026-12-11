@@ -7,7 +7,7 @@ name: Docs
 # game, and publishes both.
 #
 # The branch `site` is moved by two things, both with the release bot's App token: a final release (the job `site` of
-# release.yml, to the tag) and publish-site.yml (a commit of site files only, after the owner approves it). A merge to
+# release.yml, to the tag) and publish-site.yml (a commit of site files only). A merge to
 # develop does not publish by itself. The job `guard` checks every push to `site` before anything is built: it may change
 # site files (tools/docs/site_paths.json) and nothing else, unless it is the move of a release. So the game on the site
 # is the game of the last release.
