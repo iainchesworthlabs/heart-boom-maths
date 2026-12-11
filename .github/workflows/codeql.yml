@@ -7,14 +7,23 @@ on:
 
 permissions: {}
 
-# What the cpp analysis sees: every C++ file a Linux build can compile. The linux-codeql preset builds libs/core,
-# apps/game, every test (the performance tests too), the store screenshot program, and the variants an ordinary build
-# chooses between (tools/codeql/), with Qt of the version in .github/toolchain-versions.json and its Multimedia module, so
-# the real sound backend is built. It keeps CMake's C++ module scan off: with GCC's module flags on the command line,
-# CodeQL skips the file and the run still passes.
-# It does not see what only another platform compiles: the Windows, macOS, iOS, Android and browser files under
-# apps/game/src/platform, gpu_d3d11.cpp, process_memory_windows.cpp and apps/ios. MSVC /analyze in nightly.yml covers the
-# Windows files. Alerts go to code scanning; the job itself fails only when the build or the analysis does.
+# What the cpp analysis sees: every C++ file, in four builds.
+#
+# `codeql` (the shared workflow) builds the linux-codeql preset: libs/core, apps/game, every test (the performance tests
+# too), the store screenshot program, the variants an ordinary build chooses between and the other platforms' files that
+# are plain C++ (tools/codeql/), with Qt of the version in .github/toolchain-versions.json and its Multimedia module, so
+# the real sound backend is built.
+#
+# `windows`, `android` and `wasm` build what includes a platform's own headers: Direct3D and the Windows process memory,
+# Android's haptics through JNI, and the browser's page and haptics through Emscripten. They are jobs of this file because
+# the shared workflow gives every C++ build the same category, and each upload would replace the one before. Each has a
+# category of its own.
+#
+# Every build keeps CMake's C++ module scan off: with GCC's module flags on the command line, CodeQL skips the file and
+# the run still passes. Objective-C++ (.mm) is not a language CodeQL reads.
+#
+# Alerts go to code scanning; a job itself fails only when the build or the analysis does. The three jobs here report a
+# failure as an issue only on develop, so that trying a branch by hand opens none.
 jobs:
   codeql:
     name: CodeQL
@@ -33,3 +42,204 @@ jobs:
           {"language": "python", "build_mode": "none"},
           {"language": "actions", "build_mode": "none"}
         ]
+
+  windows:
+    name: CodeQL (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 90
+    permissions:
+      security-events: write # upload the results to code scanning
+      contents: read # check out the repository
+      actions: read # the CodeQL action reads this workflow run through the API
+      issues: write # open or update the nightly-analysis issue when the analysis fails
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Load the MSVC environment
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+
+      - name: Set up CMake
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+
+      - name: Set up Qt
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        with:
+          modules: qtmultimedia
+
+      - name: Set up vcpkg
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+
+      # Before CodeQL starts watching, so that the libraries vcpkg builds are not analysed as the project's own. The
+      # performance tests are on because one of them holds the Windows process memory file.
+      - name: Configure
+        shell: bash
+        run: cmake --preset windows-msvc-release-perf -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DHEART_BOOM_MATHS_BUILD_GAME=ON
+
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          languages: cpp
+          build-mode: manual
+
+      - name: Build
+        shell: bash
+        run: cmake --build --preset windows-msvc-release-perf --target heart_boom_maths_game heart_boom_maths_game_perf
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          category: /language:cpp/platform:windows
+
+      - name: Report the failure
+        if: failure() && github.ref == 'refs/heads/develop'
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        with:
+          engine: CodeQL (Windows)
+          detail: The CodeQL analysis of the Windows build failed to build or to complete. Open the run and fix the build.
+
+  android:
+    name: CodeQL (Android)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      security-events: write # upload the results to code scanning
+      contents: read # check out the repository
+      actions: read # the CodeQL action reads this workflow run through the API
+      issues: write # open or update the nightly-analysis issue when the analysis fails
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The kits, the NDK and the JDK as android-build.yml sets them up, which says why each is what it is.
+      - name: Read the pinned versions
+        id: pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          pins = json.load(open(".github/toolchain-versions.json"))
+          android = pins["android"]
+          print(f"qt={pins['qt']}")
+          print(f"aqtsource={pins.get('aqtsource', '')}")
+          print(f"ndk={android['ndk']}")
+          print(f"platform={android['platform']}")
+          print(f"build_tools={android['build_tools']}")
+          print(f"jdk={android['jdk']}")
+          PY
+
+      - name: Set up CMake
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+
+      - name: Use the runner's JDK
+        shell: bash
+        env:
+          JDK: ${{ steps.pins.outputs.jdk }}
+        run: |
+          set -euo pipefail
+          variable="JAVA_HOME_${JDK}_X64"
+          jdk="${!variable:-}"
+          [ -x "$jdk/bin/java" ] || { echo "::error::the runner image has no JDK $JDK ($variable is '$jdk')"; exit 1; }
+          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+
+      - name: Install the Android SDK parts
+        shell: bash
+        env:
+          NDK: ${{ steps.pins.outputs.ndk }}
+          PLATFORM: ${{ steps.pins.outputs.platform }}
+          BUILD_TOOLS: ${{ steps.pins.outputs.build_tools }}
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          [ -d "$sdk" ] || { echo "::error::the runner image has no Android SDK (ANDROID_HOME is '$sdk')"; exit 1; }
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$sdk" --install "ndk;$NDK" "platforms;$PLATFORM" "build-tools;$BUILD_TOOLS"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$sdk/ndk/$NDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$sdk/ndk/$NDK" >> "$GITHUB_ENV"
+
+      - name: Set up Qt (Android kit and Linux host kit)
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        with:
+          version: ${{ steps.pins.outputs.qt }}
+          aqtsource: ${{ steps.pins.outputs.aqtsource }}
+          host: all_os
+          target: android
+          arch: android_arm64_v8a
+          modules: qtmultimedia
+
+      - name: Name the Qt kits
+        shell: bash
+        run: |
+          set -euo pipefail
+          android_kit="${QT_ROOT_DIR:-}"
+          [ -d "$android_kit" ] || { echo "::error::QT_ROOT_DIR is '$android_kit': the Qt install put its Android kit somewhere else"; exit 1; }
+          echo "HEART_BOOM_MATHS_QT_ANDROID_ROOT=$android_kit" >> "$GITHUB_ENV"
+          echo "ICL_QT_ROOT=$(dirname "$android_kit")/gcc_64" >> "$GITHUB_ENV"
+
+      - name: Configure
+        run: cmake --preset android-arm64-release
+
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          languages: cpp
+          build-mode: manual
+
+      # The program's library alone: the packages need Gradle and add no C++.
+      - name: Build
+        run: cmake --build --preset android-arm64-release --target heart_boom_maths_game
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          category: /language:cpp/platform:android
+
+      - name: Report the failure
+        if: failure() && github.ref == 'refs/heads/develop'
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        with:
+          engine: CodeQL (Android)
+          detail: The CodeQL analysis of the Android build failed to build or to complete. Open the run and fix the build.
+
+  wasm:
+    name: CodeQL (WebAssembly)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      security-events: write # upload the results to code scanning
+      contents: read # check out the repository
+      actions: read # the CodeQL action reads this workflow run through the API
+      issues: write # open or update the nightly-analysis issue when the analysis fails
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          languages: cpp
+          build-mode: manual
+
+      # The same build as the CI's and the site's, so the scan reads what ships.
+      - name: Build the web version of the game
+        uses: $/.github/actions/web-build
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          category: /language:cpp/platform:wasm
+
+      - name: Report the failure
+        if: failure() && github.ref == 'refs/heads/develop'
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        with:
+          engine: CodeQL (WebAssembly)
+          detail: The CodeQL analysis of the browser build failed to build or to complete. Open the run and fix the build.
