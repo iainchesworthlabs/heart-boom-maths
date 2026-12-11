@@ -208,6 +208,19 @@ gh workflow run publish-site.yml --ref develop
 **A workflow reaches `site` with a release.** A push to `site` runs `docs.yml` as it is on `site`, so a change to
 `docs.yml` or to an action takes effect at the next release, not at the next publish.
 
+### Environments
+
+None of them has a required reviewer, so no job waits. Each takes one kind of ref, so a job cannot run in an environment from
+the wrong ref:
+
+| Environment | Used by | Takes |
+|---|---|---|
+| `release` | the publish job of a release (`release.yml`) | tags `v*` |
+| `site-release` | `publish-site.yml` | the branch `develop` |
+| `game-center` | `game-center.yml`, with `apply=true` | the branch `develop` |
+
+`github-pages` is unused: the site is served from the company bucket, and `docs.yml` records no deployment.
+
 ### Setting it up
 
 Done once, by the owner, in this order. The agent does none of it.
@@ -232,11 +245,13 @@ Done once, by the owner, in this order. The agent does none of it.
    Out DistributionId               | gh secret set DOCS_DISTRIBUTION_ID --repo $r
    ```
 
-4. Create the environment `site-release` with no required reviewer, so the workflow publishes without waiting
-   (PowerShell):
+4. Create the environment `site-release` with no required reviewer and only the branch `develop`, so the workflow
+   publishes without waiting (PowerShell):
 
    ```powershell
-   '{"reviewers":[],"deployment_branch_policy":null}' | gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/environments/site-release --input -
+   $r = "repos/iainchesworthlabs/heart-boom-maths/environments/site-release"
+   '{"reviewers":[],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' | gh api --method PUT $r --input -
+   '{"name":"develop","type":"branch"}' | gh api --method POST "$r/deployment-branch-policies" --input -
    ```
 
 5. After the merge to `develop`, apply the new `branch-names` ruleset, which lets the branch `site` be created (Git Bash,

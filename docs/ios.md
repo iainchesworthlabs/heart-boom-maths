@@ -205,7 +205,7 @@ Until the leaderboard exists, a submission fails at Apple's end and is logged an
 What the owner does, once, after the workflow is on `develop`:
 
 1. `gh workflow run game-center.yml`, and read the summary of the run: it should create one leaderboard and its name.
-2. `gh workflow run game-center.yml -f apply=true`.
+2. `gh workflow run game-center.yml -f apply=true`. It runs in the environment `game-center`, which takes only `develop`.
 3. In App Store Connect, open version 1.0 of the app, scroll to **Game Center**, tick it, and add the leaderboard
    **Best score** to the version
    ([Apple](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-an-app-version-for-game-center)).
