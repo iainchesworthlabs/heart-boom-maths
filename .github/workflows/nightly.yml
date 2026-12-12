@@ -301,7 +301,7 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('clang-tidy.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: clang-tidy.sarif
           category: clang-tidy
@@ -373,7 +373,7 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('cppcheck.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: cppcheck.sarif
           category: cppcheck
@@ -428,7 +428,7 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('gcc-analyzer.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: gcc-analyzer.sarif
           category: gcc-analyzer
@@ -494,7 +494,7 @@ jobs:
       - name: Upload to code scanning
         if: always() && hashFiles('msvc-analyze.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: msvc-analyze.sarif
           category: msvc-analyze

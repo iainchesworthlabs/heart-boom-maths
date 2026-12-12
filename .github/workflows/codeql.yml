@@ -79,7 +79,7 @@ jobs:
         run: cmake --preset windows-msvc-release-perf -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DHEART_BOOM_MATHS_BUILD_GAME=ON
 
       - name: Initialise CodeQL
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: cpp
           build-mode: manual
@@ -89,7 +89,7 @@ jobs:
         run: cmake --build --preset windows-msvc-release-perf --target heart_boom_maths_game heart_boom_maths_game_perf
 
       - name: Analyze
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:cpp/platform:windows
 
@@ -186,7 +186,7 @@ jobs:
         run: cmake --preset android-arm64-release
 
       - name: Initialise CodeQL
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: cpp
           build-mode: manual
@@ -196,7 +196,7 @@ jobs:
         run: cmake --build --preset android-arm64-release --target heart_boom_maths_game
 
       - name: Analyze
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:cpp/platform:android
 
@@ -223,7 +223,7 @@ jobs:
           persist-credentials: false
 
       - name: Initialise CodeQL
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: cpp
           build-mode: manual
@@ -233,7 +233,7 @@ jobs:
         uses: $/.github/actions/web-build
 
       - name: Analyze
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:cpp/platform:wasm
 
