@@ -41,7 +41,22 @@
   "environments": {
     "release": {
       "reviewers": [],
-      "prevent_self_review": false
+      "prevent_self_review": false,
+      "refs": [
+        { "name": "v*", "type": "tag" }
+      ]
+    },
+    "site-release": {
+      "reviewers": [],
+      "refs": [
+        { "name": "develop", "type": "branch" }
+      ]
+    },
+    "game-center": {
+      "reviewers": [],
+      "refs": [
+        { "name": "develop", "type": "branch" }
+      ]
     }
   }
 }
