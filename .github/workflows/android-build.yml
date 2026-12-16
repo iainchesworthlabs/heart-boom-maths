@@ -81,7 +81,7 @@ jobs:
           cat "$GITHUB_OUTPUT"
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
 
       # Gradle (androiddeployqt runs it) needs a JDK 17 or later; the runner image carries one and says where, so no
       # action is added to the supply chain for it.
@@ -123,7 +123,7 @@ jobs:
       # androiddeployqt). From Qt 6.7 the Android repository is `all_os`, not the host's own name. Sound is Qt Multimedia, an
       # add-on module of the Android kit. The aqtinstall of PyPI cannot read Qt 6.11 and later, so the pinned one is given.
       - name: Set up Qt (Android kit and Linux host kit)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
         with:
           version: ${{ steps.pins.outputs.qt }}
           aqtsource: ${{ steps.pins.outputs.aqtsource }}
