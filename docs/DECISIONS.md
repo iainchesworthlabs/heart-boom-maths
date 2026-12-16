@@ -153,6 +153,7 @@ The project owner decided, after a read-only look at App Store Connect:
 | Apple Silicon Macs | The iPhone and iPad app stays available on the Mac App Store |
 | Release | Automatic after App Review approves it |
 | Apple Vision Pro | Off, as the Kids Category needs (changed in App Store Connect the same day, at the owner's word) |
+| Google Play | Parked (17 Dec 2026). v1.0 ships without Android and without a Play Console account. Nothing is filed, no money is spent, `SIGN_ANDROID_UPLOAD` stays unset, and the `android` job of `release.yml` stays off. The Play drafts, graphics and owner's list stay as they are for when the owner picks it up again. The Play target age groups and the "5 to 12" wording are not decided until then |
 
 ## Gaps found while writing this pack
 
