@@ -9,7 +9,7 @@ Done by hand before each release, and in full before `v1.0.0`. The rules behind 
 - [ ] The notices file builds, and every dependency has a licence file.
 - [ ] The version in `CMakeLists.txt` and `vcpkg.json` matches the tag, and the changelog section exists (see [Releasing](releasing.md)).
 - [ ] Store text matches the app: every statement in the [App Store](store/app-store.md) and [Google Play](store/google-play.md) drafts and in the [privacy policy](privacy.md) is still true of this build.
-- [ ] The privacy policy page is live at the address the About screen opens, and the address in each store listing is the same.
+- [x] The privacy policy page is live at the address the About screen opens (`PRIVACY_POLICY_URL` in `apps/game/src/external_links.hpp`), and the App Store and Google Play drafts hold the same address. Checked 16 December 2026: the page answers 200 and has no draft note.
 
 ## 2. Device tests
 
@@ -75,7 +75,7 @@ The owner holds every secret. No one who works in the repository reads, prints o
 - [ ] The repository is in the selected repositories of each organisation secret above.
 - [ ] The Apple developer account, the App ID for `com.iainchesworthlabs.heartboommaths` and the App Store Connect app record exist (steps in [Releasing](releasing.md)).
 - [ ] A Google Play Console account and an app record exist, and the upload key is registered.
-- [ ] Today's `release.yml` packages Linux, macOS and Windows and, when `SIGN_IOS_UPLOAD` is `true`, iOS, and, when `SIGN_ANDROID_UPLOAD` is `true`, a signed Android AAB (never run yet: try it on a branch first). It has no macOS notarisation job (verify). Add or run that before the release, or release without it and say so.
+- [x] Checked against `release.yml` on 16 December 2026. It packages Linux, macOS and Windows, iOS when `SIGN_IOS_UPLOAD` is `true` (it is, and the run of 10 December 2026 built, validated and uploaded a build to TestFlight), and a signed Android AAB when `SIGN_ANDROID_UPLOAD` is `true`. That variable is not set, so the `android` job was skipped in every release run and has never run. There is no macOS signing or notarisation job: the repository variable `SIGN_MACOS` is `false` and no workflow reads it. **v1.0 ships without both unless the owner decides otherwise**: the macOS download is unsigned and un-notarised (Gatekeeper warns, and the release notes must say how to open it), and Android is not published until the owner sets `SIGN_ANDROID_UPLOAD`, after which the job is run once on a branch (`gh workflow run release.yml --ref <branch>`) to test the signing before the tag.
 
 ## 4. Store submission by hand
 
@@ -84,9 +84,9 @@ Nothing here is automated, and nothing is filed from the repository.
 - [ ] Store names are checked in both stores and in the trademark registers, before the name is reserved.
 - [ ] Apple: App Information, age rating, App Privacy, export compliance, review notes, screenshots, build selected ([App Store draft](store/app-store.md)).
 - [ ] Apple, Kids Category: in the age rating, **Made for Kids**, ages 6 to 8. It cannot be undone after approval. Apple Vision Pro is off under Pricing and Availability.
-- [ ] Apple, Kids Category rules re-read ([Compliance](COMPLIANCE.md#apple-kids-category)), and each row marked "Not yet" there is done.
+- [ ] Apple, Kids Category rules re-read ([Compliance](COMPLIANCE.md#apple-kids-category)), and each row marked "Not yet" there is done (none is left, 16 December 2026).
 - [ ] Game Center: the leaderboard is created, Game Center is ticked on version 1.0 with the leaderboard added, and the leaderboard is in the same submission as the version ([steps](ios.md#the-leaderboard)).
-- [ ] The privacy policy has no draft note and no open item, and it and the support page are live.
+- [x] The privacy policy has no draft note and no open item, and it and the support page are live (16 December 2026: both answer 200, the policy applies from 10 December 2026 and names support@iainchesworthlabs.com).
 - [ ] Google: store listing, content rating, target audience, Data safety, app access, ads declaration, internal testing then production ([Google Play draft](store/google-play.md)).
 - [ ] Both stores' children's rules are re-read on the day, and the "verify" lines in the drafts are resolved.
 - [ ] Australian Children's Online Privacy Code: re-read once registered and confirm the game's scope (due 10 December 2026, see [Compliance](COMPLIANCE.md)).

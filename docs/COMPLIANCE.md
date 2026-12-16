@@ -33,8 +33,8 @@ Checked that day against the [App Review Guidelines](https://developer.apple.com
 | 1.3 | No links out, purchases or distractions unless behind a parental gate | Two links (privacy policy, source code), both behind the gate. CI counts one URL call. No purchases | Meets |
 | 1.3, 5.1.4(a) | No third-party analytics or advertising. No personal or device information to third parties | None. Game Center and iCloud are Apple's own services, off until an adult passes the gate | Meets (see Game Center below) |
 | Kids page, parental gates | An "adult-level task" | A number from 100 to 999 in words, typed in digits. A wrong answer deals a new number. One of Apple's own pictures of a gate is "tap four, six, and three" | The form meets it (see below) |
-| 5.1.4(b), 5.1.1(i) | A privacy policy, in the listing and in the app, that says what is collected, kept and deleted | Written, and linked from About behind the gate | **Not yet**: it is a draft and not live |
-| 2.1(a) | Final text, no placeholders, working addresses | | **Not yet**: the draft privacy policy, the pages not live, and the placeholder icon ([iOS](ios.md)) |
+| 5.1.4(b), 5.1.1(i) | A privacy policy, in the listing and in the app, that says what is collected, kept and deleted | Written, final, live at the address About opens, and the same address is in the listing. It applies from 10 December 2026 | Meets |
+| 2.1(a) | Final text, no placeholders, working addresses | The product page, privacy policy, support page and web version answer 200. The icon is the heart on yellow ([iOS](ios.md)). The support address is support@iainchesworthlabs.com | Meets. Re-check on the day of submission |
 | 1.5 | The app and its Support URL give an easy way to contact the developer | The support page and the privacy policy give an email address. The app itself shows none: it is two taps and the gate away, in the privacy policy | **Weak** |
 | 2.3.8 | "For kids" and "for children" only in the Kids Category | The listing says it is for children | Meets |
 | 2.3.6 | Honest age rating, and Made for Kids needs 4+ or 9+ | 4+ expected | Meets |

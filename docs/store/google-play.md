@@ -26,7 +26,7 @@ Use the description in the [App Store draft](app-store.md), with its `ICLOUD SYN
 
 | Field | Value |
 |---|---|
-| Privacy policy URL | `https://iainchesworthlabs.com/heart-boom-maths/privacy/` (the [privacy policy](../privacy.md); not live yet) |
+| Privacy policy URL | `https://iainchesworthlabs.com/heart-boom-maths/privacy/` (the [privacy policy](../privacy.md)) |
 | Email | Owner to supply. Play shows it publicly |
 | Website | Optional. The repository page |
 | Price | Owner to decide (the text assumes a free app) |

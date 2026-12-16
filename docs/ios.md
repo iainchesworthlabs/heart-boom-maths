@@ -197,8 +197,8 @@ identifier can never be changed once it is in App Store Connect.
 `tools/game-center/sync_app_store_connect.py` makes App Store Connect match the file, with the organisation's API key
 (`APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID`, `APPSTORE_API_PRIVATE_KEY`). It turns Game Center on for the app if it
 is off, creates the leaderboard and its English name, and changes what differs. It never deletes. Without `--apply` it
-only says what it would do, and `--self-test` runs its tests against a stand-in for Apple. It has not been run against
-App Store Connect yet.
+only says what it would do, and `--self-test` runs its tests against a stand-in for Apple. Whether it has been run against
+App Store Connect is not recorded here: check the leaderboard in App Store Connect before relying on it.
 
 Until the leaderboard exists, a submission fails at Apple's end and is logged and swallowed.
 
@@ -293,13 +293,13 @@ asks for an entitlement the profile lacks, so:
 When the owner turns the iCloud capability on for the App ID and makes the profile again, the next run builds with sync
 on, with no change to the workflow.
 
-### Not compiled, not run
+### Compiled and run on a Mac, not yet on a device
 
-**`cloud_platform.mm` has not been compiled.** It was written on a Windows machine with Apple's documentation open and no
-SDK. Neither have the changes to `ios.cmake`, `verify_game_app.sh` and the two workflows been run: they need a Mac. The
-entitlements file that CMake would write was checked for all four option states on Windows (a `cmake -P` script and a
-property list reader); nothing else of the Apple side was. Expect the first macOS run to be where a mistake shows (see
-the end of this page). Everything above the shim (the rules, the controller, the Settings row) is compiled and tested on
+`cloud_platform.mm` was written on a Windows machine with Apple's documentation open and no SDK. Since then the signed
+release job has run on a macOS runner: the Release run of 10 December 2026 archived and exported the IPA, `verify_game_app.sh
+--signed --store` passed, Apple's validation passed and the build went to TestFlight, with the Game Center entitlement and the
+iCloud key-value entitlement (the profile's key `TEAMID.*`) both on. What a signed build does on a device is still unconfirmed
+until the owner's device tests ([release checklist](release-checklist.md)) are recorded. Everything above the shim (the rules, the controller, the Settings row) is compiled and tested on
 every desktop.
 
 ### What Apple's documentation says, and what is unconfirmed
@@ -325,9 +325,9 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
   `TEAMID.com.iainchesworthlabs.heartboommaths` (Apple's
   [TN2415](https://developer.apple.com/library/ios/technotes/tn2415/_index.html), and developer forum threads that agree
   with it; the pages of the entitlement itself do not give the value). The release job accepts the profile's key when it is
-  `TEAMID.*` or the full value, and `verify_game_app.sh` checks that the signed value is the full one. **This has still not
-  been run**: neither the step nor a signed bundle has been seen by anyone, so the first release run may show a profile
-  that holds something else.
+  `TEAMID.*` or the full value, and `verify_game_app.sh` checks that the signed value is the full one. The signed release
+  run of 10 December 2026 accepted the profile's `TEAMID.*` and passed that check; whether iCloud accepts the value on a
+  device is for the device test.
 - Whether **`ubiquityIdentityToken` is nil with iCloud Drive off** while an account is signed in. The page ties the token
   to iCloud Drive, and the store itself works with no Drive. If it is nil there, the row is hidden for those people (a
   safe failure). No better public way to ask "is an account signed in" without CloudKit was found, and CloudKit is not
@@ -394,9 +394,10 @@ JSON that the page itself loads (`developer.apple.com/tutorials/data/documentati
 6. The **age rating** (Made for Kids, ages 6 to 8), privacy, Game Center and iCloud answers in App Store Connect
    ([App Store draft](store/app-store.md)).
 
-## Things the first macOS run may show
+## Things a first macOS run may show
 
-The Mac side has not been run by the author of this page, so these are where a first red run would most likely be (for the
+The signed release job and `ios-game-build.yml` have since run green (10 December 2026). This list is kept for the next
+change to the Apple side: these are where a red run would most likely be (for the
 signed release job: the archive of a CMake project that holds many static-library targets, the scheme name, Apple's
 validation of the property list and the privacy declarations, and a profile that is not as the job expects; each prints
 what it found before it stops):
