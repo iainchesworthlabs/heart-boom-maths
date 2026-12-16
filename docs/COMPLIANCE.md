@@ -107,7 +107,7 @@ Each item is a task for M5 or M7, and the result goes in the PRD.
 - [ ] Find out how a child's account appears on a global leaderboard before score submission is turned on.
 - [ ] With the Game Center switch on: tap GameKit's welcome banner, and start the game signed out of Game Center. Record whether either leads out of the game without the gate.
 - [ ] Research Windows and Linux parental controls, and test the pause on focus loss.
-- [ ] Write the privacy policy: no data collected, no accounts, no ads. Link it from both stores and from About, behind the parental gate.
+- [x] Write the privacy policy: no data collected, no accounts, no ads. Link it from both stores and from About, behind the parental gate. (Written and live; the Google Play link is added when the listing is made.)
 - [ ] Read the Children's Online Privacy Code once registered and confirm the game's scope.
 - [ ] Traffic capture on a device: the app makes no network requests of its own (Game Center and iCloud sync switches off), and only the Game Center call with Game Center on.
 - [ ] Traffic capture on a device with iCloud sync on: the game process makes no connection of its own; the only traffic is the system's own iCloud traffic to Apple, and nothing goes to any other host.

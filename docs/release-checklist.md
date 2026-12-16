@@ -13,7 +13,7 @@ Done by hand before each release, and in full before `v1.0.0`. The rules behind 
 
 ## 2. Device tests
 
-Run on real devices, with the release build and no debugger. Compare with the [Compliance](COMPLIANCE.md) list.
+Run on real devices, with the release build and no debugger. Compare with the [Compliance](COMPLIANCE.md) list. For iPhone and iPad, follow the one-page [iOS test sheet](ios-device-tests.md); the other platforms come after it.
 
 ### Screen time and parental controls
 
