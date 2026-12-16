@@ -197,8 +197,8 @@ identifier can never be changed once it is in App Store Connect.
 `tools/game-center/sync_app_store_connect.py` makes App Store Connect match the file, with the organisation's API key
 (`APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID`, `APPSTORE_API_PRIVATE_KEY`). It turns Game Center on for the app if it
 is off, creates the leaderboard and its English name, and changes what differs. It never deletes. Without `--apply` it
-only says what it would do, and `--self-test` runs its tests against a stand-in for Apple. Whether it has been run against
-App Store Connect is not recorded here: check the leaderboard in App Store Connect before relying on it.
+only says what it would do, and `--self-test` runs its tests against a stand-in for Apple. It has been run: on 16 December 2026
+App Store Connect holds the leaderboard **Best score**, with this identifier, in the state Prepare for Submission.
 
 Until the leaderboard exists, a submission fails at Apple's end and is logged and swallowed.
 
