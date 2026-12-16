@@ -40,17 +40,17 @@ jobs:
         with:
           persist-credentials: false
       - name: Install GCC
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
       - name: Set up Qt
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
         with:
           modules: qtmultimedia
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
       - name: Set up ccache
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
         with:
           key: perf
       - name: Configure and build
@@ -93,4 +93,4 @@ jobs:
       - name: Save caches
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@8d68306e433d0002757ffd59bfd820b18aa6fe5c # v0.1.41
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
