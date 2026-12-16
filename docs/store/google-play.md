@@ -4,6 +4,8 @@
 
 ## Where Google Play stands (16 December 2026)
 
+> **Parked on 17 December 2026.** The owner decided not to publish to Google Play for now; v1.0 ships without Android. Nothing below needs doing until the owner picks it up again, and the text may then need checking against Google's rules of that day.
+
 Nothing has been filed. No account, app record or upload key exists yet, and the `android` job of `release.yml` has never run (it is off until `SIGN_ANDROID_UPLOAD` is `true`; see [Releasing](../releasing.md)). Everything below the owner's list is ready to paste.
 
 **Ready, made by the assistant:**
