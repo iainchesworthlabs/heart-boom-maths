@@ -2,6 +2,32 @@
 
 > **Draft text for the owner's review.** Nothing here has been filed or submitted. Every line marked "verify" must be checked against Google's current text in Play Console on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply; the steps are in the [release checklist](../release-checklist.md). Character limits are those known when this was written (verify). The shared copy is in the [App Store draft](app-store.md); this page records only what differs.
 
+## Where Google Play stands (16 December 2026)
+
+Nothing has been filed. No account, app record or upload key exists yet, and the `android` job of `release.yml` has never run (it is off until `SIGN_ANDROID_UPLOAD` is `true`; see [Releasing](../releasing.md)). Everything below the owner's list is ready to paste.
+
+**Ready, made by the assistant:**
+
+- The answers in this file: short and full description, target audience, content rating, Data safety, permissions, advertising, export.
+- The graphics, drawn by `tools/store/make_creative_assets.py` and `tools/store/make_screenshots.py` into `private/store-art/` (never committed): `play/icon-512.png`, `play/feature-graphic.png` (1024 by 500), and the phone screenshots in `captioned/android-phone` and `plain/android-phone`, 1080 by 2160 (exactly 2:1), six each; copies are in `play/phone-captioned` and `play/phone-plain`. The iPhone pictures are too tall for Play, which takes at most 2:1.
+- The full description without its Game Center and iCloud sections, as a text file in the same folder (`full-description.txt`, 1,634 characters).
+- The package identifier is `com.iainchesworthlabs.heartboommaths`. The release package asks for no permission (`verify_package.sh` checks it on every build).
+
+**Only the owner can do:**
+
+1. Create the Play Console developer account and pay its registration fee, then pass Google's identity check. Choose personal or organisation (an organisation needs a D-U-N-S number). Google asks a personal account created recently to run a closed test with a number of testers for a number of days before it may publish to production (verify the current numbers: that decides how long the release takes).
+2. Give the public contact details Play shows, and declare trader status (Play, like Apple, asks for it for the European Union). Supply the public email address.
+3. Create the app: name, language, game, free, and the declarations (ads: none; app access: all functionality without sign-in; the Families and target audience answers below).
+4. Turn on Play App Signing and register the upload key's certificate. Set `SIGN_ANDROID_UPLOAD` to `true` and add the repository to the four Android organisation secrets. Then tell the assistant, who runs `release.yml` on a branch once to test the signing (nothing is published by that run).
+5. Fill in the store listing, content rating, target audience, Data safety, and the privacy policy URL, pasting from this file.
+6. After the tag, download the `android-aab-signed` artifact and put the AAB on the internal testing track, with testers. Run the Android checks of [the release checklist](../release-checklist.md) on a real device with a Family Link child account, then promote to production and press the submit button.
+
+**Recommended answers for the open decisions:**
+
+- Target age groups: **6 to 8 and 9 to 12**, not "5 and under". Apple's band is 6 to 8, the parental gate needs a child who reads numbers in words, and "5 and under" puts the game under extra review. The public copy says 5 to 12 at present; the owner decides whether it stays (see [Decisions](../DECISIONS.md)).
+- Application type: Game. Category: Educational, or Puzzle if Educational is refused. Price: free.
+- Everything else as the tables below.
+
 ## App name (limit 30)
 
 The candidates are the same as on the App Store: Heart Boom Maths, Heart Boom Math, Heart Boom Sums. Availability is **unchecked and is a human task**. Play does not allow promotional words in the title (verify).

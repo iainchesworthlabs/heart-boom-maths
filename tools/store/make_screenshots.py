@@ -49,6 +49,7 @@ DEVICES = {
     "iphone-6.9": (440, 956, 3, 62, 34),  # 1320 x 2868
     "iphone-6.3": (402, 874, 3, 62, 34),  # 1206 x 2622
     "ipad-13": (1032, 1376, 2, 24, 20),  # 2064 x 2752
+    "android-phone": (360, 720, 3, 24, 16),  # 1080 x 2160: Google Play takes no shape taller than 2:1
 }
 
 LISTING = ROOT / "docs" / "store" / "app-store.md"
