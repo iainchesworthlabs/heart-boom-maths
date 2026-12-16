@@ -143,6 +143,17 @@ the organisation's other apps do it.
 | When it changes | The branch `site` is what is live. A final release moves it. A change to the pages alone goes to it between releases after the owner approves it. The web game therefore stays at the last final release ([Continuous integration](ci.md#the-site)) |
 | The web game's download | The module is stored gzipped and the page unpacks it, because CloudFront does not compress a file over 10 MB ([Browser build](web.md#size)) |
 
+## App Store availability and release (16 Dec 2026)
+
+The project owner decided, after a read-only look at App Store Connect:
+
+| Item | Decided |
+|---|---|
+| Countries | All 175 stay, including South Korea, mainland China and Vietnam. App Store Connect may ask for a Korean rating classification number, a China ICP filing number or a Vietnam game licence before or after review. None is held. If Apple asks, the owner decides whether to supply it or to remove the country |
+| Apple Silicon Macs | The iPhone and iPad app stays available on the Mac App Store |
+| Release | Automatic after App Review approves it |
+| Apple Vision Pro | Off, as the Kids Category needs (changed in App Store Connect the same day, at the owner's word) |
+
 ## Gaps found while writing this pack
 
 These are small points the PRD and plan do not state. Settle each in M0 and write the answer into the PRD, then add a test. A suggested answer is given so work is not blocked.
