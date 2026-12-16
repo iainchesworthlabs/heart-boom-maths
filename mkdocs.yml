@@ -24,6 +24,7 @@ exclude_docs: |
   game-architecture.md
   haptics.md
   ios.md
+  ios-device-tests.md
   profiling.md
   release-checklist.md
   releasing.md
