@@ -206,9 +206,9 @@ One caption for each screen of the [shot list](#screenshots), in the same order.
 
 | Field | Value |
 |---|---|
-| Privacy policy URL | `https://iainchesworthlabs.com/heart-boom-maths/privacy/` (the [privacy policy](../privacy.md); not live yet) |
-| Support URL | `https://iainchesworthlabs.com/heart-boom-maths/support/` (the [support page](../support.md); not live yet) |
-| Marketing URL | Optional. `https://iainchesworthlabs.com/heart-boom-maths/` (not live yet) |
+| Privacy policy URL | `https://iainchesworthlabs.com/heart-boom-maths/privacy/` (the [privacy policy](../privacy.md)) |
+| Support URL | `https://iainchesworthlabs.com/heart-boom-maths/support/` (the [support page](../support.md)) |
+| Marketing URL | Optional. `https://iainchesworthlabs.com/heart-boom-maths/` |
 | Copyright line | Owner to supply (the repository files say "Iain Chesworth Labs contributors") |
 | Price | Free |
 | Apple Vision Pro availability | Off (Pricing and Availability). Apple does not offer a Kids Category app on visionOS |

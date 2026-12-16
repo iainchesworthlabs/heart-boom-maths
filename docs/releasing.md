@@ -16,7 +16,7 @@
    according to the `SIGN_WINDOWS` repository variable: `false`, `test` or `production`. The Linux package must
    start on Ubuntu 24.04 (glibc 2.39): the `check-glibc-floor` step fails the job when something in it needs a newer
    glibc, which a build on the newest runner can do with a single function. A project that needs a higher floor passes
-   `allowed` and says why here.
+   `allowed` and says why here. The macOS package is not signed or notarised: `SIGN_MACOS` exists as a variable, but no workflow reads it, and there is no notarisation job (checked 16 December 2026).
 5. The publish job runs in the `release` environment, which takes only tags `v*` and has no required reviewer, so it does not wait. It writes
    `SHA512SUMS`, detached GPG signatures, an SPDX SBOM and build provenance, creates the GitHub Release, and for a
    final release fast-forwards `main` to the tag.
