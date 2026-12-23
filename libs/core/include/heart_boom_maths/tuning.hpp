@@ -77,6 +77,7 @@ struct Tuning
     int perfect_level_bonus_points;
     int perfect_level_coins;
     int win_bonus_coins;
+    int skipped_level_points; // for each level below the start level, paid when the start level is cleared
     int hint_cost_coins;
     int hint_tiles_removed;
     int top10_size;

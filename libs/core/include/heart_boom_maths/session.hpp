@@ -58,8 +58,9 @@ enum class EventKind
 ///                    price), wallet.
 ///  - ALERT_ENTERED:  level, ticks_left. Sent again if the timer climbs out and falls back in.
 ///  - LEVEL_CLEARED:  level, correct_answers, seconds_left (whole seconds), ticks_left, time_bonus_points,
-///                    perfect_bonus_points, perfect, points (time bonus plus perfect bonus), coins (the perfect-level
-///                    coins), total_points, wallet.
+///                    perfect_bonus_points, perfect, skipped_level_points (0 except on the start level of a game that
+///                    skipped levels), points (the three bonuses together), coins (the perfect-level coins),
+///                    total_points, wallet.
 ///  - GAME_WON:       level, coins (the win bonus, 0 when it was paid before), total_points, wallet.
 ///  - GAME_OVER:      level, reason, total_points, wallet.
 struct Event
@@ -73,6 +74,7 @@ struct Event
     int points = 0;
     int time_bonus_points = 0;
     int perfect_bonus_points = 0;
+    int skipped_level_points = 0;
     int coins = 0;
     int streak_bonus_coins = 0;
     int run = 0;
@@ -99,7 +101,8 @@ struct Event
 struct SessionView
 {
     SessionState state = SessionState::IDLE;
-    int level = 0; // 0 before the first game; 13 and above is endless
+    int level = 0;       // 0 before the first game; 13 and above is endless
+    int start_level = 0; // the level this game began at; 0 before the first game
     int questions_answered = 0;
     int correct_answers = 0;
     int ticks_left = 0;
@@ -142,8 +145,11 @@ class GameSession
 public:
     GameSession(const Tuning& tuning, std::uint64_t seed);
 
-    /// Starts a new game at level 1. Points, run and step reset; the wallet and `won_once` carry over.
-    void start_game();
+    /// Starts a new game at `start_level`, held to the campaign (1 to `campaign_levels`). Which levels a player may
+    /// start at is `can_start_at` in save_data.hpp. Points, run and step reset; the wallet and `won_once` carry over.
+    /// The points for the skipped levels come when the start level is cleared, so a game that starts high and stops at
+    /// once scores nothing.
+    void start_game(int start_level = 1);
 
     /// One twentieth of a second (Tuning::ticks_per_second) of play.
     void tick();

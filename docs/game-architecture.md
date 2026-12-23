@@ -55,7 +55,7 @@ class GameSession
 public:
     GameSession(const Tuning& tuning, std::uint64_t seed);
 
-    void start_game();
+    void start_game(int start_level = 1);
     void tick();
     void answer(int tile_index);
     void use_hint();
@@ -193,6 +193,7 @@ Version 2 (decided 15 Nov 2026, see `SPEC.md`, Players and Sync) splits the docu
 | `players[].removed` | A removed player is kept as a mark, so a merge cannot bring the player back |
 | `players[].coins` | One entry per device that earned or spent for this player. The wallet is the sum of `earned` less the sum of `spent`, never below 0 |
 | `players[].best` | The player's best final score |
+| `players[].cleared` | The highest campaign level the player has cleared, 0 for none. Optional on reading: when absent it is 12 for a player with the win mark and 0 for any other |
 
 A version 1 save migrates to one player, `first`, with its coins as `earned` under the device, its top 10 entries numbered in rank order, and its run. A field added later for a new feature is optional on reading and takes its default when absent, as `haptics` did, so the version does not rise for each one. In version 2 `game_center`, `haptics` and `cloud_sync` are optional on reading. `id`, `sound`, `music`, `current_player` and `next_seq` are required.
 
@@ -466,7 +467,7 @@ A replay is a seed, a tuning name and a list of commands with the tick each arri
 }
 ```
 
-A command's `tick` is the number of `tick()` calls made before it, and the runner makes them between commands. Optional fields: `wallet` and `won_once` (the starting save values), `end_tick` (keep ticking to here after the last command, so a run can end in the bomb), and `note` and `recipe` (for readers and for the harness, which rewrites a file from its recipe). Hashes are 16 lowercase hex digits. The code is `replay.hpp` in `libs/core`.
+A command's `tick` is the number of `tick()` calls made before it, and the runner makes them between commands. A `start_game` may carry a `level`, the start level, when it is not 1. Optional fields: `wallet` and `won_once` (the starting save values), `end_tick` (keep ticking to here after the last command, so a run can end in the bomb), and `note` and `recipe` (for readers and for the harness, which rewrites a file from its recipe). Hashes are 16 lowercase hex digits. The code is `replay.hpp` in `libs/core`.
 
 The set covers a perfect level, a level with wrong answers and hints, a time-out in the alert zone, the 12-level win, and endless mode to level 20. A deliberate rule or tuning change regenerates the affected replays in the same commit, and the diff is reviewed. A replay that changes without a deliberate rule change is a bug.
 
