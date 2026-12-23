@@ -17,7 +17,7 @@ are in the `android` block of `.github/toolchain-versions.json`. Qt is the `qt` 
 
 | Variable | Meaning |
 |---|---|
-| `HEART_BOOM_MATHS_QT_ANDROID_ROOT` | Qt's Android kit, for example `Qt/6.12.0/android_arm64_v8a`. The kit names the architecture |
+| `HEART_BOOM_MATHS_QT_ANDROID_ROOT` | Qt's Android kit, for example `Qt/6.12.1/android_arm64_v8a`. The kit names the architecture |
 | `ICL_QT_ROOT` | The desktop kit of the same Qt version |
 | `ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` | The SDK and the NDK in it. Qt 6.12's kit is built with NDK r27c (`27.2.12479018`), which CI uses |
 

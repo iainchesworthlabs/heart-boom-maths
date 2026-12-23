@@ -19,7 +19,7 @@ needs in the environment.
 | `heart-boom-maths.js`, `heart-boom-maths.wasm.gz` | Emscripten's glue, and the game with Qt linked in, compressed with gzip |
 | `LICENSE.txt`, `notices.txt` | The licence, and the Qt, dependency and font notices About shows |
 
-**One Emscripten release.** Qt 6.12.0's kit was built with Emscripten 5.0.5 and refuses to configure with any other
+**One Emscripten release.** Qt 6.12.1's kit was built with Emscripten 5.0.5 and refuses to configure with any other
 (`QT_EMCC_VERSION` in its `qconfig.h`). So the `emscripten` pin of `.github/toolchain-versions.json` is 5.0.5, with `emsdk_commit` beside it. The game build and the build of the rules and text harness use it. It stays there until a Qt
 release is built against a newer Emscripten. The composite action `.github/actions/web-build`, which builds the game for
 CI and for the site, checks it against the kit.
@@ -73,7 +73,7 @@ A page that opens in a background tab is reported once at the start. On other sy
 
 ## Sound
 
-Qt Multimedia is not part of the WebAssembly kit that aqtinstall installs for Qt 6.12.0 (the module list of that kit has no `qtmultimedia`). So the browser build has no sound backend and starts silent. The log says `audio: silent (no Qt Multimedia in this build, or no output device)`. The filter that unlocks a browser's sound on the first tap is ready for a backend.
+Qt Multimedia is not part of the WebAssembly kit that aqtinstall installs for Qt 6.12.1 (the module list of that kit has no `qtmultimedia`). So the browser build has no sound backend and starts silent. The log says `audio: silent (no Qt Multimedia in this build, or no output device)`. The filter that unlocks a browser's sound on the first tap is ready for a backend.
 
 The owner must decide between two solutions. One is Qt Multimedia built from source for the web. The other is a small backend for the browser's own audio. The `AudioBackend` interface permits that with no change to the rules.
 

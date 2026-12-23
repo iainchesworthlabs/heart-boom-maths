@@ -71,7 +71,7 @@ int argument_value(std::span<const std::string_view> arguments, std::string_view
 
 void wait_for_the_profiler(const profiling::Session& profiler, const profiling::StartupDecision& decision)
 {
-    static_cast<void>(std::fputs("Tracy profiler started: connect a Tracy 0.14 profiler to 127.0.0.1:8086\n", stderr));
+    static_cast<void>(std::fputs("Tracy profiler started: connect a Tracy 0.15 profiler to 127.0.0.1:8086\n", stderr));
     if (!decision.wait)
     {
         return;

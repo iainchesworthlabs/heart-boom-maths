@@ -18,8 +18,8 @@ The game builds for iPhone and iPad from the same C++ core and QML as every othe
   building (`moc`, `rcc`, `qmlcachegen`, `qmlimportscanner`).
 
 ```bash
-export HEART_BOOM_MATHS_QT_IOS_ROOT=~/Qt/6.12.0/ios
-export ICL_QT_ROOT=~/Qt/6.12.0/macos
+export HEART_BOOM_MATHS_QT_IOS_ROOT=~/Qt/6.12.1/ios_device
+export ICL_QT_ROOT=~/Qt/6.12.1/macos
 cmake --preset ios-game-release
 cmake --build --preset ios-game-release
 apps/game/ios/verify_game_app.sh build/ios-game-release/Release-iphoneos/heart-boom-maths.app \
