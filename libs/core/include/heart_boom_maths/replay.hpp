@@ -44,6 +44,7 @@ struct ReplayCommand
     int tick = 0; // tick() calls made before this command; never decreases from one command to the next
     ReplayAction action = ReplayAction::START_GAME;
     int tile = -1; // ANSWER only
+    int level = 1; // START_GAME only: the start level
 
     friend bool operator==(const ReplayCommand&, const ReplayCommand&) = default;
 };

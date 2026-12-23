@@ -284,6 +284,31 @@ TEST_CASE("The level-clear card shows the numbers the core gave, and NEXT LEVEL 
     CHECK(s.has("playScreen"));
 }
 
+TEST_CASE("The first level of a game that skipped levels shows the points for them", "[ui][scores][levelclear]")
+{
+    Shell s(PHONE);
+    s.start();
+    s.clear_level();
+    s.wait_out_holds();
+    CHECK_FALSE(s.visible("skippedRow"));
+    s.tap("nextLevelButton");
+    s.clear_level();
+    s.wait_out_holds();
+    s.tap("nextLevelButton");
+    s.c().pause();
+    s.c().quit();
+    s.c().skipName();
+    s.c().startGame(2);
+    s.clear_level();
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "levelClear");
+    CHECK(s.visible("skippedRow"));
+    CHECK(s.label_of("skippedRow") == "Levels skipped: 1");
+    CHECK(s.value_of("skippedRow") == "+300");
+    s.check_inside({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
+    s.check_stacked({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
+}
+
 TEST_CASE("A level with a wrong answer has no perfect row and says how many were correct", "[ui][scores][levelclear]")
 {
     Shell s(PHONE);

@@ -94,6 +94,16 @@ The owner must still do these items:
 - Turn on the iCloud capability for the App ID.
 - The device tests.
 
+### What moves into 1.0 (24 Dec 2026)
+
+The project owner chose "Worlds and new modes" for 1.0:
+
+- From the table above: the start level (8), look-again pictures (9), worlds (10) and Calm mode (11).
+- New: Rush mode, one fuse with no fixed number of questions.
+- After 1.0: Dress up, diamonds and animal friends (4 to 7), and two-player (12).
+
+The game pays the points for skipped levels when the start level is complete, not at the start. If it paid them at the start, a game that starts at level 12 and stops at once enters the top 10 with 3,300 points. The level tables of the three new worlds and the rules of Rush are proposals until the owner and the designer review them.
+
 ### Gaps in the players rules (15 Nov 2026)
 
 Small points the twelve decisions do not state. The owner accepted all eight answers on 15 Nov 2026.

@@ -179,7 +179,7 @@ std::expected<std::vector<CoinEntry>, SaveError> read_coins(const Value& player)
     return entries;
 }
 
-std::expected<Player, SaveError> read_player(const Value& item)
+std::expected<Player, SaveError> read_player(const Value& item, const Tuning& tuning)
 {
     if (item.kind() != json::Kind::OBJECT)
     {
@@ -220,7 +220,18 @@ std::expected<Player, SaveError> read_player(const Value& item)
     {
         return std::unexpected(coins.error());
     }
-    return Player{**id, **name, *name_rev, *removed, *won_once, *best, std::move(*coins)};
+    // Optional: a save from before start levels has no such field. The win mark says that every level was cleared.
+    std::int64_t cleared = *won_once ? tuning.campaign_levels : 0;
+    if (item.find("cleared") != nullptr)
+    {
+        const auto value = read_integer(item, "cleared");
+        if (!value)
+        {
+            return std::unexpected(value.error());
+        }
+        cleared = *value;
+    }
+    return Player{**id, **name, *name_rev, *removed, *won_once, *best, std::move(*coins), cleared};
 }
 
 std::expected<SharedData, SaveError> read_shared(const Value& root, const Tuning& tuning)
@@ -244,7 +255,7 @@ std::expected<SharedData, SaveError> read_shared(const Value& root, const Tuning
     data.players.reserve((*items)->size());
     for (const Value& item : **items)
     {
-        auto player = read_player(item);
+        auto player = read_player(item, tuning);
         if (!player)
         {
             return std::unexpected(player.error());
@@ -431,6 +442,8 @@ void append_players(std::string& out, const std::vector<Player>& players)
         const Player& player = players[i];
         out.append(i == 0 ? "{\"best\":" : ",{\"best\":");
         json::append_integer(out, player.best);
+        out.append(",\"cleared\":");
+        json::append_integer(out, player.cleared);
         out.append(",\"coins\":");
         append_coins(out, player.coins);
         out.append(",\"id\":");

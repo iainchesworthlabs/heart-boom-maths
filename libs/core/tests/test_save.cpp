@@ -187,10 +187,11 @@ TEST_CASE("the default save round-trips", "[unit][save]")
 {
     const auto text = serialise(SaveData{});
     REQUIRE(text.has_value());
-    REQUIRE(*text ==
-            R"({"device":{"cloud_sync":false,"current_player":"first","game_center":false,"haptics":true,"id":"",)"
-            R"("music":true,"next_seq":1,"sound":true},"shared":{"players":[{"best":0,"coins":[],"id":"first",)"
-            R"("name":"","name_rev":0,"removed":false,"won_once":false}],"top10":[]},"version":2})");
+    REQUIRE(
+        *text ==
+        R"({"device":{"cloud_sync":false,"current_player":"first","game_center":false,"haptics":true,"id":"",)"
+        R"("music":true,"next_seq":1,"sound":true},"shared":{"players":[{"best":0,"cleared":0,"coins":[],"id":"first",)"
+        R"("name":"","name_rev":0,"removed":false,"won_once":false}],"top10":[]},"version":2})");
     REQUIRE(parse(*text).data == SaveData{});
 }
 
@@ -208,12 +209,13 @@ TEST_CASE("the serialised form is stable", "[unit][save]")
     data.shared.top10 = {{"ROCKET", 1640, std::string(THIS_DEVICE), 2}};
     const auto text = serialise(data);
     REQUIRE(text.has_value());
-    REQUIRE(*text ==
-            R"({"device":{"cloud_sync":false,"current_player":"first","game_center":false,"haptics":true,)"
-            R"("id":"9f1c2a7b3d4e5f60","music":true,"next_seq":3,"run":[1,2,3],"run_player":"first","sound":true},)"
-            R"("shared":{"players":[{"best":1640,"coins":[{"device":"9f1c2a7b3d4e5f60","earned":80,"spent":19}],)"
-            R"("id":"first","name":"ROCKET","name_rev":1,"removed":false,"won_once":false}],)"
-            R"("top10":[{"device":"9f1c2a7b3d4e5f60","name":"ROCKET","score":1640,"seq":2}]},"version":2})");
+    REQUIRE(
+        *text ==
+        R"({"device":{"cloud_sync":false,"current_player":"first","game_center":false,"haptics":true,)"
+        R"("id":"9f1c2a7b3d4e5f60","music":true,"next_seq":3,"run":[1,2,3],"run_player":"first","sound":true},)"
+        R"("shared":{"players":[{"best":1640,"cleared":0,"coins":[{"device":"9f1c2a7b3d4e5f60","earned":80,"spent":19}],)"
+        R"("id":"first","name":"ROCKET","name_rev":1,"removed":false,"won_once":false}],)"
+        R"("top10":[{"device":"9f1c2a7b3d4e5f60","name":"ROCKET","score":1640,"seq":2}]},"version":2})");
 }
 
 TEST_CASE("the text of a save is what the JSON writer gives for the document it holds", "[unit][save]")
