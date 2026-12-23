@@ -11,7 +11,8 @@ behind and fails the Plan job.
 |---|---|
 | Draft pull request | Policy, Plan, Project rules, workflow analysis, dependency scan |
 | Ready pull request | Above, plus Linux release, sanitizer and profile builds and coverage |
-| Merge queue, push to `develop` | Above, plus Linux debug and TSan, macOS, Windows release and ASan |
+| Merge queue | Above, plus Linux debug and TSan, macOS, Windows release and ASan |
+| Push to `develop` | The same without macOS, which the merge queue has just built, and without the dependency scan |
 | Change to what the iOS build reads (a path filter), or a manual run | iOS compile checks (`ios-build.yml` for the stub, `ios-game-build.yml` for the game; not required) |
 | Change to what the Android build reads (a path filter), or a manual run | Android compile check (`android-build.yml`, not required) |
 | Change to what the browser build reads (a path filter), or a manual run | WebAssembly build (`wasm-build.yml`, not required) |
@@ -104,8 +105,9 @@ gh workflow run ci.yml --ref <branch> -f runner_mode=overflow   # one run only, 
 
 Two jobs defined in `ci.yml` are the required checks: **CI Status** and **Scan dependency diff**.
 CI Status fails when any job failed or was cancelled, and when a job the plan asked for was
-skipped. Do not require checks from the called workflows by name; their names carry the caller's
-job name as a prefix.
+skipped. The merge queue waits up to 360 minutes for them, because a Mac runner can take hours to
+start (`.github/rulesets/merge-queue-develop.json`). Do not require checks from the called workflows
+by name; their names carry the caller's job name as a prefix.
 
 `ios-build.yml` is a separate workflow because a macOS runner is billed at a multiple and a required check that a path
 filter keeps from running never reports. It compiles `apps/ios` unsigned with the `ios-release` preset and looks inside
