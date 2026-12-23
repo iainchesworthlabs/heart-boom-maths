@@ -1280,3 +1280,105 @@ TEST_CASE("Every world shows a sum, its card, its score and its own top 10", "[u
     s.tap("playAgainButton");
     CHECK(s.c().world() == world);
 }
+
+TEST_CASE("LOOK AGAIN shows the missed sums as pictures, from both cards", "[ui][scores][lookagain]")
+{
+    const SizeCase window =
+        GENERATE(SizeCase{"phone", PHONE}, SizeCase{"small phone", SMALL_PHONE}, SizeCase{"desktop", DESKTOP});
+    CAPTURE(window.name);
+    using World = GameController::World;
+    const World world = GENERATE(World::Sums, World::TimesTables);
+    SaveData data;
+    data.shared.players[0].cleared = 12;
+    data.shared.players[0].worlds[1].cleared = 12;
+    Shell s(window.size, serialise(data).value());
+    s.c().startGame(10, GameController::Mode::Classic, world);
+    for (int i = 0; i < 10; ++i)
+    {
+        if (i < 3)
+        {
+            s.rig.answer_wrong();
+        }
+        else
+        {
+            s.rig.answer_right();
+        }
+    }
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "levelClear");
+    s.check_inside({"levelClearBurst", "pointsCard", "coinsCard", "lookAgainButton", "nextLevelButton", "nextUpText"});
+    s.check_stacked({"levelClearBurst", "pointsCard", "coinsCard", "lookAgainButton", "nextLevelButton", "nextUpText"});
+    CHECK(s.rect_of("lookAgainButton").height() >= 38);
+    s.tap("lookAgainButton");
+    REQUIRE(s.has("lookAgainScreen"));
+    s.check_inside({"missedSum0", "missedSum1", "missedSum2"});
+    s.check_stacked({"backButton", "missedSum0", "missedSum1", "missedSum2"});
+    CHECK_FALSE(s.text_of("missedSumText0").contains("?"));
+    s.tap("backButton");
+    CHECK_FALSE(s.has("lookAgainScreen"));
+
+    // The next level starts with nothing missed.
+    s.tap("nextLevelButton");
+    s.c().pause();
+    s.c().quit();
+    s.c().skipName();
+    s.h.settle();
+    REQUIRE(s.screen() == "gameOver");
+    CHECK_FALSE(s.visible("lookAgainButton"));
+    s.tap("playAgainButton");
+    s.rig.answer_wrong();
+    s.rig.play_for_ms(61000);
+    s.c().skipName();
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "gameOver");
+    s.check_inside({"boomBurst", "resultCard", "walletCard", "lookAgainButton", "playAgainButton", "homeButton"});
+    s.tap("lookAgainButton");
+    CHECK(s.visible("missedSum0"));
+    CHECK_FALSE(s.has("missedSum1"));
+}
+
+TEST_CASE("The picture of a sum follows its operation", "[ui][scores][lookagain]")
+{
+    struct Case
+    {
+        const char* parts;
+        bool dots;
+        int rows;
+        int columns;
+        int whole;
+    };
+    const Case c = GENERATE(Case{"[\"3\",\"×\",\"4\",\"=\",\"12\"]", true, 3, 4, 0},
+                            Case{"[\"12\",\"÷\",\"3\",\"=\",\"4\"]", true, 3, 4, 0},
+                            Case{"[\"7\",\"+\",\"8\",\"=\",\"15\"]", false, 0, 0, 15},
+                            Case{"[\"9\",\"-\",\"9\",\"=\",\"0\"]", false, 0, 0, 9},
+                            Case{"[\"50\",\"+\",\"20\",\"+\",\"5\",\"-\",\"60\",\"=\",\"15\"]", false, 0, 0, 75});
+    CAPTURE(c.parts);
+    const auto h = QmlHarness::from_source(QStringLiteral(R"(
+import QtQuick
+import HeartBoomMaths
+Item {
+    SumPicture {
+        objectName: "picture"
+        width: 300
+        height: 112
+        parts: %1
+    }
+}
+)")
+                                               .arg(QString::fromUtf8(c.parts))
+                                               .toUtf8(),
+                                           QSize{320, 120});
+    const QObject* picture = h.find("picture");
+    REQUIRE(picture != nullptr);
+    CHECK(property_of(picture, "dots").toBool() == c.dots);
+    CHECK(property_of(picture, "rows").toInt() == c.rows);
+    CHECK(property_of(picture, "columns").toInt() == c.columns);
+    if (!c.dots)
+    {
+        CHECK(property_of(picture, "whole").toInt() == c.whole);
+    }
+    const QQuickItem* shown = h.find_item(c.dots ? "dotGrid" : "bars");
+    CHECK(shown->isVisible());
+    CHECK(shown->width() <= 300);
+    CHECK(shown->height() <= 112);
+}

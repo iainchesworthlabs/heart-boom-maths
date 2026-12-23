@@ -507,6 +507,37 @@ TEST_CASE("Calm runs no clock, scores nothing and counts its cleared levels and 
     CHECK(rig.scores.submitted.empty());
 }
 
+TEST_CASE("The missed sums of a level are kept with their answers, the newest three",
+          "[integration][controller][lookagain]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory);
+    GameController& c = rig.controller;
+    c.startGame();
+    rig.answer_right();
+    CHECK(c.missed_sums().isEmpty());
+    QStringList asked;
+    for (int i = 0; i < 5; ++i)
+    {
+        const Question& q = c.session_view().question;
+        asked << c.question_text().replace(QStringLiteral("?"), QString::number(q.answer));
+        rig.answer_wrong();
+    }
+    REQUIRE(c.missed_sums().size() == LOOK_AGAIN_SUMS);
+    for (int i = 0; i < 3; ++i)
+    {
+        CHECK(c.missed_sums().at(i).toStringList().join(QStringLiteral(" ")) == asked.at(i + 2));
+    }
+    for (int i = 0; i < 4; ++i)
+    {
+        rig.answer_right();
+    }
+    REQUIRE(c.state() == State::LevelClear);
+    CHECK(c.missed_sums().size() == LOOK_AGAIN_SUMS);
+    c.nextLevel();
+    CHECK(c.missed_sums().isEmpty());
+}
+
 TEST_CASE("Rush keeps a best of its own, away from the top 10 and the leaderboard", "[integration][controller][modes]")
 {
     MemorySaveStore memory;

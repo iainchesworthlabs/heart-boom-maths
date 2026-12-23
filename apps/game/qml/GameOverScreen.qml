@@ -21,7 +21,12 @@ ScorePage {
     signal top10Requested
     signal homeRequested
 
-    designHeight: 730
+    // LOOK AGAIN shows when a sum was missed in the last level.
+    readonly property bool canLookAgain: game.missedSums.length > 0
+
+    signal lookAgainRequested
+
+    designHeight: canLookAgain ? 796 : 730
     columnSpacing: 14
     topMax: 52
 
@@ -136,6 +141,21 @@ ScorePage {
         text: qsTr("WALLET %1").arg(Theme.formatNumber(root.game.wallet))
         // "saved" is only true when the save could be written: a save from a newer version is left alone.
         note: root.game.saveBlocked ? "" : qsTr("saved")
+    }
+
+    ComicButton {
+        objectName: "lookAgainButton"
+        Layout.fillWidth: true
+        Layout.preferredHeight: 52 * root.unit
+        visible: root.canLookAgain
+        variant: "secondary"
+        text: qsTr("LOOK AGAIN")
+        pixelSize: 28 * root.unit
+        letterSpacing: 2 * root.unit
+        borderWidth: Theme.outlineLarge * root.unit
+        radius: 18 * root.unit
+        shadowOffset: Theme.shadowSmall * root.unit
+        onClicked: root.lookAgainRequested()
     }
 
     ComicButton {

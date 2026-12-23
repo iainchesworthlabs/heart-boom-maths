@@ -180,6 +180,7 @@ set(HEART_BOOM_MATHS_QML_FILES
     qml/HalftoneBackground.qml
     qml/HeartBomb.qml
     qml/LevelClearScreen.qml
+    qml/LookAgainScreen.qml
     qml/Main.qml
     qml/MusicIcon.qml
     qml/NameEntryScreen.qml
@@ -211,6 +212,7 @@ set(HEART_BOOM_MATHS_QML_FILES
     qml/SparkStar.qml
     qml/StarBurst.qml
     qml/StatRow.qml
+    qml/SumPicture.qml
     qml/TextViewer.qml
     qml/Theme.qml
     qml/TitleScreen.qml

@@ -44,11 +44,12 @@ Every state of the core has exactly one screen, and every screen can be left by 
 | Title | state Idle, or GameOver after HOME | PLAY or NEW GAME (opens the New game page). CONTINUE (restores the saved run to Paused, only for the player who owns it). TOP 10, the gear and the player card (pages) |
 | Play | Playing, Paused (with the pause overlay), and for a hold after the last answer of a level or the bomb | the pause button, the last answer (level clear, win), the bomb (game over) |
 | Pause overlay | Paused | RESUME, QUIT, the gear (Settings page) |
-| Level clear | LevelClear, after the hold of the last answer | NEXT LEVEL |
+| Level clear | LevelClear, after the hold of the last answer | NEXT LEVEL, LOOK AGAIN (page, only when a sum of the level was missed) |
 | Win | Won, after the hold | ENDLESS MODE (level 13), FINISH (game over) |
 | Name entry | GameOver when the score earned a place and the player has no name | SAVE (names the player, the Top 10 page, then the game-over card), SKIP (the game-over card) |
-| Game over | GameOver | PLAY AGAIN, TOP 10 (page), HOME |
+| Game over | GameOver | PLAY AGAIN, TOP 10 (page), HOME, LOOK AGAIN (page, only when a sum of the last level was missed) |
 | New game (page) | PLAY or NEW GAME on Title, or on the Top 10 opened from Title | the worlds, the modes, the levels, START, the back arrow |
+| Look again (page) | LOOK AGAIN on the level-clear or the game-over card | the back arrow (to the same card) |
 | Top 10 (page) | opened from Title, the game-over card, or SAVE | the back arrow, PLAY or PLAY AGAIN or NEW GAME |
 | Settings (page) | from the title's gear or the pause overlay's gear | the back arrow. ABOUT |
 | About (page) | from Settings | the back arrow (to Settings). The licence and notices texts open over it and close with their own back arrow |

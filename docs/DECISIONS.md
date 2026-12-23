@@ -104,6 +104,17 @@ The project owner chose "Worlds and new modes" for 1.0:
 
 The game pays the points for skipped levels when the start level is complete, not at the start. If it paid them at the start, a game that starts at level 12 and stops at once enters the top 10 with 3,300 points. The level tables of the three new worlds and the rules of Rush are proposals until the owner and the designer review them.
 
+Small choices made while building, for the owner and the designer to review:
+
+| Part | Built as |
+|---|---|
+| New game page | It has no board. It uses the existing components, and opens on the world, mode and level of the last game |
+| PLAY AGAIN | Repeats the same world, mode and start level |
+| Best score on the title | The best of all worlds. Each world keeps its own top 10 |
+| Game Center | Only a normal game of Sums is sent, because the scores of the worlds do not compare |
+| 1,000-coin win bonus | Paid once, for a normal game of Sums |
+| LOOK AGAIN | A button on the two cards that opens a page with at most three sums, because the cards have no room for the pictures |
+
 ### Gaps in the players rules (15 Nov 2026)
 
 Small points the twelve decisions do not state. The owner accepted all eight answers on 15 Nov 2026.

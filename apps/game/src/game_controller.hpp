@@ -42,6 +42,9 @@ inline constexpr int TICK_POLL_INTERVAL_MS = 25;
 /// never sees it, and the clock keeps running. To be judged on a device and adjusted there.
 inline constexpr std::int64_t TILE_GUARD_NS = 300'000'000;
 
+/// How many missed sums the look-again page shows: as many as fit a phone with their pictures. The newest are kept.
+inline constexpr qsizetype LOOK_AGAIN_SUMS = 3;
+
 /// What the controller is handed. It uses them and owns none of them; they must outlive it.
 struct GameServices
 {
@@ -123,6 +126,10 @@ class GameController final : public QObject
     // Keys: questionNumber, parts, tiles, removedTiles (bit i set means tile i was gone), tile, correctTile, correct.
     // Empty before the first answer. Set before answerCorrect and answerWrong are emitted.
     Q_PROPERTY(QVariantMap answered READ answered NOTIFY answeredChanged FINAL)
+
+    // The sums the child missed in the level on screen (in Rush, in the game), newest last and at most LOOK_AGAIN_SUMS:
+    // each is a list of parts with the answer in its place, for example 7, +, 8, =, 15. For the look-again page.
+    Q_PROPERTY(QVariantList missedSums READ missed_sums NOTIFY missedSumsChanged FINAL)
 
     // The timer.
     Q_PROPERTY(int ticksLeft READ ticks_left NOTIFY timeChanged FINAL)
@@ -435,6 +442,7 @@ public:
     [[nodiscard]] bool hint_available() const;
     [[nodiscard]] int hint_cost() const;
     [[nodiscard]] QVariantMap answered() const;
+    [[nodiscard]] QVariantList missed_sums() const;
     [[nodiscard]] int ticks_left() const;
     [[nodiscard]] int seconds_left() const;
     [[nodiscard]] bool alert() const;
@@ -505,6 +513,7 @@ signals:
     void removedTilesChanged();
     void hintAvailableChanged();
     void answeredChanged();
+    void missedSumsChanged();
     void timeChanged();
     void alertChanged();
     void pointsChanged();
@@ -624,6 +633,7 @@ private:
     EndReason m_EndReason = EndReason::Bomb;
     std::int64_t m_FinalScore = 0;
     int m_FinalLevel = 0;
+    QVariantList m_MissedSums;
     heart_boom_maths::World m_Top10World = heart_boom_maths::World::SUMS;
     bool m_NewBest = false;
     int m_NameRank = 0; // 0 when the score does not qualify, or the name is dealt with
