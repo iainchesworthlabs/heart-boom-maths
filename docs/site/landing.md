@@ -57,7 +57,7 @@ If you give 3 correct answers in a row, you get 2 times the points. If you give 
 
 ### Be fast!
 
-When you have only 10 seconds, the screen shows "HURRY!" and the heart bomb becomes red. A correct answer gives you more time.
+When you have only 10 seconds, the screen shows "BE FAST!" and the heart bomb becomes red. A correct answer gives you more time.
 
 ### The heart bomb pops
 
@@ -141,7 +141,7 @@ The wrong answers are usually near the correct answer. For example, a wrong answ
 
 ### Help after a wrong answer
 
-If your child taps a wrong answer, the screen shows "NOT QUITE!" and the correct answer. Then the game shows the next sum.
+If your child taps a wrong answer, the screen shows "THE ANSWER IS" with the correct answer. Then the game shows the next sum.
 
 ### Easy to stop
 
