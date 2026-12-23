@@ -3,9 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-// About (board CP15): the version and build, the font licences, and four rows: Licence and Third-party notices open
-// a text that scrolls over this screen, and Privacy policy and Source code ask the controller to open a web address, which
-// puts the parental gate in front of it. Nothing here opens an address itself.
+// About (board CP15): the version and build, the support address, the font licences, and four rows: Licence and Third-party
+// notices open a text that scrolls over this screen, and Privacy policy and Source code ask the controller to open a web
+// address, which puts the parental gate in front of it. Nothing here opens an address itself.
 //
 // A focus scope: the shell gives the screen the keyboard, and the scope passes it on to the frame (or to the text viewer
 // while one is open), so the Android back key reaches the screen that is on top.
@@ -82,7 +82,7 @@ FocusScope {
 
                 // The shadows of the cards reach past the column on the right and below.
                 width: flick.width - 8 * frame.unit
-                spacing: 14 * frame.unit
+                spacing: 12 * frame.unit
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -116,6 +116,18 @@ FocusScope {
                             color: Theme.ink
                             font.family: Theme.bodyFont
                             font.pixelSize: 18 * frame.unit
+                        }
+                        // Text only: a mail link would leave the game, and then it would need the parental gate.
+                        Text {
+                            objectName: "aboutSupport"
+                            Layout.fillWidth: true
+                            text: "support@iainchesworthlabs.com"
+                            textFormat: Text.PlainText
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 12
+                            color: Theme.ink
+                            font.family: Theme.bodyFont
+                            font.pixelSize: 16 * frame.unit
                         }
                     }
                 }
