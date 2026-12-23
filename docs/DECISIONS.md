@@ -76,6 +76,16 @@ The mechanics of the party cat, the bonus animal and diamonds are new proposals:
 
 Decision 1 is built (the cloud-sync branch): `COMPLIANCE.md` and the privacy policy are written, and `ios.md` lists what was and was not confirmed against Apple's documentation. Still to do, and the owner's: the store forms and App Privacy answers (Apple's definition of "collect" does not name iCloud, so how data kept in the user's own iCloud is answered is for the owner to confirm), turning the iCloud capability on for the App ID, and the device tests.
 
+### What moves into 1.0 (24 Dec 2026)
+
+The project owner chose "Worlds and new modes" for 1.0:
+
+- From the table above: the start level (8), look-again pictures (9), worlds (10) and Calm mode (11).
+- New: Rush mode, one fuse with no fixed number of questions.
+- After 1.0: Dress up, diamonds and animal friends (4 to 7), and two-player (12).
+
+The points for skipped levels are paid when the start level is cleared, not at the start. Otherwise a game that starts at level 12 and stops at once would enter the top 10 with 3,300 points. The level tables of the three new worlds and the rules of Rush are proposals until the owner and the designer have looked at them.
+
 ### Gaps in the players rules (15 Nov 2026)
 
 Small points the twelve decisions do not state. The owner accepted all eight answers on 15 Nov 2026.

@@ -91,6 +91,7 @@ void merge_player(Player& into, Player&& other)
     into.removed = into.removed || other.removed;
     into.won_once = into.won_once || other.won_once;
     into.best = std::max(into.best, other.best);
+    into.cleared = std::max(into.cleared, other.cleared);
     into.coins.insert(into.coins.end(), std::make_move_iterator(other.coins.begin()),
                       std::make_move_iterator(other.coins.end()));
 }

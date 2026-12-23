@@ -68,6 +68,7 @@ add_executable(heart_boom_maths_core_tests
     test_save_merge.cpp
     test_save_players.cpp
     test_session.cpp
+    test_start_level.cpp
     test_session_property.cpp
     test_tuning.cpp
     test_version.cpp)
