@@ -148,6 +148,8 @@ class GameController final : public QObject
     // answerPoints, answerCoins, streakCoins, levelPoints, levelCoins, complete, nextUp). `complete` is false when the
     // level was resumed from a saved run part way: the answers before the pause are then not known, so levelPoints and
     // levelCoins are 0 and a screen leaves them out.
+    // A card that CONTINUE brought back has only level, correctAnswers, totalPoints, wallet, complete (false) and
+    // nextUp.
     Q_PROPERTY(QVariantMap levelClear READ level_clear NOTIFY levelClearChanged FINAL)
 
     // The win screen: the bonus the win paid (0 when it was paid in an earlier game) and the number of campaign levels.
@@ -189,9 +191,9 @@ class GameController final : public QObject
     // The saved run that CONTINUE offers on the title screen. A device keeps one run, with the player who paused it, so
     // both are false and empty while another player is the current one.
     Q_PROPERTY(bool hasSavedRun READ has_saved_run NOTIFY savedRunChanged FINAL)
-    // What the saved run was when it was saved, for the caption under CONTINUE: keys level, secondsLeft,
-    // mode and world.
-    // Empty when there is no run, when it is another player's, or when it is not a state the core would restore.
+    // What the saved run was when it was saved, for the caption under CONTINUE: keys level, secondsLeft, mode, world
+    // and levelComplete (the run is the card after a level or after the win, not a level part way through). Empty when
+    // there is no run, when it is another player's, or when it is not a state the core would restore.
     Q_PROPERTY(QVariantMap savedRun READ saved_run NOTIFY savedRunChanged FINAL)
 
     // The players. `players` lists the active ones in the order of the save; each map has id, name (empty until it is
@@ -578,6 +580,11 @@ private:
     void apply_settings() const;
     void sync_haptics();
     void play_haptic(HapticId id) const;
+    /// Leaves the level-clear card or the win screen for a level: arms the tile guard and drops a run saved on the
+    /// card.
+    void leave_card(bool was_card);
+    /// Fills the level-clear card and the win screen from a restored session.
+    void restore_card();
     void remember_run();
     void forget_saved_run() noexcept;
     void forget_own_saved_run() noexcept;

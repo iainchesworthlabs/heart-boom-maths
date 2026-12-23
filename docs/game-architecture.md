@@ -422,7 +422,7 @@ Deviations from the sketches above, all small:
 ### As built (journeys and lifecycle)
 
 - [User journeys](user-journeys.md) has the screens, every way between them, the saved data at each step and the effect of an interruption. The open decisions for the owner are at its top.
-- `continueGame()` first restores a saved run on a scratch session. It resumes the run only when it is a running or paused level. A level-clear card, a win or a finished game counts as a run that the game cannot restore. That run is spent, and the controller emits `continueFailed`.
+- `continueGame()` first restores a saved run on a scratch session. It resumes the run only when it is a running or paused level, a level-clear card or a win. A finished game counts as a run that the game cannot restore. That run is spent, and the controller emits `continueFailed`.
 - `on_application_state(false)` also closes the parental gate. `AnswerFeedback` ends its hold on any game over that is not the bomb.
 - `AppShell.qml` handles the back key (a `Back` shortcut) for the screens that have no back button. `ScreenFrame` handles it for the pages and the gate. About is a focus scope, so the key goes to its frame or its text viewer.
 

@@ -35,7 +35,7 @@ Decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 8) and moved into 1
 
 ### Calm and Rush
 
-Calm was decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 11). The Rush rules are a proposal from 24 Dec 2026. The questions, the hints and the coins of an answer are the same in every mode. The mode belongs to the game, so a saved run keeps it.
+Calm was decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 11). The owner accepted the Rush rules on 24 Dec 2026. The questions, the hints and the coins of an answer are the same in every mode. The mode belongs to the game, so a saved run keeps it.
 
 | | Calm | Rush |
 |---|---|---|
@@ -72,7 +72,7 @@ Difficulty moves on three dials: number size, operation mix and question shape. 
 
 ## Worlds
 
-Worlds were decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 10). The table below is a proposal from 24 Dec 2026. All four worlds are open from the start and share the player's coins. The table above is the world Sums. The other three have 12 levels too, with the same timer, points and coins.
+Worlds were decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 10). The owner accepted the table below on 24 Dec 2026. All four worlds are open from the start and share the player's coins. The table above is the world Sums. The other three have 12 levels too, with the same timer, points and coins.
 
 | Level | Number Bonds: make | Times Tables and Sharing: tables |
 |---|---|---|
@@ -233,6 +233,7 @@ The same rules apply on every platform.
 - When the app loses focus or goes to the background, it pauses at once and the bomb timer stops. A screen-time limit, a lock screen, a call, an app switch and a desktop window losing focus all count. In a browser, a hidden tab counts.
 - A pause writes the wallet, the settings, the top 10 and the current run. The run has the level, points, run and step, ticks left, and the current question and tile order. It also has the questions already asked in this level, the hint flag and the state of the random generator.
 - On return the game shows the pause screen with RESUME and QUIT. The clock stays stopped until RESUME.
+- When the app leaves the foreground on the level-clear card or the win screen, it writes the run too. CONTINUE then opens that card. The card shows the level, the correct answers, the score and the wallet, and leaves out the time bonus. The win bonus is not paid again.
 - The title screen shows CONTINUE beside NEW GAME when a run is saved. A saved run resumes once, and is deleted as soon as it loads.
 - The game does not read, detect or try to extend system limits. It has no ask-for-more-time button.
 

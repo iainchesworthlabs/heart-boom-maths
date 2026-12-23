@@ -109,12 +109,17 @@ std::int64_t best_of(const Player& player) noexcept
     return best;
 }
 
-/// A saved run is only ever written from the pause screen, so only a running or paused session is resumed. The core
-/// would also restore a level-clear card, a win or a finished game from a hand-made file, and the screens for those
-/// have numbers that only the events of the game on screen fill in.
+/// The card after a level or after the win. The game waits on it with no clock running.
+bool is_card(SessionState state) noexcept
+{
+    return state == SessionState::LEVEL_CLEAR || state == SessionState::WON;
+}
+
+/// A saved run is a paused level or a card. The core would also restore a finished game from a hand-made file, and
+/// there is nothing to continue in one.
 bool is_resumable(SessionState state) noexcept
 {
-    return state == SessionState::PLAYING || state == SessionState::PAUSED;
+    return state == SessionState::PLAYING || state == SessionState::PAUSED || is_card(state);
 }
 
 } // namespace
@@ -286,8 +291,12 @@ bool GameController::continueGame()
         // Only a paused run is ever written. Anything else waits on the pause screen too, never running by itself.
         m_Session.pause();
     }
-    // The snapshot holds the wallet as it was at the pause; the player's wallet may have moved since.
+    // The snapshot holds the wallet as it was when it was saved; the player's wallet may have moved since.
     take_current_player_into_session();
+    if (is_card(m_Session.view().state))
+    {
+        restore_card();
+    }
     process();
     persist();
     return true;
@@ -351,16 +360,16 @@ void GameController::quit()
 void GameController::nextLevel()
 {
     HBM_ZONE("controller.next_level");
+    const bool was_card = is_card(m_Session.view().state);
     m_Session.next_level();
-    arm_tile_guard();
-    process();
+    leave_card(was_card);
 }
 
 void GameController::keepGoing()
 {
+    const bool was_card = is_card(m_Session.view().state);
     m_Session.keep_going();
-    arm_tile_guard();
-    process();
+    leave_card(was_card);
 }
 
 void GameController::finish()
@@ -695,10 +704,7 @@ void GameController::on_application_state(bool active)
         m_Session.pause();
         process();
     }
-    if (m_Session.view().state == SessionState::PAUSED)
-    {
-        remember_run();
-    }
+    remember_run();
     sync_driver();
     sync_haptics();
     m_Services.audio->suspend();
@@ -1117,10 +1123,48 @@ void GameController::save_now()
     }
 }
 
+void GameController::leave_card(bool was_card)
+{
+    arm_tile_guard();
+    // A run was saved if the app left the foreground on the card. It is spent now, as it is after RESUME.
+    const bool spent = was_card && !is_card(m_Session.view().state) && run_is_current_players();
+    if (spent)
+    {
+        forget_saved_run();
+        emit savedRunChanged();
+    }
+    process();
+    if (spent)
+    {
+        persist();
+    }
+}
+
+void GameController::restore_card()
+{
+    // The save has the session but not the event that filled the card, so the card shows what the session knows. The
+    // missing keys tell the screen what to leave out.
+    const SessionView& v = m_Session.view();
+    m_WinBonus = 0; // paid before the save
+    emit winBonusChanged();
+    m_LevelClear = {
+        {QStringLiteral("level"), v.level},
+        {QStringLiteral("correctAnswers"), v.correct_answers},
+        {QStringLiteral("totalPoints"), static_cast<qlonglong>(v.points)},
+        {QStringLiteral("wallet"), static_cast<qlonglong>(v.wallet)},
+        {QStringLiteral("complete"), false},
+        {QStringLiteral("nextUp"), to_qstring(next_up_text(*m_Tuning, v.level + 1, timed(), v.world))},
+    };
+    m_MissedSums.clear();
+    emit missedSumsChanged();
+    emit levelClearChanged();
+}
+
 void GameController::remember_run()
 {
     HBM_ZONE("controller.remember_run");
-    if (m_Session.view().state != SessionState::PAUSED)
+    const SessionState state = m_Session.view().state;
+    if (state != SessionState::PAUSED && !is_card(state))
     {
         return;
     }
@@ -1778,6 +1822,7 @@ QVariantMap GameController::saved_run() const
         {QStringLiteral("secondsLeft"), v.seconds_left},
         {QStringLiteral("mode"), QVariant::fromValue(static_cast<Mode>(v.mode))},
         {QStringLiteral("world"), QVariant::fromValue(static_cast<World>(v.world))},
+        {QStringLiteral("levelComplete"), is_card(v.state)},
     };
 }
 

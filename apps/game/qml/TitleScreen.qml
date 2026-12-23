@@ -356,6 +356,9 @@ Item {
                 }
                 if (root.hasCaption) {
                     const world = [qsTr("Sums"), qsTr("Number Bonds"), qsTr("Times Tables"), qsTr("Sharing")][root.saved.world];
+                    if (root.saved.levelComplete) {
+                        return qsTr("Saved game: %1, level %2 complete").arg(world).arg(root.saved.level);
+                    }
                     switch (root.saved.mode) {
                     case GameController.Calm:
                         return qsTr("Saved game: %1, Calm, level %2").arg(world).arg(root.saved.level);

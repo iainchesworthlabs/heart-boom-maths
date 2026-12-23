@@ -1382,3 +1382,33 @@ Item {
     CHECK(shown->width() <= 300);
     CHECK(shown->height() <= 112);
 }
+
+TEST_CASE("CONTINUE opens the level-clear card that the app was closed on", "[ui][scores][journey]")
+{
+    const SizeCase window = GENERATE(SizeCase{"phone", PHONE}, SizeCase{"small phone", SMALL_PHONE});
+    CAPTURE(window.name);
+    std::string left;
+    {
+        Shell first(window.size);
+        first.c().startGame();
+        for (int i = 0; i < 10; ++i)
+        {
+            first.rig.answer_right();
+        }
+        first.c().on_application_state(false);
+        left = first.rig.store.text().value_or("");
+    }
+    Shell s(window.size, left);
+    CHECK(s.text_of("titleCaption") == QStringLiteral("Saved game: Sums, level 1 complete"));
+    s.tap("continueButton");
+    REQUIRE(s.screen() == "levelClear");
+    s.check_inside({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
+    CHECK(s.visible("answersRow"));
+    CHECK(s.visible("levelPointsRow"));
+    CHECK_FALSE(s.visible("timeRow"));
+    CHECK_FALSE(s.visible("perfectRow"));
+    CHECK_FALSE(s.visible("lookAgainButton"));
+    s.tap("nextLevelButton");
+    CHECK(s.screen() == "play");
+    CHECK(s.c().level() == 2);
+}

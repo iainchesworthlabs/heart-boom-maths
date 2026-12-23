@@ -7,6 +7,7 @@
 #include "services/clock.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <QSignalSpy>
 #include <functional>
@@ -807,10 +808,11 @@ TEST_CASE("Leaving the foreground on the title screen or a card writes the save 
     rig.play_level_right();
     c.on_application_state(false);
     CHECK(c.state() == State::LevelClear);
-    CHECK_FALSE(saved(memory).device.run.has_value());
+    CHECK(saved(memory).device.run.has_value()); // CONTINUE opens the card (SPEC, Interruptions and the saved run)
     c.on_application_state(true);
     c.nextLevel();
     CHECK(c.state() == State::Playing);
+    CHECK_FALSE(saved(memory).device.run.has_value());
 }
 
 TEST_CASE("CONTINUE restores the paused run once", "[integration][controller]")
@@ -1433,33 +1435,10 @@ std::string save_with_snapshot_after(const std::function<void(GameSession&)>& pl
     return *serialise(data);
 }
 
-void answer_all_right(GameSession& session)
-{
-    for (int i = 0; i < 10; ++i)
-    {
-        session.answer(session.view().question.correct_tile);
-    }
-}
-
 } // namespace
 
-TEST_CASE("A saved run that is not a paused level is refused and spent", "[integration][controller][journey]")
+TEST_CASE("A saved run that is a finished game is refused and spent", "[integration][controller][journey]")
 {
-    SECTION("a level-clear card")
-    {
-        MemorySaveStore memory(save_with_snapshot_after(answer_all_right));
-        Rig rig(memory);
-        CHECK(rig.controller.has_saved_run());
-        CHECK(rig.controller.saved_run().isEmpty()); // no caption for a run CONTINUE would not bring back
-        int failed = 0;
-        QObject::connect(&rig.controller, &GameController::continueFailed, [&] { ++failed; });
-        CHECK_FALSE(rig.controller.continueGame());
-        CHECK(failed == 1);
-        CHECK(rig.controller.state() == State::Idle);
-        CHECK(rig.controller.level() == 0);
-        CHECK_FALSE(saved(memory).device.run.has_value());
-        CHECK(wallet_of(saved(memory)) == 4);
-    }
     SECTION("a finished game")
     {
         MemorySaveStore memory(save_with_snapshot_after(
@@ -1469,9 +1448,17 @@ TEST_CASE("A saved run that is not a paused level is refused and spent", "[integ
                 session.quit();
             }));
         Rig rig(memory);
+        CHECK(rig.controller.has_saved_run());
+        CHECK(rig.controller.saved_run().isEmpty()); // no caption for a run CONTINUE would not bring back
+        int failed = 0;
+        QObject::connect(&rig.controller, &GameController::continueFailed, [&] { ++failed; });
         CHECK_FALSE(rig.controller.continueGame());
+        CHECK(failed == 1);
         CHECK(rig.controller.state() == State::Idle);
+        CHECK(rig.controller.level() == 0);
         CHECK_FALSE(rig.controller.has_saved_run());
+        CHECK_FALSE(saved(memory).device.run.has_value());
+        CHECK(wallet_of(saved(memory)) == 4);
     }
     SECTION("a paused level is still resumed")
     {
@@ -1480,6 +1467,111 @@ TEST_CASE("A saved run that is not a paused level is refused and spent", "[integ
         CHECK(rig.controller.saved_run().value(QStringLiteral("level")).toInt() == 1);
         CHECK(rig.controller.continueGame());
         CHECK(rig.controller.state() == State::Paused);
+    }
+}
+
+TEST_CASE("A game closed on a card continues on the same card", "[integration][controller][journey]")
+{
+    SECTION("the level-clear card")
+    {
+        MemorySaveStore memory;
+        qint64 points = 0;
+        qint64 wallet = 0;
+        {
+            Rig first(memory);
+            first.controller.startGame();
+            first.answer_wrong();
+            for (int i = 0; i < 9; ++i)
+            {
+                first.answer_right();
+            }
+            REQUIRE(first.controller.state() == State::LevelClear);
+            CHECK_FALSE(saved(memory).device.run.has_value()); // written only when the app leaves the foreground
+            first.controller.on_application_state(false);
+            points = first.controller.points();
+            wallet = first.controller.wallet();
+        }
+        Rig second(memory);
+        GameController& c = second.controller;
+        CHECK(c.saved_run().value(QStringLiteral("level")).toInt() == 1);
+        CHECK(c.saved_run().value(QStringLiteral("levelComplete")).toBool());
+        REQUIRE(c.continueGame());
+        CHECK(c.state() == State::LevelClear);
+        CHECK_FALSE(saved(memory).device.run.has_value());
+        CHECK(c.points() == points);
+        CHECK(c.wallet() == wallet);
+        const QVariantMap card = c.level_clear();
+        CHECK(card.value(QStringLiteral("level")).toInt() == 1);
+        CHECK(card.value(QStringLiteral("correctAnswers")).toInt() == 9);
+        CHECK(card.value(QStringLiteral("totalPoints")).toLongLong() == points);
+        CHECK(card.value(QStringLiteral("wallet")).toLongLong() == wallet);
+        CHECK_FALSE(card.value(QStringLiteral("complete")).toBool());
+        CHECK_FALSE(card.value(QStringLiteral("nextUp")).toString().isEmpty());
+
+        // The next level plays on from there, and its own card knows every number again.
+        c.nextLevel();
+        REQUIRE(c.state() == State::Playing);
+        CHECK(c.level() == 2);
+        for (int i = 0; i < 10; ++i)
+        {
+            second.answer_right();
+        }
+        REQUIRE(c.state() == State::LevelClear);
+        CHECK(c.level_clear().value(QStringLiteral("complete")).toBool());
+        CHECK(c.points() > points);
+    }
+    SECTION("the win screen, and its bonus is not paid again")
+    {
+        SaveData data;
+        data.shared.players[0].cleared = 12;
+        MemorySaveStore memory(*serialise(data));
+        qint64 wallet = 0;
+        {
+            Rig first(memory);
+            first.controller.startGame(12);
+            for (int i = 0; i < 10; ++i)
+            {
+                first.answer_right();
+            }
+            REQUIRE(first.controller.state() == State::Won);
+            wallet = first.controller.wallet();
+            first.controller.on_application_state(false);
+        }
+        const bool keeps_going = GENERATE(true, false);
+        Rig second(memory);
+        GameController& c = second.controller;
+        REQUIRE(c.continueGame());
+        CHECK(c.state() == State::Won);
+        CHECK(c.wallet() == wallet);
+        CHECK(c.win_bonus() == 0);
+        if (keeps_going)
+        {
+            c.keepGoing();
+            CHECK(c.state() == State::Playing);
+            CHECK(c.level() == 13);
+        }
+        else
+        {
+            c.finish();
+            CHECK(c.state() == State::GameOver);
+        }
+        CHECK(c.wallet() == wallet);
+        CHECK_FALSE(saved(memory).device.run.has_value());
+    }
+    SECTION("a press that the game ignores does not spend the run")
+    {
+        MemorySaveStore memory;
+        Rig rig(memory);
+        rig.controller.startGame();
+        for (int i = 0; i < 10; ++i)
+        {
+            rig.answer_right();
+        }
+        rig.controller.on_application_state(false);
+        rig.controller.on_application_state(true);
+        rig.controller.keepGoing();
+        CHECK(rig.controller.state() == State::LevelClear);
+        CHECK(saved(memory).device.run.has_value());
     }
 }
 
@@ -1534,7 +1626,7 @@ TEST_CASE("Leaving the foreground in every state keeps what the save promises", 
     c.resume();
     CHECK_FALSE(saved(memory).device.run.has_value());
 
-    // Level clear: the wallet is on disk, there is no run to bring back.
+    // Level clear: the wallet and the run are on disk, and NEXT LEVEL spends the run.
     for (int i = 0; i < 9; ++i)
     {
         rig.answer_right();
@@ -1544,11 +1636,13 @@ TEST_CASE("Leaving the foreground in every state keeps what the save promises", 
     c.on_application_state(false);
     CHECK(c.state() == State::LevelClear);
     CHECK(wallet_of(saved(memory)) == wallet);
-    CHECK_FALSE(saved(memory).device.run.has_value());
+    CHECK(saved(memory).device.run.has_value());
     c.on_application_state(true);
 
     // Bomb, then name entry: the wallet is on disk, the name is still waiting for the child.
     c.nextLevel();
+    CHECK_FALSE(saved(memory).device.run.has_value());
+    CHECK_FALSE(c.has_saved_run());
     rig.play_for_ms(61'000);
     REQUIRE(c.state() == State::GameOver);
     REQUIRE(c.name_entry_pending());

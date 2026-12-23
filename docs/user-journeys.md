@@ -15,14 +15,14 @@ These are cases the documents do not settle. Each needs an answer from the proje
 
 | # | Situation | Options | Recommendation |
 |---|---|---|---|
-| D1 | The system stops the app (not only sends it to the background) while the level-clear card or the win screen shows. When the app leaves the foreground there, it writes the wallet and the win mark, but no run. The core only pauses from Playing. So the next launch starts on the title, and the completed levels and their score are lost. SPEC says that a pause writes the run, and does not mention these two cards. | A. Keep it: the loss is one game. B. Also write a snapshot while a card is up. The core already restores a level-clear and a win snapshot, so CONTINUE can go back to the card. The level-clear card already accepts missing sums (`complete` is false). C. Write a snapshot of the start of the next level. | B. A card is on screen for a large part of a game, and a screen-time lock often stops the app. It needs a line in SPEC (a saved run can be a card or a paused level). It also needs a decision about the caption under CONTINUE. |
+| D1 | Decided on 24 Dec 2026 (`DECISIONS.md`): when the app leaves the foreground on the level-clear card or the win screen, it saves the run. CONTINUE then opens the same card. A crash on a card, before the app leaves the foreground, still loses the game. The app does not save the run at each card, because that replaces the saved run of another player (D8). | Settled | Settled |
 | D2 | The app is killed on the name screen. The score that earned a place is in memory only until SAVE, so it is lost. A background and return keeps it. | A. Keep it. B. Write the pending score into the save at game over, and offer the name screen again on the next launch (a new save field). C. Save it under a default name. | A for v1. B adds a schema field and a new first screen on launch for a small, rare loss. Revisit if playtests show it. |
 | D3 | A button on a card screen is at the position of the answer tiles of the next screen. So the second tap of a double tap is on a tile. We measured a 390 by 844 phone in the `ui` tests' offscreen window. PLAY AGAIN is at y 579 to 651, and its centre is inside the tile grid of the next game (y 600 to 808). NEXT LEVEL is at y 561 to 633. Also measure RESUME and the other low buttons. The second tap is an accidental answer, which costs 3 seconds and the multiplier step. | A. Do nothing. B. The tiles ignore a tap for about a third of a second after a level starts or the pause screen closes. It is an input guard in the app layer and no rule changes. | B, with a short guard (a presentation constant next to the hold times). The `ui` tests that tap a tile immediately after `startGame()` must then wait for it. |
 | D4 | NEW GAME on the title, and PLAY from the Top 10 while a saved run waits, drop that run with one tap and no question. QUIT on the pause screen ends the game with one tap. SPEC has no confirmation for either. | A. Keep it. B. Ask first (a new screen or card). | A until a playtest shows it going wrong: a confirmation is a new screen and a design decision. The labels were made consistent (see below). |
 | D5 | The back key on the cards. In play it pauses, on the pause screen it resumes, in the Top 10 it goes back, and at game over it goes home. The level-clear, win and name screens ignore it, so an accidental press cannot close the app or lose a score. SPEC does not say. | A. As built. B. Name entry's back key means SKIP. C. Let the system close the app everywhere. | A. The owner must confirm it. |
 | D6 | Decided: SPEC says the saved run is "deleted as soon as it loads". The persistence table in `game-architecture.md` now says the same. The code already followed SPEC: CONTINUE deletes the run, and leaving the app again writes it again. A crash on the restored pause screen, before the app leaves the foreground, loses it. | Settled | Settled |
 | D7 | Coins earned in a level are written at the next pause, level clear or game over. A hard kill with no warning (battery, crash) loses the coins of the level being played and any hint spent in it. SPEC lists those save moments, so this is as specified. | A. Keep it. B. Also write after each answer. | A. |
-| D8 | The device keeps one saved run (SPEC, Players). QUIT is on the pause screen, and a pause saves a run for the current player. That replaces another player's run. So when a second player quits a game, the first player's saved run is lost, although nobody continued that game. A boom, or a game with no pause, does not change it. | A. As built: this is the rule in SPEC. The device replaces the run when it must save one for the current player. B. Keep a run for each player (a save change). | A for now. B needs a schema change and is the owner's call. |
+| D8 | The device keeps one saved run (SPEC, Players). QUIT is on the pause screen, and a pause saves a run for the current player. That replaces another player's run. So when a second player quits a game, the first player's saved run is lost, although nobody continued that game. A game that the app leaves on a card also replaces it (D1). A boom, or a game with no pause, does not change it. | A. As built: this is the rule in SPEC. The device replaces the run when it must save one for the current player. B. Keep a run for each player (a save change). | A for now. B needs a schema change and is the owner's call. |
 | D9 | A removed player stays in the list as a mark, so a merge cannot bring the player back, and the list holds 64 of them. After 64 players, a family can never add another. ADD PLAYER is hidden, as for a full list. | A. Keep it. B. Let a build remove the marks that every device knows (a sync rule). | A: it takes about 60 add and remove cycles to meet. |
 
 ## Gaps closed in this pass
@@ -30,7 +30,7 @@ These are cases the documents do not settle. Each needs an answer from the proje
 | Gap | Fix | Test |
 |---|---|---|
 | The Android back key did nothing on About. The keyboard focus was on the root item, and the frame that handles the key is its child. The play, pause, Top 10, level-clear, win, name and game-over screens did not handle the key, so the system closed the app. | `AppShell.qml` handles the back key on the screens above (see [Keys](#keys)). About is a focus scope that passes the keyboard to its frame, or to the licence text while one is open. | `Keys: ...` in `test_ui_journeys.cpp` |
-| CONTINUE restored a run that is not a running or paused level (a level-clear card, a win, a finished game). It then showed a card with no numbers. | `continueGame()` and the caption both check a scratch session first. Such a run counts as one that cannot be restored: the run is spent and the title says so calmly. | `A saved run that is not a paused level is refused and spent` |
+| CONTINUE restored a finished game. It then showed a card with no numbers. | `continueGame()` and the caption both check a scratch session first. Such a run counts as one that cannot be restored: the run is spent and the title says so calmly. | `A saved run that is a finished game is refused and spent` |
 | The parental gate stayed open when the app left the foreground, so whoever picked the device up next found it open. | The controller closes the gate when the app leaves the Active state. | `The parental gate is closed when the app leaves the foreground`, and the Settings journey |
 | Pausing inside the second a wrong answer is held, then QUIT, left the play screen up until the hold ran out. | `AnswerFeedback` ends the hold on any game over that is not the bomb. | `QUIT during the hold of an answer ends the hold at once` and the hold case of the lifecycle test |
 | From the title, the Top 10 said PLAY AGAIN after HOME on the game-over card. It said PLAY when there was a saved run, and a new game discards that run. | The button says PLAY AGAIN immediately after a game, NEW GAME while a saved run waits, and PLAY otherwise. | `Journey: pause, Settings from the pause screen, ...` and `Journey: a score that does not rank, ...` |
@@ -41,7 +41,7 @@ Every state of the core has exactly one screen, and every screen can be left by 
 
 | Screen | Shown when | Leaves by |
 |---|---|---|
-| Title | state Idle, or GameOver after HOME | PLAY or NEW GAME (opens the New game page). CONTINUE (restores the saved run to Paused, only for the player who owns it). TOP 10, the gear and the player card (pages) |
+| Title | state Idle, or GameOver after HOME | PLAY or NEW GAME (opens the New game page). CONTINUE (restores the saved run to Paused or to its card, only for the player who owns it). TOP 10, the gear and the player card (pages) |
 | Play | Playing, Paused (with the pause overlay), and for a hold after the last answer of a level or the bomb | the pause button, the last answer (level clear, win), the bomb (game over) |
 | Pause overlay | Paused | RESUME, QUIT, the gear (Settings page) |
 | Level clear | LevelClear, after the hold of the last answer | NEXT LEVEL, LOOK AGAIN (page, only when a sum of the level was missed) |
@@ -65,7 +65,7 @@ The controller states, the trigger of each move, and what is written to the save
 |---|---|---|---|
 | (launch) | the controller reads the save | Idle | nothing is written until the first action |
 | Idle, GameOver | START on the New game page, PLAY AGAIN | Playing, at the selected level (PLAY AGAIN: the same world, mode and start level) | wallet and settings. The current player's own saved run is dropped, another player's stays |
-| Idle | CONTINUE with a restorable run of the current player | Paused | the run is deleted at once. The wallet is the player's as it is now |
+| Idle | CONTINUE with a restorable run of the current player | Paused, or LevelClear or Won when the run is a card | the run is deleted at once. The wallet is the player's as it is now |
 | Idle | CONTINUE that cannot restore | Idle | the run is deleted. A calm line on the title |
 | Playing | pause button, Escape, back key, the app leaving the foreground | Paused | wallet, settings, top 10 and the run |
 | Paused | RESUME, Escape, back key | Playing | the run is deleted |
@@ -73,8 +73,8 @@ The controller states, the trigger of each move, and what is written to the save
 | Playing | the last of the 10 answers, level below 12 | LevelClear | wallet |
 | Playing | the last answer of level 12 | Won | wallet and `won_once` (the bonus is paid once) |
 | Playing | time reaches 0, or a wrong answer takes it to 0 | GameOver (reason Bomb) | wallet. No run |
-| LevelClear | NEXT LEVEL | Playing, next level | none |
-| Won | ENDLESS MODE | Playing, level 13 | none |
+| LevelClear | NEXT LEVEL | Playing, next level | the run is deleted, if the app saved one on the card |
+| Won | ENDLESS MODE | Playing, level 13 | the run is deleted, if the app saved one on the card |
 | Won | FINISH | GameOver (reason Finish) | wallet |
 | GameOver | SAVE on the name screen | GameOver | top 10, the player's name |
 | GameOver | SKIP | GameOver | none. The score is not in the list and the player stays unnamed |
@@ -188,14 +188,14 @@ It pauses a running game, stops the tick driver and the ticking sound, suspends 
 | Title | Idle | the title | defaults or the current save |
 | Play | Playing | Paused, the pause overlay, the clock stopped | run, wallet |
 | Pause overlay | Paused | the same | run, wallet |
-| Level clear | LevelClear | the same card | wallet. No run (D1) |
-| Win | Won | the same screen | wallet, `won_once`. No run (D1) |
+| Level clear | LevelClear | the same card | run, wallet |
+| Win | Won | the same screen | run, wallet, `won_once` |
 | Name entry | GameOver | the same screen, nothing typed is lost | wallet. The score is not in the list (D2) |
 | Game over | GameOver | the same card | wallet |
 | Settings, About, Top 10 | as underneath | the same page | as underneath |
 | Gate open | as underneath | the page, with the gate closed | as underneath |
 | A held right or wrong look | Playing | the pause overlay. The hold ends by itself and RESUME finds the tiles live | run, wallet |
-| The last answer's hold (a card is next) | LevelClear or Won | the card, after the hold | wallet |
+| The last answer's hold (a card is next) | LevelClear or Won | the card, after the hold | run, wallet |
 | The bomb's hold | GameOver | the name screen or the card, after the hold | wallet |
 
 The ticking sound stops when the game pauses, when it leaves the alert zone and when the app leaves the foreground. It starts again on RESUME if the game is still in the alert zone.
@@ -209,8 +209,8 @@ The frame is one thin line at the edge of the window, with the same width on eve
 | Moment | What |
 |---|---|
 | PLAY, NEW GAME, PLAY AGAIN | wallet, settings, top 10. A waiting run is removed |
-| Pause (the button or leaving the foreground) | the run, with the wallet, settings and top 10 |
-| RESUME | the run is removed |
+| Pause (the button or leaving the foreground), or leaving the foreground on a card | the run, with the wallet, settings and top 10 |
+| RESUME, or NEXT LEVEL and ENDLESS MODE after the app saved the run on the card | the run is removed |
 | CONTINUE | the run is removed as soon as it is read, restorable or not |
 | Level clear | wallet |
 | Level 12 cleared | wallet and `won_once` |

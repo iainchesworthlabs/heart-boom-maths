@@ -957,7 +957,8 @@ TEST_CASE("Lifecycle: leaving the app and coming back in every state shows the s
             CHECK_FALSE(j.c().gate_active());
             CHECK(j.c().wallet() == wallet);
             CHECK(wallet_of(j.on_disk()) == wallet);
-            if (test.where == Where::PLAYING || test.where == Where::PAUSED)
+            if (test.where == Where::PLAYING || test.where == Where::PAUSED || test.where == Where::LEVEL_CLEAR ||
+                test.where == Where::WON)
             {
                 CHECK(j.on_disk().device.run.has_value());
             }

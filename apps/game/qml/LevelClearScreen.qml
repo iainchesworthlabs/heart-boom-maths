@@ -70,7 +70,7 @@ ScorePage {
                 pixelSize: 22 * root.unit
                 textColor: Theme.red
                 label: qsTr("PERFECT LEVEL!")
-                value: root.game.timed ? "+" + Theme.formatNumber(root.card.perfectBonusPoints) : ""
+                value: root.game.timed ? "+" + Theme.formatNumber(root.card.perfectBonusPoints ?? 0) : ""
             }
 
             // Only on the first level of a game that started above level 1.
@@ -79,17 +79,18 @@ ScorePage {
                 Layout.fillWidth: true
                 visible: (root.card.skippedLevelPoints ?? 0) > 0
                 pixelSize: 22 * root.unit
-                label: qsTr("Levels skipped: %1").arg(root.card.skippedLevels)
-                value: "+" + Theme.formatNumber(root.card.skippedLevelPoints)
+                label: qsTr("Levels skipped: %1").arg(root.card.skippedLevels ?? 0)
+                value: "+" + Theme.formatNumber(root.card.skippedLevelPoints ?? 0)
             }
 
             StatRow {
                 objectName: "timeRow"
-                visible: root.game.timed
+                // A card that CONTINUE brought back does not know the time that was left.
+                visible: root.game.timed && root.card.timeBonusPoints !== undefined
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
-                label: qsTr("Time: %1 s × %2").arg(root.card.secondsLeft).arg(root.card.timeBonusPerSecond)
-                value: "+" + Theme.formatNumber(root.card.timeBonusPoints)
+                label: qsTr("Time: %1 s × %2").arg(root.card.secondsLeft ?? 0).arg(root.card.timeBonusPerSecond ?? 0)
+                value: "+" + Theme.formatNumber(root.card.timeBonusPoints ?? 0)
             }
 
             Rectangle {
