@@ -41,32 +41,44 @@ The boards are the reference for every screen. After a side-by-side review of th
 | Title, Level clear, Win, Game over, Name entry, Pause | The star bursts are regular shapes, not the board's hand-drawn polygons | Keep |
 | Win | Spacing inside the coin card | Keep |
 
-Everything else that differs from a board is treated as a defect and fixed, for example the width ratio of the gate and name-entry buttons, the height of the question digits and the layout of endless questions.
+Every other difference from a board is a defect, and we correct it. Examples are the width ratio of the gate and name-entry buttons, the height of the question digits and the layout of endless questions.
 
 ## Tracy in the core (15 Nov 2026)
 
-The project owner allows Tracy in `libs/core`. The rule that the core includes only the C++ standard library has this one exception. Tracy is reached only through `libs/core/include/heart_boom_maths/profile.hpp`, whose macros are empty unless profiling is built in, so normal and release builds have no Tracy code and no overhead. Tracy is a profiler and takes no part in the rules: state, hashes and replays are unaffected, and a test holds that. Profiling is on in debug builds. Desktop release builds (Windows, Linux, macOS) carry Tracy dormant, as the organisation standard allows: it listens on the loopback interface only, collects nothing until a viewer connects, and starts only when a person asks at run time (an environment variable or a command line option, off by default), so a release can be profiled without rebuilding. The iOS, Android and WebAssembly builds are built without Tracy, so the shipped mobile and web apps have no profiler listener at all. Sanitizer, coverage and fuzz builds leave it off.
+The project owner permits Tracy in `libs/core`. The rule that the core includes only the C++ standard library has this one exception. The core uses Tracy only through `libs/core/include/heart_boom_maths/profile.hpp`. The macros of that header are empty unless profiling is built in. Tracy is a profiler and has no part in the rules: it does not change state, hashes or replays, and a test checks that.
+
+Profiling is on in debug builds.
+
+Desktop release builds (Windows, Linux, macOS) contain Tracy, but it is dormant, as the organisation standard permits. It listens on the loopback interface only, and collects nothing until a viewer connects. It starts only when a person asks for it at run time, with an environment variable or a command line option. So a person can profile a release without a new build. The iOS, Android and WebAssembly builds are built without Tracy, so the shipped mobile and web apps have no profiler listener at all. Sanitizer, coverage and fuzz builds leave it off.
 
 ## Haptics (15 Nov 2026)
 
-The project owner asked for a little touch feedback on phones: on a right or a wrong answer and on a few other actions, not overboard, with a preference to turn it off. It is on by default, a Settings switch that is shown only where the device can make haptics, and saved as the optional `haptics` field of the save (an older save reads as on; the schema version stays 1). It is never the only cue: every haptic goes with a visual cue that already exists, and the game plays the same without it. It needs no permission and sends nothing anywhere (no `VIBRATE` on Android, no change to the privacy manifest). The feel (which beats, how long, how close together) is a first guess to be judged on a device. The events, the platform notes and the device checks are in `haptics.md`.
+The project owner asked for a small quantity of touch feedback on phones, with a setting to turn it off. It occurs on a correct or a wrong answer and on some other actions. It is on by default. The Settings switch shows only where the device can make haptics. The save keeps it in the optional `haptics` field. An older save reads as on, and the schema version stays 1.
+
+It is never the only cue: every haptic goes with a visual cue that already exists, and the game plays the same without it. It needs no permission and sends nothing anywhere (no `VIBRATE` on Android, no change to the privacy manifest). The feel (which beats, how long, how close together) is a first guess to be judged on a device. The events, the platform notes and the device checks are in `haptics.md`.
 
 ## After v1: players, sync and four stages (15 Nov 2026)
 
-The project owner accepted a plan for the game after v1 and the twelve decisions below. The PRD is the owner's to edit and follows; until it does, this table and `SPEC.md` are the record. Each stage's rules are written into `SPEC.md` when that stage starts.
+The project owner accepted a plan for the game after v1 and the twelve decisions below. The PRD is the owner's to edit and follows. Until it does, this table and `SPEC.md` are the record. Each stage's rules are written into `SPEC.md` when that stage starts.
 
-Order of work: the foundation (players, save version 2, the merge, iCloud sync), then stage 2 (Dress up), stage 1 (It knows her), stage 3 (More maths), stage 4 (More ways to play).
+Order of work:
+
+1. The foundation: players, save version 2, the merge, iCloud sync.
+2. Stage 2 (Dress up).
+3. Stage 1 (It knows her).
+4. Stage 3 (More maths).
+5. Stage 4 (More ways to play).
 
 | # | Part | Decided |
 |---|---|---|
-| 1 | Foundation | iCloud sync is allowed. The rules "no network calls or accounts", "names never leave the device" and "no cloud sync" become: nothing leaves the family's own devices and iCloud account, and nothing reaches the developer. The switch is off by default, behind the parental gate |
+| 1 | Foundation | iCloud sync is permitted. A new rule replaces the rules about network calls, accounts, names and cloud sync. The new rule is: nothing leaves the family's own devices and iCloud account, and nothing reaches the developer. The switch is off by default, behind the parental gate |
 | 2 | Foundation | Players and the top 10 sync. Settings switches and the saved run stay on each device |
 | 3 | Foundation | Up to four players. Adding is free, removing is behind the gate. A top 10 entry takes the player's name |
 | 4 | Stage 2 | The place where coins are spent is called DRESS UP. "No store" in `SPEC.md` becomes "nothing costs real money" |
 | 5 | Stage 2 | Diamonds bring animal friends at set totals. There is no second price list |
 | 6 | Stage 2 | One bonus question per level carries a diamond. A hint is allowed, and missing it costs nothing extra |
 | 7 | Stage 2 | Costumes are vector redraws of the designer's drawings, not scans |
-| 8 | Stage 1 | A game may start at any level the player has cleared, and earns 300 points for each level skipped |
+| 8 | Stage 1 | A game can start at any level that the player cleared before, and earns 300 points for each level skipped |
 | 9 | Stage 1 | Look-again pictures of missed sums go on the level-clear and game-over cards, not into play. The clock rules do not change |
 | 10 | Stage 3 | Worlds (Number Bonds, Times Tables, Sharing) are all open from the start, share coins, and each has its own top 10 |
 | 11 | Stage 4 | Calm mode pays coins but has no points and no top 10 |
@@ -74,7 +86,13 @@ Order of work: the foundation (players, save version 2, the merge, iCloud sync),
 
 The mechanics of the party cat, the bonus animal and diamonds are new proposals: the PRD holds only their names.
 
-Decision 1 is built (the cloud-sync branch): `COMPLIANCE.md` and the privacy policy are written, and `ios.md` lists what was and was not confirmed against Apple's documentation. Still to do, and the owner's: the store forms and App Privacy answers (Apple's definition of "collect" does not name iCloud, so how data kept in the user's own iCloud is answered is for the owner to confirm), turning the iCloud capability on for the App ID, and the device tests.
+Decision 1 is built (the cloud-sync branch). `COMPLIANCE.md` and the privacy policy are written. `ios.md` lists what Apple's documentation confirms and what it does not.
+
+The owner must still do these items:
+
+- The store forms and the App Privacy answers. Apple's definition of "collect" does not name iCloud, so the owner confirms the answer for data in the user's own iCloud.
+- Turn on the iCloud capability for the App ID.
+- The device tests.
 
 ### Gaps in the players rules (15 Nov 2026)
 
@@ -83,23 +101,23 @@ Small points the twelve decisions do not state. The owner accepted all eight ans
 | # | Gap | Decided |
 |---|---|---|
 | P1 | What does a player with no name show as? | PLAYER 1, PLAYER 2 and so on, by place in the list |
-| P2 | Can a player be named without reaching the top 10? | Yes. WHO'S PLAYING opens the name screen to name or rename a player at any time |
+| P2 | Can a player be named without reaching the top 10? | Yes. The PLAYERS screen opens the name screen to name or rename a player at any time |
 | P3 | What does NEW BEST! mean when players share one top 10? | The score beat the current player's own best. Every finished game counts towards it |
 | P4 | A device has one saved run. What if another player plays? | The other player's run stays until the device has to save a run for the player now playing, which replaces it. Removing a player drops that player's run |
 | P5 | When can the player be switched? | From the title only |
 | P6 | Two devices each add players while apart, and the merge has more than four | All are kept. `max_players` limits adding only |
 | P7 | A sync payload written by a later build | It is left alone and not merged, as a newer save file is |
-| P8 | WHO'S PLAYING and the title's player card have no board | Built from the existing components for the designer to review. A board follows |
+| P8 | The PLAYERS screen and the title's player card have no board | Built from the existing components for the designer to review. A board follows |
 
 ### The questions felt too alike (15 Nov 2026)
 
-The owner reported that the questions felt less random than they should. The generator had three causes. The owner decided to fix the dealing and the tiles, and to leave the small levels to stage 1.
+The owner reported that the questions did not feel random. The generator had three causes. The owner decided to fix the dealing and the tiles, and to leave the small levels to stage 1.
 
 | Cause | Detail | Decided |
 |---|---|---|
 | Small levels | Levels 1 and 2 have 10 and 15 possible sums, so every game opens with the same 25 | No change to the level table. Stage 1's start level lets a player skip them |
-| Answer-first dealing | Larger levels chose the answer evenly and then split it, so sums with few splits came up far too often. On level 3, "1 + 1" was in about 4 games of 10, against 1 in 10 if every sum were equally likely | Every possible question of a kind has the same chance. The choice between kinds on a mixed level stays even |
-| Tiles | The wrong tiles were mostly the answer ±1 and ±2, so the right answer was usually one of the middle values | How many wrong tiles sit below the answer is chosen evenly from what the range allows, so the answer's place in the order gives nothing away |
+| Answer-first dealing | Larger levels selected the answer evenly and then split it, so sums with few splits came up far too often. On level 3, "1 + 1" was in about 4 games of 10, against 1 in 10 if every sum were equally likely | Every possible question of a kind has the same chance. The choice between kinds on a mixed level stays even |
+| Tiles | The wrong tiles were mostly the answer ±1 and ±2, so the right answer was usually one of the middle values | The number of wrong tiles below the answer is selected evenly from what the range allows. So the answer's place in the order is not a clue |
 
 The rules are in `SPEC.md`, Question generation. Every golden replay is regenerated with the change.
 
@@ -123,19 +141,31 @@ The line "10 sums. 60 seconds. Beat the bomb!" did not change. It is the slogan 
 
 ## Qt and GPL on the App Store (10 Dec 2026)
 
-The project owner reports that the question of shipping this GPL-3.0-or-later game, with Qt linked statically, on the App Store has been resolved outside the repository, and that it is fine. It no longer holds back the iOS release.
+The game is GPL-3.0-or-later and links Qt statically. The project owner reports that they settled the question of its release on the App Store outside the repository, and that there is no problem. The question no longer stops the iOS release.
 
 ## App icon and store screenshots (10 Dec 2026)
 
-The project owner chose the icon from three candidates: the smiling heart bomb on the game's yellow, drawn by `tools/icons/make_icons.py`. The App Store screenshots carry headline captions, whose words are in [the App Store listing](store/app-store.md).
+The project owner selected the icon from three candidates: the smiling heart bomb on the game's yellow, drawn by `tools/icons/make_icons.py`. The App Store screenshots carry headline captions, whose words are in [the App Store listing](store/app-store.md).
 
 ## App Privacy label (10 Dec 2026)
 
-The project owner filed the App Store privacy label as **Data Not Collected**. Apple says a developer does not declare data that Apple collects, and the game sends one score to Apple's Game Center only, with no server of its own. The developer can see the top scores and nicknames in App Store Connect, which Apple's page does not address, so App Review may read it differently. The privacy policy says plainly that the developer can see them, and that Game Center is off by default and can be turned off.
+The project owner filed the App Store privacy label as **Data Not Collected**. Apple says a developer does not declare data that Apple collects. The game sends one score, to Apple's Game Center only, and has no server of its own. The developer can see the top scores and nicknames in App Store Connect. Apple's page does not speak about that, so App Review can read it differently. The privacy policy says plainly that the developer can see them, and that Game Center is off by default and can be turned off.
 
 ## Earlier decisions (7 and 14 Nov)
 
-Alert is the last 10 s of the 60 and gives no extra time. Correct answers keep adding time during the alert. Coins survive the bomb. Wrong answers cost time with clear feedback. When the bomb goes off the game is over, and a new game starts at level 1. 12 levels, then endless mode. Four answer tiles on every level, and a hint removes two wrong ones (removing one is the alternative to playtest). Look is Comic Pop. Name is Heart Boom Maths (first chosen as Star Bomb, then changed because Star Boom was already taken). The bomb is a pink heart (option A on the design canvas) and the explosion is a star burst. The game-over card shows a best score, and a high score earns a typed name on a top 10 that stays on the device. Settings (sound, music) and About exist. Game Center is integrated on Apple devices and assumed allowed at this rating. Target age rating is the lowest in each store. Diamonds, characters and the bonus animal are parked. The ESP32-P4 handheld is v2.
+- Alert is the last 10 s of the 60 and gives no extra time. Correct answers also add time during the alert.
+- Coins survive the bomb. Wrong answers cost time with clear feedback.
+- When the bomb pops the game is over, and a new game starts at level 1.
+- There are 12 levels, then endless mode.
+- Each level has four answer tiles, and a hint removes two wrong ones (one is the alternative to playtest).
+- The look is Comic Pop.
+- The name is Heart Boom Maths. The first name was Star Bomb. It changed because a product with the name Star Boom exists.
+- The bomb is a pink heart (option A on the design canvas) and the explosion is a star burst.
+- The game-over card shows a best score. A high score earns a typed name on a top 10 that stays on the device.
+- Settings (sound, music) and About exist.
+- Game Center is integrated on Apple devices, and we assume that this age rating permits it.
+- The target age rating is the lowest in each store.
+- Diamonds, characters and the bonus animal are parked. The ESP32-P4 handheld is v2.
 
 ## Kids Category and Game Center (10 Dec 2026)
 
@@ -146,12 +176,16 @@ The project owner made two release decisions.
 | Apple Kids Category | The app goes in it, age band 6 to 8. Apple does not let this be undone once the app is approved. The check against Apple's rules, and its weak points, are in [Compliance](COMPLIANCE.md#apple-kids-category) |
 | Game Center | Ships in v1.0 with one leaderboard, **Best score**, `com.iainchesworthlabs.heartboommaths.leaderboard.highscore`: a whole number, highest first, the best score of each player. A workflow run by hand makes App Store Connect match the file in the repository ([iOS](ios.md#the-leaderboard)) |
 
-The game is still described as for ages 5 to 12, which is wider than the band of 6 to 8. Not changed, for the owner to settle: `SPEC.md`, `CLAUDE.md`, `README.md`, the privacy policy, the landing page (`index.md`, `site/landing.md`, `mkdocs.yml`), the "Ages 5 to 12" line of the company site kit (`tools/docs/site-kit`, which comes from the company site's repository), and the Google Play target age groups. The App Store text gives no age range.
+The game is still described as for ages 5 to 12, which is wider than the band of 6 to 8. The App Store text gives no age range. The owner must decide about these places, which did not change:
+
+- `SPEC.md`, `CLAUDE.md` and `README.md`.
+- The privacy policy, and the landing page (`index.md`, `site/landing.md`, `mkdocs.yml`).
+- The "Ages 5 to 12" line of the company site kit (`tools/docs/site-kit`), which comes from the company site's repository.
+- The Google Play target age groups.
 
 ## Hosting (10 Dec 2026)
 
-The project owner asked for a product site for the game, with the playable web version on it, released on its own, the way
-the organisation's other apps do it.
+The project owner asked for a product site for the game, with the playable web version on it. The site has its own release, as the sites of the organisation's other apps do.
 
 | Item | Decided |
 |---|---|
@@ -167,7 +201,7 @@ The project owner decided, after a read-only look at App Store Connect:
 
 | Item | Decided |
 |---|---|
-| Countries | All 175 stay, including South Korea, mainland China and Vietnam. App Store Connect may ask for a Korean rating classification number, a China ICP filing number or a Vietnam game licence before or after review. None is held. If Apple asks, the owner decides whether to supply it or to remove the country |
+| Countries | All 175 stay, including South Korea, mainland China and Vietnam. App Store Connect can ask for a Korean rating classification number, a China ICP filing number or a Vietnam game licence before or after review. None is held. If Apple asks, the owner decides whether to supply it or to remove the country |
 | Apple Silicon Macs | The iPhone and iPad app stays available on the Mac App Store |
 | Release | Automatic after App Review approves it |
 | Apple Vision Pro | Off, as the Kids Category needs (changed in App Store Connect the same day, at the owner's word) |
@@ -181,14 +215,14 @@ These are small points the PRD and plan do not state. Settle each in M0 and writ
 |---|---|---|
 | G1 | Is the answer that completes a run of 3 or 6 scored at the new step or the old one? | New step. The flame badge grows and the flash plays on that same answer |
 | G2 | Does the run (correct in a row) carry across levels? | Yes. It belongs to the game, and resets on a new game. The saved run already includes run and step |
-| G3 | A wrong answer when time left is 3 s or less | Time clamps at 0 and the bomb goes off at once. The wrong-answer feedback is skipped and the boom plays |
+| G3 | A wrong answer when time left is 3 s or less | Time clamps at 0 and the bomb pops at once. The wrong-answer feedback is skipped and the boom plays |
 | G4 | What does FINISH on the win screen do? | Same as QUIT: the run ends, the score can enter the top 10 |
 | G5 | In endless, how are the non-multi-term questions and the three- versus four-term questions split? | Even split inside each group. Record the numbers in `tuning.json` so they are not hidden in code |
 | G6 | The plan's save table lacks a field for the Game Center switch | Add `game_center` (boolean, default false). Decision 6 needs it to persist |
 | G7 | How many ticks does leftover time convert from? | Whole seconds left, rounded down, times 10 points |
 | G8 | Does a hint change the streak? | No. A hint only costs coins and removes tiles |
 
-Two small drawing gaps in the plan and canvas: the navigation diagram has no Game over to Play edge (the text covers PLAY AGAIN), and the layers diagram does not list `LinkOpener` or the notices. Neither blocks the work.
+The plan and canvas have two small drawing gaps. The navigation diagram has no Game over to Play edge, but the text covers PLAY AGAIN. The layers diagram does not list `LinkOpener` or the notices. Neither blocks the work.
 
 ## Open risks
 
@@ -196,10 +230,10 @@ Two small drawing gaps in the plan and canvas: the navigation diagram has no Gam
 |---|---|---|
 | WebAssembly storage: the default file system is in memory, and the `QSettings` backend needs cookies and is limited to 5 MB | One `QSettings` key, proved in the web spike, with a small JavaScript storage bridge as the fallback | M2 |
 | Cross-platform differences in the core | Integer-only state, the core's own PRNG, and the state hash compared on every platform in Tier 2 | M1, M3 |
-| Game Center on a child account: behaviour and how a child appears on global leaderboards are unverified, and no Apple text says that it suits the Kids Category | Switch off by default and behind the gate. If device tests are unsatisfactory or App Review objects, ship `NullScoreService` everywhere | M5, M7 |
+| Game Center on a child account. Its behaviour, and how a child shows on global leaderboards, are not verified. No Apple text says that it suits the Kids Category | Switch off by default and behind the gate. If device tests are unsatisfactory or App Review objects, ship `NullScoreService` everywhere | M5, M7 |
 | Screen-time signals: not yet confirmed that each limit moves the app out of the Active state | Device tests on child accounts. Add platform hooks if a case is missed | M5 |
 | Audio: Qt Multimedia on the web is unconfirmed, and no sound assets exist yet | Web spike. Assets are original or licensed and are listed in the notices | M2, M4 |
-| Parental gate form: Apple or Google may judge it too easy. Checked against Apple's rules on 10 Dec 2026: the form matches Apple's own example, but a child who reads number words can pass | A harder task if App Review objects. Google's rules are still to check | M7 |
+| Parental gate form: Apple or Google can judge it too easy. Checked against Apple's rules on 10 Dec 2026: the form matches Apple's own example, but a child who reads number words can pass | A harder task if App Review objects. Google's rules are still to check | M7 |
 | No contact address inside the app, which guideline 1.5 asks for | A line on the About screen, if the owner approves | M7 |
 | Store name: availability of "Heart Boom Maths" is unchecked, and an earlier name was taken | Search both stores and the trademark registers before reserving the name | Before M5 |
 | Parental controls on Windows and Linux are not researched | Research and record. The pause path already covers the general case | M5 |

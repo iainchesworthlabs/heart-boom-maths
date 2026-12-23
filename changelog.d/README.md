@@ -1,7 +1,7 @@
 # Changelog fragments
 
-A pull request that changes behaviour a user can see adds one file here, named
-`<slug>.<type>.md`, where `<type>` is `added`, `changed`, `deprecated`, `removed`, `fixed` or
+A pull request that changes something a user can see adds one file here. Its name is
+`<slug>.<type>.md`, and `<type>` is `added`, `changed`, `deprecated`, `removed`, `fixed` or
 `security`. The content is one paragraph that starts with a bold summary:
 
 ```markdown

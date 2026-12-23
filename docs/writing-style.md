@@ -1,6 +1,6 @@
 # Writing style
 
-The public copy follows the writing rules of ASD-STE100, Simplified Technical English, as far as this page says. It is not certified, and it is not proved to conform: the STE dictionary is a licensed document that is not in this repository. Get the current issue from [asd-ste100.org](https://www.asd-ste100.org/).
+The public copy and the project documents follow the writing rules of ASD-STE100, Simplified Technical English, as far as this page says. It is not certified, and it is not proved to conform: the STE dictionary is a licensed document that is not in this repository. Get the current issue from [asd-ste100.org](https://www.asd-ste100.org/).
 
 The rules and the checker come from `virtual-serial-studio`, with the semicolon and filler-word rules of `cubeulator`.
 
@@ -12,7 +12,9 @@ The rules and the checker come from `virtual-serial-studio`, with the semicolon 
 | [`support.md`](support.md) | The whole page |
 | [`site/landing.md`](site/landing.md) | The whole page |
 | [`index.md`](index.md) | The whole page: the words of the landing page, as it is built, with the alt text of its pictures. Not its front matter |
-| [`store/app-store.md`](store/app-store.md) | The blocks that go into App Store Connect (each follows a `store-field` comment). The notes around them are not checked |
+| [`store/app-store.md`](store/app-store.md) | The blocks that go into App Store Connect (each follows a `store-field` comment), and the limits of the fields |
+| The other documents: `*.md`, `docs/**/*.md` and `changelog.d/*.md` | The whole file. The words that only the public copy cannot use (`PUBLIC_ONLY` in the script) are permitted |
+| `CHANGELOG.md` and this page | Nothing. The first comes from the fragments, and this page quotes the forbidden words |
 
 The script does not check the text in the game (`apps/game/qml/` and `level_text.cpp`), but the same rules apply to it. A label can be a fragment. The slogan "10 sums. 60 seconds. Beat the bomb!" is an exception: it stays as it is.
 

@@ -1,13 +1,13 @@
 # App Store listing (draft)
 
-> **Filled in App Store Connect on 10 December 2026, not yet submitted.** Builds go up through TestFlight. Every line marked "verify" must be checked against Apple's current text on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply; the steps are in the [release checklist](../release-checklist.md).
+> **Filled in App Store Connect on 10 December 2026, not yet submitted.** Builds go up through TestFlight. Every line marked "verify" must be checked against Apple's current text on the day of submission. Rules in [Compliance](../COMPLIANCE.md) apply. The steps are in the [release checklist](../release-checklist.md).
 
 Each block that follows a `store-field` comment is text to paste into App Store Connect. It is written to the [writing style](../writing-style.md). `python3 tools/ci/check_ste.py` checks the words and the limits, and `--counts` prints the length of each field. Do not paste a block that still holds an `[OPEN: ...]` marker.
 
 ## Before you submit
 
 1. **Attach the final build** to version 1.0, and add the **Best score** leaderboard to the same submission.
-2. **Test on a device**, including that the iCloud sync switch shows in the build you submit. If it does not, delete the iCloud sync parts of the description (replace them as shown there), the review notes and [the landing page](../site/landing.md).
+2. **Test on a device.** Make sure that the iCloud sync switch shows in the build that you submit. If it does not, remove the iCloud sync parts from three places. These are the description (use the replacement below), the review notes and [the landing page](../site/landing.md).
 3. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
 
 ## Name
@@ -19,7 +19,7 @@ Heart Boom Maths
 
 | Candidate | Note |
 |---|---|
-| Heart Boom Maths | The chosen name. Availability in the trademark registers is **unchecked and is a human task** (an earlier name was taken) |
+| Heart Boom Maths | The selected name. Availability in the trademark registers is **unchecked and is a human task** (an earlier name was taken) |
 | Heart Boom Math | United States spelling, if the listing is localised for that store |
 | Heart Boom Sums | Fallback if the first is unavailable |
 
@@ -115,7 +115,7 @@ The words of the name and subtitle are not repeated, because Apple searches thos
 
 ## What's New (version 1.0)
 
-App Store Connect may not show this field for a first version (verify).
+It is possible that App Store Connect does not show this field for a first version (verify).
 
 <!-- store-field: whats-new -->
 ```text
@@ -221,7 +221,7 @@ The goal is the lowest rating, 4+. Apple's questionnaire and rating levels chang
 
 | Topic | Answer | Why |
 |---|---|---|
-| Cartoon or fantasy violence | None | The bomb pops into a star burst. No character is harmed and nothing is shown that is frightening. **This is the answer most likely to be challenged**, so the review notes describe the art. If Apple's questionnaire will not accept None, the 4+ target needs a decision from the owner |
+| Cartoon or fantasy violence | None | The bomb pops into a star burst. No character is harmed, and the game shows nothing that frightens a child. **This is the answer most likely to be challenged**, so the review notes describe the art. If Apple's questionnaire will not accept None, the 4+ target needs a decision from the owner |
 | Realistic violence, weapons, blood | None | |
 | Sexual content or nudity, profanity, horror, mature or suggestive themes | None | |
 | Alcohol, tobacco, drugs | None | |
@@ -249,11 +249,11 @@ The owner decided on 10 December 2026: the app goes in the Kids Category, age ba
 
 [Compliance](../COMPLIANCE.md#apple-kids-category) records the check of the app against guidelines 1.3 and 5.1.4, and what is still weak.
 
-The copy may now say that the app is for children (guideline 2.3.8). No block gives an age range, because the store shows the band. The game's spec and the public pages say 5 to 12, which does not match the band ([Decisions](../DECISIONS.md)).
+The copy can now say that the app is for children (guideline 2.3.8). No block gives an age range, because the store shows the band. The game's spec and the public pages say 5 to 12, which does not match the band ([Decisions](../DECISIONS.md)).
 
 ## Export compliance
 
-Encryption: the game uses no encryption beyond what the operating system provides. `ITSAppUsesNonExemptEncryption` is `false` in the property list. Before answering, confirm that the final binary links no TLS or crypto library of its own, such as one pulled in by a Qt networking module (verify).
+Encryption: the game uses no encryption beyond what the operating system provides. `ITSAppUsesNonExemptEncryption` is `false` in the property list. Before you answer, make sure that the final binary links no TLS or crypto library of its own. For example, a Qt networking module can bring one in (verify).
 
 ## In-app purchases and advertising
 

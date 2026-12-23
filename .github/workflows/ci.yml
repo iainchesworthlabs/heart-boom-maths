@@ -141,7 +141,7 @@ jobs:
         run: |
           python3 tools/ci/check_presets_tracy.py --self-test
           python3 tools/ci/check_presets_tracy.py
-      - name: The public copy keeps the writing rules
+      - name: The public copy and the documents keep the writing rules
         run: |
           python3 tools/ci/check_ste.py --self-test
           python3 tools/ci/check_ste.py
