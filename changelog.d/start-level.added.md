@@ -1,0 +1,1 @@
+**A new game can start at a level that the player has cleared.** Each skipped level earns 300 points when the start level is cleared, and the level-clear card shows them. The save keeps the highest cleared level of each player, and iCloud sync keeps the larger. A saved run from an earlier test build cannot be continued. Every golden replay is regenerated, with the same scores.

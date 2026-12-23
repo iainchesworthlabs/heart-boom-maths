@@ -414,6 +414,57 @@ TEST_CASE("A cleared level shows its card and saves the wallet", "[integration][
     CHECK(c.level() == 2);
 }
 
+TEST_CASE("A new game starts at a level the player has cleared, and at no other", "[integration][controller]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory);
+    GameController& c = rig.controller;
+    CHECK(c.highest_cleared() == 0);
+    c.startGame(2);
+    CHECK(c.state() == State::Idle);
+
+    c.startGame();
+    rig.play_level_right();
+    c.nextLevel();
+    rig.play_level_right();
+    CHECK(c.highest_cleared() == 2);
+    CHECK(current_player(saved(memory))->cleared == 2);
+    c.nextLevel();
+    c.pause();
+    c.quit();
+
+    c.startGame(3);
+    CHECK(c.state() == State::GameOver);
+    c.startGame(2);
+    CHECK(c.state() == State::Playing);
+    CHECK(c.level() == 2);
+    CHECK(c.points() == 0);
+    rig.play_level_right();
+    CHECK(c.level_clear().value("skippedLevels").toInt() == 1);
+    CHECK(c.level_clear().value("skippedLevelPoints").toInt() == c.skipped_level_points());
+    c.nextLevel();
+    rig.play_level_right();
+    CHECK(c.level_clear().value("skippedLevelPoints").toInt() == 0);
+}
+
+TEST_CASE("The levels a player has cleared are that player's own", "[integration][controller]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory);
+    GameController& c = rig.controller;
+    c.startGame();
+    rig.play_level_right();
+    c.nextLevel();
+    c.pause();
+    c.quit();
+    c.skipName();
+    const QString first = c.player_id();
+    REQUIRE_FALSE(c.addPlayer().isEmpty());
+    CHECK(c.highest_cleared() == 0);
+    REQUIRE(c.selectPlayer(first));
+    CHECK(c.highest_cleared() == 1);
+}
+
 TEST_CASE("Clearing level 12 wins, pays once and either keeps going or finishes", "[integration][controller]")
 {
     MemorySaveStore memory;
