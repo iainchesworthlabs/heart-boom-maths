@@ -68,6 +68,16 @@ ScorePage {
                 value: "+" + Theme.formatNumber(root.card.perfectBonusPoints)
             }
 
+            // Only on the first level of a game that started above level 1.
+            StatRow {
+                objectName: "skippedRow"
+                Layout.fillWidth: true
+                visible: (root.card.skippedLevelPoints ?? 0) > 0
+                pixelSize: 22 * root.unit
+                label: qsTr("Levels skipped: %1").arg(root.card.skippedLevels)
+                value: "+" + Theme.formatNumber(root.card.skippedLevelPoints)
+            }
+
             StatRow {
                 objectName: "timeRow"
                 Layout.fillWidth: true

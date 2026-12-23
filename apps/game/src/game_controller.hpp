@@ -130,15 +130,20 @@ class GameController final : public QObject
 
     // The level-clear card: the numbers of the last LEVEL_CLEARED event, with the answer points and coins of that level
     // added up from the answer events (keys: level, correctAnswers, secondsLeft, timeBonusPoints, timeBonusPerSecond,
-    // perfectBonusPoints, perfect, points, coins, totalPoints, wallet, and answerPoints, answerCoins, streakCoins,
-    // levelPoints, levelCoins, complete, nextUp). `complete` is false when the level was resumed from a saved run part
-    // way: the answers before the pause are then not known, so levelPoints and levelCoins are 0 and a screen leaves
-    // them out.
+    // perfectBonusPoints, perfect, skippedLevels, skippedLevelPoints, points, coins, totalPoints, wallet, and
+    // answerPoints, answerCoins, streakCoins, levelPoints, levelCoins, complete, nextUp). `complete` is false when the
+    // level was resumed from a saved run part way: the answers before the pause are then not known, so levelPoints and
+    // levelCoins are 0 and a screen leaves them out.
     Q_PROPERTY(QVariantMap levelClear READ level_clear NOTIFY levelClearChanged FINAL)
 
     // The win screen: the bonus the win paid (0 when it was paid in an earlier game) and the number of campaign levels.
     Q_PROPERTY(int winBonus READ win_bonus NOTIFY winBonusChanged FINAL)
     Q_PROPERTY(int campaignLevels READ campaign_levels CONSTANT FINAL)
+
+    // The highest campaign level the current player has cleared, 0 for none: a new game may start at any level up to
+    // it. skippedLevelPoints is what each level below the start level is worth once the start level is cleared.
+    Q_PROPERTY(int highestCleared READ highest_cleared NOTIFY playersChanged FINAL)
+    Q_PROPERTY(int skippedLevelPoints READ skipped_level_points CONSTANT FINAL)
 
     // The end of a game and the name entry.
     Q_PROPERTY(EndReason endReason READ end_reason NOTIFY nameEntryChanged FINAL)
@@ -266,7 +271,9 @@ public:
 
     // ---- Commands for QML ----------------------------------------------------------------------------------------
 
-    Q_INVOKABLE void startGame();
+    /// Starts a new game. `level` is 1 or a level the current player has cleared (1 to highestCleared); any other level
+    /// is refused and nothing changes.
+    Q_INVOKABLE void startGame(int level = 1);
 
     /// CONTINUE on the title screen: restores the saved run into the paused state. Returns false, and the game stays
     /// on the title screen without a saved run, when there is none or it cannot be restored.
@@ -393,6 +400,8 @@ public:
     [[nodiscard]] QVariantMap level_clear() const;
     [[nodiscard]] int win_bonus() const;
     [[nodiscard]] int campaign_levels() const;
+    [[nodiscard]] int highest_cleared() const noexcept;
+    [[nodiscard]] int skipped_level_points() const noexcept;
     [[nodiscard]] int top10_size() const;
     [[nodiscard]] qint64 coins_earned() const;
     [[nodiscard]] bool coins_earned_known() const;

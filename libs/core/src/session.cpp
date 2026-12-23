@@ -17,11 +17,11 @@ namespace heart_boom_maths
 namespace
 {
 
-// Version 1 of the snapshot layout. Bump it when the list of integers changes.
-constexpr std::int64_t SNAPSHOT_FORMAT = 1;
+// Version 2 of the snapshot layout (version 1 had no start level). Bump it when the list of integers changes.
+constexpr std::int64_t SNAPSHOT_FORMAT = 2;
 
 // Index of the first value of the question generator's own state, after the length that precedes it.
-constexpr std::size_t SNAPSHOT_FIXED_VALUES = 31;
+constexpr std::size_t SNAPSHOT_FIXED_VALUES = 32;
 
 // A sanity ceiling for a wallet read from a save file, so that adding coins can never overflow. It is not a game rule.
 constexpr std::int64_t MAX_WALLET = std::int64_t{1} << 40;
@@ -116,6 +116,7 @@ void Event::append_to(std::vector<std::int64_t>& out) const
                            points,
                            time_bonus_points,
                            perfect_bonus_points,
+                           skipped_level_points,
                            coins,
                            streak_bonus_coins,
                            run,
@@ -173,7 +174,7 @@ void GameSession::refresh_view()
     v.hint_available = v.state == SessionState::PLAYING && !v.hint_used && v.wallet >= t.hint_cost_coins;
 }
 
-void GameSession::start_game()
+void GameSession::start_game(int start_level)
 {
     HBM_ZONE("session.start_game");
     if (m_View.state != SessionState::IDLE && m_View.state != SessionState::GAME_OVER)
@@ -184,7 +185,8 @@ void GameSession::start_game()
     m_View.run = 0;
     m_View.multiplier = 1;
     m_View.game_over_reason = GameOverReason::BOMB;
-    begin_level(1);
+    m_View.start_level = std::clamp(start_level, 1, m_Tuning->campaign_levels);
+    begin_level(m_View.start_level);
 }
 
 void GameSession::begin_level(int level)
@@ -357,8 +359,10 @@ void GameSession::clear_level()
     const bool perfect = v.correct_answers == t.questions_per_level;
     const int perfect_points = perfect ? t.perfect_level_bonus_points : 0;
     const int perfect_coins = perfect ? t.perfect_level_coins : 0;
-    // Added in 64 bits: the two bonuses are ints, and their sum is added to a 64-bit score.
-    v.points += static_cast<std::int64_t>(time_bonus) + perfect_points;
+    // Levels only go up, so a game clears its start level once and is paid for the skipped levels once.
+    const int skipped_points = v.level == v.start_level ? (v.start_level - 1) * t.skipped_level_points : 0;
+    // Added in 64 bits: the bonuses are ints, and their sum is added to a 64-bit score.
+    v.points += static_cast<std::int64_t>(time_bonus) + perfect_points + skipped_points;
     v.wallet += perfect_coins;
 
     Event cleared = make_event(EventKind::LEVEL_CLEARED);
@@ -368,7 +372,8 @@ void GameSession::clear_level()
     cleared.time_bonus_points = time_bonus;
     cleared.perfect_bonus_points = perfect_points;
     cleared.perfect = perfect;
-    cleared.points = time_bonus + perfect_points;
+    cleared.skipped_level_points = skipped_points;
+    cleared.points = time_bonus + perfect_points + skipped_points;
     cleared.coins = perfect_coins;
 
     if (v.level == t.campaign_levels)
@@ -531,6 +536,7 @@ std::vector<std::int64_t> GameSession::snapshot() const
     out.push_back(q.answer);
     out.insert(out.end(), q.tiles.begin(), q.tiles.end());
     out.push_back(q.correct_tile);
+    out.push_back(v.start_level);
 
     const std::vector<std::int64_t> generator = m_Generator.snapshot();
     out.push_back(static_cast<std::int64_t>(generator.size()));
@@ -546,7 +552,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     {
         return false;
     }
-    const std::int64_t generator_size = values[30];
+    const std::int64_t generator_size = values[31];
     if (generator_size < 0 || static_cast<std::uint64_t>(generator_size) != values.size() - SNAPSHOT_FIXED_VALUES)
     {
         return false;
@@ -625,8 +631,18 @@ bool GameSession::restore(std::span<const std::int64_t> values)
         return false;
     }
 
+    if (!in_range(values[30], 0, t.campaign_levels))
+    {
+        return false;
+    }
+    c.start_level = static_cast<int>(values[30]);
+
     // The values must also agree with each other.
     const bool idle = c.state == SessionState::IDLE;
+    if (idle != (c.start_level == 0) || c.start_level > c.level)
+    {
+        return false;
+    }
     if (idle != (c.level == 0) || c.correct_answers > c.questions_answered)
     {
         return false;

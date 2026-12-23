@@ -22,7 +22,15 @@ v1 is tap only. The core accepts an answer as a tile index, so Say and Write mod
 8. On level complete, whole seconds left convert to points and the next level starts with a fresh timer.
 9. Clearing level 12 wins the game, pays 1,000 coins once, and offers endless mode (level 13 onward).
 
-A new game always starts at level 1. Coins are kept when the bomb goes off.
+A new game starts at level 1, or at a level that the player has cleared (see Start level). Coins are kept when the bomb goes off.
+
+### Start level
+
+Decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 8) and moved into 1.0 on 24 Dec 2026.
+
+- A game may start at level 1 or at any level from 1 to 12 that the player has cleared. Each player has their own cleared level.
+- Each skipped level earns 300 points. They are paid when the start level is cleared, so a game that starts high and stops at once scores nothing.
+- The start level belongs to the game, so a saved run keeps it.
 
 ## Levels 1 to 12
 
@@ -85,6 +93,7 @@ From level 25 a right answer adds only what a wrong one removes, so every game e
 | Wrong answer | 0 | 0 |
 | Perfect level (10 of 10) | 100 bonus | 5 |
 | Level complete | 10 per whole second left | none |
+| Start level cleared, for each level skipped | 300 | none |
 | Win (clear level 12), once | none | 1,000 |
 | Hint | none | costs 2 |
 
@@ -145,6 +154,7 @@ Decided on 15 Nov 2026. Sync uses the iCloud key-value store of the Apple Accoun
 | Coins | Each device counts what was earned and what was spent on it. The merge keeps the larger count for each device. The wallet is earned less spent, never below 0 |
 | Win-bonus mark | Set if either has it |
 | Best score | The larger |
+| Highest cleared level | The larger |
 | Top 10 | Both lists together without duplicates, best ten kept |
 
 The merge reads no clock. Merging in either order gives the same result, and merging the same data again changes nothing.
@@ -212,7 +222,7 @@ v1 runs on iPhone, iPad, Android, WebAssembly in a browser, and native macOS, Wi
 
 ## Parked or out of v1
 
-Diamonds, the party cat, the bonus animal, Say and Write input, skip-ahead for returning players, an online leaderboard, accounts, ads, purchases, notifications, Play Games Services on Android, and the ESP32-P4 handheld.
+Diamonds, the party cat, the bonus animal, Say and Write input, an online leaderboard, accounts, ads, purchases, notifications, Play Games Services on Android, and the ESP32-P4 handheld.
 
 ## Open questions from the PRD
 
@@ -221,4 +231,3 @@ Diamonds, the party cat, the bonus animal, Say and Write input, skip-ahead for r
 | Is Game Center allowed at the target age rating? | No Apple rule against it in the Kids Category was found (`COMPLIANCE.md`). If App Review objects, remove score submission. |
 | Is the endless ramp right? | Playtest (M6) |
 | Is the 7 s and 3 s balance right for a 5-year-old on level 1? | Playtest (M6) |
-| Skip-ahead for returning players | Later. No design. |

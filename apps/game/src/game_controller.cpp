@@ -161,7 +161,7 @@ GameController::~GameController()
 
 // ---- Commands ----------------------------------------------------------------------------------------------------
 
-void GameController::startGame()
+void GameController::startGame(int level)
 {
     HBM_ZONE("controller.start_game");
     const SessionState before = m_Session.view().state;
@@ -169,7 +169,13 @@ void GameController::startGame()
     {
         return;
     }
-    m_Session.start_game();
+    const Player* player = current_player(m_Save);
+    if (level != 1 && (player == nullptr || !can_start_at(*player, level, *m_Tuning)))
+    {
+        qCWarning(lc_game) << "A game cannot start at level" << level;
+        return;
+    }
+    m_Session.start_game(level);
     arm_tile_guard();
     m_ScoreSubmitted = false;
     m_NameRank = 0;
@@ -818,6 +824,8 @@ void GameController::handle_event(const Event& event)
             {QStringLiteral("timeBonusPerSecond"), m_Tuning->time_bonus_points_per_second},
             {QStringLiteral("perfectBonusPoints"), event.perfect_bonus_points},
             {QStringLiteral("perfect"), event.perfect},
+            {QStringLiteral("skippedLevels"), event.skipped_level_points > 0 ? event.level - 1 : 0},
+            {QStringLiteral("skippedLevelPoints"), event.skipped_level_points},
             {QStringLiteral("points"), event.points},
             {QStringLiteral("coins"), event.coins},
             {QStringLiteral("totalPoints"), static_cast<qlonglong>(event.total_points)},
@@ -830,6 +838,10 @@ void GameController::handle_event(const Event& event)
             {QStringLiteral("complete"), m_LevelCountsKnown},
             {QStringLiteral("nextUp"), to_qstring(next_up_text(*m_Tuning, event.level + 1))},
         };
+        if (Player* player = current_player(m_Save); player != nullptr)
+        {
+            record_level_cleared(*player, event.level, *m_Tuning);
+        }
         emit levelClearChanged();
         emit levelCleared();
         persist();
@@ -1500,6 +1512,17 @@ QVariantMap GameController::level_clear() const
 int GameController::win_bonus() const
 {
     return m_WinBonus;
+}
+
+int GameController::highest_cleared() const noexcept
+{
+    const Player* player = current_player(m_Save);
+    return player != nullptr ? static_cast<int>(player->cleared) : 0;
+}
+
+int GameController::skipped_level_points() const noexcept
+{
+    return m_Tuning->skipped_level_points;
 }
 
 int GameController::campaign_levels() const

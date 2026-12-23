@@ -237,6 +237,15 @@ std::expected<Replay, std::string> parse_replay(std::string_view text)
             }
             command.tile = static_cast<int>(*tile);
         }
+        if (const json::Value* member = item.find("level"); member != nullptr && *action == ReplayAction::START_GAME)
+        {
+            const std::int64_t* level = member->get_integer();
+            if (level == nullptr || *level < 1 || *level > replay_tuning(replay.tuning)->campaign_levels)
+            {
+                return fail(where + ".level: a game starts at a level of the campaign");
+            }
+            command.level = static_cast<int>(*level);
+        }
         replay.commands.push_back(command);
     }
 
@@ -314,6 +323,10 @@ std::string write_replay(const Replay& replay)
         {
             out += ", \"tile\": " + std::to_string(c.tile);
         }
+        if (c.action == ReplayAction::START_GAME && c.level != 1)
+        {
+            out += ", \"level\": " + std::to_string(c.level);
+        }
         out += " }";
     }
     out += replay.commands.empty() ? "]" : "\n  ]";
@@ -361,7 +374,7 @@ std::vector<Event> ReplayRunner::apply(const ReplayCommand& command)
     switch (command.action)
     {
     case ReplayAction::START_GAME:
-        m_Session.start_game();
+        m_Session.start_game(command.level);
         break;
     case ReplayAction::ANSWER:
         m_Session.answer(command.tile);
