@@ -618,7 +618,7 @@ TEST_CASE("About shows the version, the build, the font licences and four rows",
                                                 .arg(QLocale::c().monthName(parsed_date.month(), QLocale::ShortFormat))
                                                 .arg(parsed_date.year())
                                           : date));
-    // A grown-up can read the support address without the gate, whole and in one line, and it is not a link.
+    // An adult can read the support address without the gate, whole and in one line, and it is not a link.
     REQUIRE(s.visible("aboutSupport"));
     const QQuickItem* support = s.item("aboutSupport");
     CHECK(s.text_of("aboutSupport") == "support@iainchesworthlabs.com");
