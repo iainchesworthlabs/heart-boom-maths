@@ -58,7 +58,8 @@ struct Player
     bool won_once = false;
     std::int64_t best = 0; // the player's best final score
     std::vector<CoinEntry> coins{};
-    std::int64_t cleared = 0; // the highest campaign level the player has cleared, 0 for none
+    std::int64_t cleared = 0;   // the highest campaign level the player has cleared, 0 for none
+    std::int64_t rush_best = 0; // the best score of a Rush game
 
     friend bool operator==(const Player&, const Player&) = default;
 };
@@ -259,6 +260,9 @@ enum class PlayerError
 
 /// Raises a player's best score to `score` when it is higher.
 void record_best(Player& player, std::int64_t score) noexcept;
+
+/// Raises a player's best Rush score to `score` when it is higher. Rush has no top 10.
+void record_rush_best(Player& player, std::int64_t score) noexcept;
 
 /// Notes that a player cleared a level. An endless level counts as the last campaign level, because a game starts in
 /// the campaign.

@@ -218,5 +218,5 @@
     { "tick": 5700, "do": "pause" },
     { "tick": 5700, "do": "quit" }
   ],
-  "expect": { "events_hash": "c2307101c3d3a54b", "final_hash": "18ba41cef3b5a39a", "score": 18370 }
+  "expect": { "events_hash": "c2307101c3d3a54b", "final_hash": "be9e0674f22531fb", "score": 18370 }
 }

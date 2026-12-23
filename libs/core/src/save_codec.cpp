@@ -179,6 +179,16 @@ std::expected<std::vector<CoinEntry>, SaveError> read_coins(const Value& player)
     return entries;
 }
 
+/// A field added after version 2: it takes `fallback` when absent.
+std::expected<std::int64_t, SaveError> read_integer_or(const Value& object, std::string_view key, std::int64_t fallback)
+{
+    if (object.find(key) == nullptr)
+    {
+        return fallback;
+    }
+    return read_integer(object, key);
+}
+
 std::expected<Player, SaveError> read_player(const Value& item, const Tuning& tuning)
 {
     if (item.kind() != json::Kind::OBJECT)
@@ -220,18 +230,19 @@ std::expected<Player, SaveError> read_player(const Value& item, const Tuning& tu
     {
         return std::unexpected(coins.error());
     }
-    // Optional: a save from before start levels has no such field. The win mark says that every level was cleared.
-    std::int64_t cleared = *won_once ? tuning.campaign_levels : 0;
-    if (item.find("cleared") != nullptr)
+    // Optional: a save from before start levels and Rush has neither field. The win mark says that every level was
+    // cleared.
+    const auto cleared = read_integer_or(item, "cleared", *won_once ? tuning.campaign_levels : 0);
+    if (!cleared)
     {
-        const auto value = read_integer(item, "cleared");
-        if (!value)
-        {
-            return std::unexpected(value.error());
-        }
-        cleared = *value;
+        return std::unexpected(cleared.error());
     }
-    return Player{**id, **name, *name_rev, *removed, *won_once, *best, std::move(*coins), cleared};
+    const auto rush_best = read_integer_or(item, "rush_best", 0);
+    if (!rush_best)
+    {
+        return std::unexpected(rush_best.error());
+    }
+    return Player{**id, **name, *name_rev, *removed, *won_once, *best, std::move(*coins), *cleared, *rush_best};
 }
 
 std::expected<SharedData, SaveError> read_shared(const Value& root, const Tuning& tuning)
@@ -454,6 +465,8 @@ void append_players(std::string& out, const std::vector<Player>& players)
         json::append_integer(out, player.name_rev);
         out.append(",\"removed\":");
         append_bool(out, player.removed);
+        out.append(",\"rush_best\":");
+        json::append_integer(out, player.rush_best);
         out.append(",\"won_once\":");
         append_bool(out, player.won_once);
         out.push_back('}');

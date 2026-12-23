@@ -139,5 +139,5 @@
     { "tick": 3600, "do": "answer", "tile": 1 },
     { "tick": 3600, "do": "finish" }
   ],
-  "expect": { "events_hash": "b1237f0c07fddd79", "final_hash": "ec13ccbed13457c7", "score": 11930 }
+  "expect": { "events_hash": "b1237f0c07fddd79", "final_hash": "696171a3807a242e", "score": 11930 }
 }

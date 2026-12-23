@@ -90,7 +90,13 @@ class GameController final : public QObject
     // The core's session state.
     Q_PROPERTY(State state READ state NOTIFY stateChanged FINAL)
 
-    // The level on screen.
+    // How the game on screen is played, from the last start or CONTINUE. `timed` is false in Calm: a screen then draws
+    // no timer, points or multiplier. startLevel is the level it began at, 0 before the first game.
+    Q_PROPERTY(Mode mode READ mode NOTIFY levelChanged FINAL)
+    Q_PROPERTY(bool timed READ timed NOTIFY levelChanged FINAL)
+    Q_PROPERTY(int startLevel READ start_level NOTIFY levelChanged FINAL)
+
+    // The level on screen. questionsPerLevel is 0 in Rush, which has no fixed number.
     Q_PROPERTY(int level READ level NOTIFY levelChanged FINAL)
     Q_PROPERTY(bool endless READ endless NOTIFY levelChanged FINAL)
     Q_PROPERTY(int questionsPerLevel READ questions_per_level NOTIFY levelChanged FINAL)
@@ -164,13 +170,15 @@ class GameController final : public QObject
     // The top 10 and the best score. highlightRank is the place of the entry saved last, 0 when none.
     Q_PROPERTY(QVariantList top10 READ top10 NOTIFY topScoresChanged FINAL)
     Q_PROPERTY(qint64 bestScore READ best_score NOTIFY topScoresChanged FINAL)
+    // The current player's best Rush score. Rush has no top 10.
+    Q_PROPERTY(qint64 rushBest READ rush_best NOTIFY topScoresChanged FINAL)
     Q_PROPERTY(int highlightRank READ highlight_rank NOTIFY topScoresChanged FINAL)
 
     // The saved run that CONTINUE offers on the title screen. A device keeps one run, with the player who paused it, so
     // both are false and empty while another player is the current one.
     Q_PROPERTY(bool hasSavedRun READ has_saved_run NOTIFY savedRunChanged FINAL)
-    // What the saved run was when it was saved, for the caption under CONTINUE: keys level and secondsLeft. Empty when
-    // there is no run, when it is another player's, or when it is not a state the core would restore.
+    // What the saved run was when it was saved, for the caption under CONTINUE: keys level, secondsLeft and mode.
+    // Empty when there is no run, when it is another player's, or when it is not a state the core would restore.
     Q_PROPERTY(QVariantMap savedRun READ saved_run NOTIFY savedRunChanged FINAL)
 
     // The players. `players` lists the active ones in the order of the save; each map has id, name (empty until it is
@@ -245,6 +253,15 @@ public:
     };
     Q_ENUM(State)
 
+    // The order is the core's PlayMode.
+    enum class Mode
+    {
+        Classic,
+        Calm,
+        Rush,
+    };
+    Q_ENUM(Mode)
+
     enum class EndReason
     {
         Bomb,
@@ -273,7 +290,10 @@ public:
 
     /// Starts a new game. `level` is 1 or a level the current player has cleared (1 to highestCleared); any other level
     /// is refused and nothing changes.
-    Q_INVOKABLE void startGame(int level = 1);
+    Q_INVOKABLE void startGame(int level = 1, heart_boom_maths::game::GameController::Mode mode = Mode::Classic);
+
+    /// PLAY AGAIN on the game-over card: a new game of the same mode at the same start level.
+    Q_INVOKABLE void playAgain();
 
     /// CONTINUE on the title screen: restores the saved run into the paused state. Returns false, and the game stays
     /// on the title screen without a saved run, when there is none or it cannot be restored.
@@ -369,6 +389,9 @@ public:
     // --------------------------------------------------------------------------------------------
 
     [[nodiscard]] State state() const;
+    [[nodiscard]] Mode mode() const;
+    [[nodiscard]] bool timed() const;
+    [[nodiscard]] int start_level() const;
     [[nodiscard]] int level() const;
     [[nodiscard]] bool endless() const;
     [[nodiscard]] int questions_per_level() const;
@@ -414,6 +437,7 @@ public:
     [[nodiscard]] int name_max_length() const;
     [[nodiscard]] QVariantList top10() const;
     [[nodiscard]] qint64 best_score() const noexcept;
+    [[nodiscard]] qint64 rush_best() const noexcept;
     [[nodiscard]] int highlight_rank() const;
     [[nodiscard]] bool has_saved_run() const noexcept;
     [[nodiscard]] QVariantMap saved_run() const;

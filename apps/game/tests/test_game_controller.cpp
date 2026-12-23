@@ -465,6 +465,79 @@ TEST_CASE("The levels a player has cleared are that player's own", "[integration
     CHECK(c.highest_cleared() == 1);
 }
 
+TEST_CASE("Calm runs no clock, scores nothing and counts its cleared levels and coins",
+          "[integration][controller][modes]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory, true);
+    GameController& c = rig.controller;
+    c.setSoundEnabled(true);
+    c.startGame(1, GameController::Mode::Calm);
+    CHECK(c.mode() == GameController::Mode::Calm);
+    CHECK_FALSE(c.timed());
+    rig.play_for_ms(120000);
+    CHECK(c.state() == State::Playing);
+    CHECK_FALSE(c.alert());
+    rig.play_level_right();
+    CHECK(c.state() == State::LevelClear);
+    CHECK(c.highest_cleared() == 1);
+    CHECK(c.wallet() == 10 + 2 + 5);
+    c.nextLevel();
+    c.pause();
+
+    // The run comes back as Calm.
+    Rig again(memory);
+    CHECK(again.controller.saved_run().value("mode").value<GameController::Mode>() == GameController::Mode::Calm);
+    REQUIRE(again.controller.continueGame());
+    CHECK_FALSE(again.controller.timed());
+
+    c.quit();
+    CHECK(c.final_score() == 0);
+    CHECK(c.best_score() == 0);
+    CHECK_FALSE(c.name_entry_pending());
+    CHECK_FALSE(c.new_best());
+    CHECK(c.top10().isEmpty());
+    CHECK(rig.scores.submitted.empty());
+}
+
+TEST_CASE("Rush keeps a best of its own, away from the top 10 and the leaderboard", "[integration][controller][modes]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory, true);
+    GameController& c = rig.controller;
+    c.startGame(1, GameController::Mode::Rush);
+    CHECK(c.questions_per_level() == 0);
+    for (int i = 0; i < 25; ++i)
+    {
+        rig.answer_right();
+    }
+    CHECK(c.state() == State::Playing);
+    CHECK(c.question_number() == 26);
+    CHECK(c.seconds_left() == 60);
+    rig.play_for_ms(60000);
+    REQUIRE(c.state() == State::GameOver);
+    CHECK(c.end_reason() == GameController::EndReason::Bomb);
+    const qint64 first = c.final_score();
+    CHECK(first > 0);
+    CHECK(c.new_best());
+    CHECK(c.rush_best() == first);
+    CHECK(c.best_score() == 0);
+    CHECK(c.top10().isEmpty());
+    CHECK_FALSE(c.name_entry_pending());
+    CHECK(rig.scores.submitted.empty());
+    CHECK(current_player(saved(memory))->rush_best == first);
+
+    // PLAY AGAIN is the same mode and level, and a lower score is no new best.
+    c.playAgain();
+    CHECK(c.mode() == GameController::Mode::Rush);
+    CHECK(c.start_level() == 1);
+    rig.answer_right();
+    rig.play_for_ms(60000);
+    REQUIRE(c.state() == State::GameOver);
+    CHECK_FALSE(c.new_best());
+    CHECK(c.rush_best() == first);
+}
+
 TEST_CASE("Clearing level 12 wins, pays once and either keeps going or finishes", "[integration][controller]")
 {
     MemorySaveStore memory;

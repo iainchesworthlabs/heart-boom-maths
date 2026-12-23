@@ -5,7 +5,7 @@ import QtQuick.Layouts
 
 // The level-clear card (board CP6): the points breakdown, the coins earned and the wallet, then NEXT LEVEL. Every number
 // is one the core's LEVEL_CLEARED event carried, or a sum of the answer events of the level that the controller added up;
-// nothing is worked out here.
+// nothing is worked out here. A Calm game has no points, so its card has the answers and the coins alone.
 ScorePage {
     id: root
 
@@ -54,7 +54,7 @@ ScorePage {
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
                 label: qsTr("%1 of %2 correct").arg(root.card.correctAnswers).arg(root.game.questionsPerLevel)
-                value: root.complete ? "+" + Theme.formatNumber(root.card.answerPoints) : ""
+                value: root.complete && root.game.timed ? "+" + Theme.formatNumber(root.card.answerPoints) : ""
             }
 
             // A perfect level says so in words as well as in red.
@@ -65,7 +65,7 @@ ScorePage {
                 pixelSize: 22 * root.unit
                 textColor: Theme.red
                 label: qsTr("PERFECT LEVEL!")
-                value: "+" + Theme.formatNumber(root.card.perfectBonusPoints)
+                value: root.game.timed ? "+" + Theme.formatNumber(root.card.perfectBonusPoints) : ""
             }
 
             // Only on the first level of a game that started above level 1.
@@ -80,6 +80,7 @@ ScorePage {
 
             StatRow {
                 objectName: "timeRow"
+                visible: root.game.timed
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
                 label: qsTr("Time: %1 s × %2").arg(root.card.secondsLeft).arg(root.card.timeBonusPerSecond)
@@ -87,6 +88,7 @@ ScorePage {
             }
 
             Rectangle {
+                visible: root.game.timed
                 Layout.fillWidth: true
                 Layout.preferredHeight: 4 * root.unit
                 radius: 2 * root.unit
@@ -96,6 +98,7 @@ ScorePage {
             // The level's own points when they are all known; the score so far when the start of the level is not.
             StatRow {
                 objectName: "levelPointsRow"
+                visible: root.game.timed
                 Layout.fillWidth: true
                 display: true
                 pixelSize: 34 * root.unit

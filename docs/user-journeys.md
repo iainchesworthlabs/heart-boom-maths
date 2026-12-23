@@ -62,7 +62,7 @@ The controller states, the trigger of each move, and what is written to the save
 | From | Trigger | To | Disk |
 |---|---|---|---|
 | (launch) | the controller reads the save | Idle | nothing is written until the first action |
-| Idle, GameOver | PLAY, NEW GAME, PLAY AGAIN | Playing, level 1 | wallet and settings. The current player's own saved run is dropped, another player's stays |
+| Idle, GameOver | PLAY, NEW GAME, PLAY AGAIN | Playing, level 1 (PLAY AGAIN: the same mode and start level) | wallet and settings. The current player's own saved run is dropped, another player's stays |
 | Idle | CONTINUE with a restorable run of the current player | Paused | the run is deleted at once. The wallet is the player's as it is now |
 | Idle | CONTINUE that cannot restore | Idle | the run is deleted. A calm line on the title |
 | Playing | pause button, Escape, back key, the app leaving the foreground | Paused | wallet, settings, top 10 and the run |

@@ -5,7 +5,7 @@ import QtQuick.Layouts
 
 // The win screen (board CP8): the bonus the win paid, the wallet, then ENDLESS MODE (endless) or FINISH. The bonus is paid
 // once; when an earlier game paid it the core's GAME_WON event carries 0 coins, and the card says so instead of showing a
-// payment that did not happen.
+// payment that did not happen. A Calm win pays no bonus, so the card is left out.
 ScorePage {
     id: root
 
@@ -43,6 +43,7 @@ ScorePage {
 
     CoinCard {
         objectName: "bonusCard"
+        visible: root.game.timed
         Layout.fillWidth: true
         centered: true
         coinSize: 40 * root.unit
@@ -97,7 +98,7 @@ ScorePage {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: qsTr("The levels become shorter and more difficult until the bomb pops")
+        text: root.game.timed ? qsTr("The levels become shorter and more difficult until the bomb pops") : qsTr("The levels become more difficult. Select QUIT on the pause screen to stop.")
         color: Theme.ink
         font.family: Theme.bodyFont
         font.pixelSize: 16 * root.unit

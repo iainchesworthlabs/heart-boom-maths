@@ -17,11 +17,12 @@ namespace heart_boom_maths
 namespace
 {
 
-// Version 2 of the snapshot layout (version 1 had no start level). Bump it when the list of integers changes.
-constexpr std::int64_t SNAPSHOT_FORMAT = 2;
+// Version 3 of the snapshot layout (version 1 had no start level, version 2 no mode). Bump it when the list of integers
+// changes.
+constexpr std::int64_t SNAPSHOT_FORMAT = 3;
 
 // Index of the first value of the question generator's own state, after the length that precedes it.
-constexpr std::size_t SNAPSHOT_FIXED_VALUES = 32;
+constexpr std::size_t SNAPSHOT_FIXED_VALUES = 33;
 
 // A sanity ceiling for a wallet read from a save file, so that adding coins can never overflow. It is not a game rule.
 constexpr std::int64_t MAX_WALLET = std::int64_t{1} << 40;
@@ -49,18 +50,30 @@ constexpr std::int64_t SMALL_LIMIT = 1'000'000'000;
     return level - t.endless.first_level + 1;
 }
 
-[[nodiscard]] int level_seconds(const Tuning& t, int level) noexcept
+[[nodiscard]] int level_seconds(const Tuning& t, PlayMode mode, int level) noexcept
 {
+    if (mode == PlayMode::RUSH)
+    {
+        return t.rush_seconds;
+    }
     return is_endless(t, level) ? endless_level_seconds(t.endless, endless_k(t, level)) : t.level_seconds;
 }
 
-[[nodiscard]] int right_answer_seconds(const Tuning& t, int level) noexcept
+[[nodiscard]] int right_answer_seconds(const Tuning& t, PlayMode mode, int level) noexcept
 {
+    if (mode != PlayMode::CLASSIC)
+    {
+        return 0;
+    }
     return is_endless(t, level) ? endless_bonus_seconds(t.endless, endless_k(t, level)) : t.right_answer_seconds;
 }
 
-[[nodiscard]] int wrong_answer_seconds(const Tuning& t, int level) noexcept
+[[nodiscard]] int wrong_answer_seconds(const Tuning& t, PlayMode mode, int level) noexcept
 {
+    if (mode == PlayMode::CALM)
+    {
+        return 0;
+    }
     return is_endless(t, level) ? t.endless.wrong_answer_seconds : t.wrong_answer_seconds;
 }
 
@@ -163,18 +176,19 @@ void GameSession::refresh_view()
     SessionView& v = m_View;
     const int level = std::max(v.level, 1);
     v.endless = is_endless(t, level);
-    v.questions_per_level = t.questions_per_level;
-    v.ticks_total = t.ticks(level_seconds(t, level));
+    v.timed = v.mode != PlayMode::CALM;
+    v.questions_per_level = v.mode == PlayMode::RUSH ? 0 : t.questions_per_level;
+    v.ticks_total = t.ticks(level_seconds(t, v.mode, level));
     v.seconds_left = v.ticks_left / t.ticks_per_second;
-    v.alert = state_is_live(v.state) && v.ticks_left <= t.ticks(alert_seconds(t, level));
+    v.alert = v.timed && state_is_live(v.state) && v.ticks_left <= t.ticks(alert_seconds(t, level));
     v.question_number = v.state == SessionState::PLAYING || v.state == SessionState::PAUSED ? v.questions_answered + 1
                                                                                             : v.questions_answered;
-    v.seconds_per_right_answer = right_answer_seconds(t, level);
-    v.seconds_per_wrong_answer = wrong_answer_seconds(t, level);
+    v.seconds_per_right_answer = right_answer_seconds(t, v.mode, level);
+    v.seconds_per_wrong_answer = wrong_answer_seconds(t, v.mode, level);
     v.hint_available = v.state == SessionState::PLAYING && !v.hint_used && v.wallet >= t.hint_cost_coins;
 }
 
-void GameSession::start_game(int start_level)
+void GameSession::start_game(int start_level, PlayMode mode)
 {
     HBM_ZONE("session.start_game");
     if (m_View.state != SessionState::IDLE && m_View.state != SessionState::GAME_OVER)
@@ -185,6 +199,7 @@ void GameSession::start_game(int start_level)
     m_View.run = 0;
     m_View.multiplier = 1;
     m_View.game_over_reason = GameOverReason::BOMB;
+    m_View.mode = mode;
     m_View.start_level = std::clamp(start_level, 1, m_Tuning->campaign_levels);
     begin_level(m_View.start_level);
 }
@@ -196,7 +211,7 @@ void GameSession::begin_level(int level)
     m_View.level = level;
     m_View.questions_answered = 0;
     m_View.correct_answers = 0;
-    m_View.ticks_left = t.ticks(level_seconds(t, level));
+    m_View.ticks_left = t.ticks(level_seconds(t, m_View.mode, level));
     m_View.state = SessionState::PLAYING;
     m_Generator.begin_level(level, m_Rng);
 
@@ -209,6 +224,13 @@ void GameSession::begin_level(int level)
 void GameSession::deal_question()
 {
     HBM_ZONE("session.deal_question");
+    if (m_View.mode == PlayMode::RUSH && m_View.questions_answered > 0 &&
+        m_View.questions_answered % m_Tuning->questions_per_level == 0)
+    {
+        // Every level has enough questions for one level's worth and the small ones for no more, so Rush deals the
+        // level afresh each time it has used that many.
+        m_Generator.begin_level(m_View.level, m_Rng);
+    }
     m_View.question = m_Generator.next(m_Rng);
     m_View.hint_used = false;
     m_View.removed_tiles = 0;
@@ -222,7 +244,7 @@ void GameSession::deal_question()
 void GameSession::tick()
 {
     HBM_ZONE("session.tick");
-    if (m_View.state != SessionState::PLAYING)
+    if (m_View.state != SessionState::PLAYING || !m_View.timed)
     {
         return;
     }
@@ -262,7 +284,7 @@ void GameSession::answer(int tile_index)
         return;
     }
 
-    const int level_ticks = t.ticks(level_seconds(t, m_View.level));
+    const int level_ticks = t.ticks(level_seconds(t, m_View.mode, m_View.level));
     const int alert_ticks = t.ticks(alert_seconds(t, m_View.level));
     const bool was_alert = m_View.ticks_left <= alert_ticks;
     const int answered_number = m_View.questions_answered + 1;
@@ -274,16 +296,20 @@ void GameSession::answer(int tile_index)
         ++m_View.run;
         ++m_View.correct_answers;
         // The answer that completes a run is scored at the new step (decision G1).
-        m_View.multiplier = std::max(m_View.multiplier, step_for_run(t, m_View.run));
+        const bool scored = m_View.mode != PlayMode::CALM;
+        if (scored)
+        {
+            m_View.multiplier = std::max(m_View.multiplier, step_for_run(t, m_View.run));
+        }
 
-        const int points = t.base_points * m_View.multiplier;
+        const int points = scored ? t.base_points * m_View.multiplier : 0;
         const int streak_coins = m_View.run % t.streak_bonus_coin_every == 0 ? 1 : 0;
         const int coins = 1 + streak_coins;
         m_View.points += points;
         m_View.wallet += coins;
 
         const int before = m_View.ticks_left;
-        int after = before + t.ticks(right_answer_seconds(t, m_View.level));
+        int after = before + t.ticks(right_answer_seconds(t, m_View.mode, m_View.level));
         if (t.right_answer_time_capped_at_level_time)
         {
             after = std::min(after, std::max(level_ticks, before));
@@ -310,7 +336,7 @@ void GameSession::answer(int tile_index)
         m_View.multiplier = std::max(1, m_View.multiplier - 1);
 
         const int before = m_View.ticks_left;
-        const int after = before - t.ticks(wrong_answer_seconds(t, m_View.level));
+        const int after = before - t.ticks(wrong_answer_seconds(t, m_View.mode, m_View.level));
         if (after <= 0)
         {
             // Decision G3: the bomb goes off at once and the wrong-answer feedback is skipped.
@@ -339,7 +365,7 @@ void GameSession::answer(int tile_index)
         push(alert);
     }
 
-    if (m_View.questions_answered >= t.questions_per_level)
+    if (m_View.mode != PlayMode::RUSH && m_View.questions_answered >= t.questions_per_level)
     {
         clear_level();
     }
@@ -355,19 +381,20 @@ void GameSession::clear_level()
     SessionView& v = m_View;
 
     const int seconds_left = v.ticks_left / t.ticks_per_second; // whole seconds, rounded down (decision G7)
-    const int time_bonus = seconds_left * t.time_bonus_points_per_second;
+    const bool scored = v.mode != PlayMode::CALM;
+    const int time_bonus = scored ? seconds_left * t.time_bonus_points_per_second : 0;
     const bool perfect = v.correct_answers == t.questions_per_level;
-    const int perfect_points = perfect ? t.perfect_level_bonus_points : 0;
+    const int perfect_points = perfect && scored ? t.perfect_level_bonus_points : 0;
     const int perfect_coins = perfect ? t.perfect_level_coins : 0;
     // Levels only go up, so a game clears its start level once and is paid for the skipped levels once.
-    const int skipped_points = v.level == v.start_level ? (v.start_level - 1) * t.skipped_level_points : 0;
+    const int skipped_points = scored && v.level == v.start_level ? (v.start_level - 1) * t.skipped_level_points : 0;
     // Added in 64 bits: the bonuses are ints, and their sum is added to a 64-bit score.
     v.points += static_cast<std::int64_t>(time_bonus) + perfect_points + skipped_points;
     v.wallet += perfect_coins;
 
     Event cleared = make_event(EventKind::LEVEL_CLEARED);
     cleared.correct_answers = v.correct_answers;
-    cleared.seconds_left = seconds_left;
+    cleared.seconds_left = scored ? seconds_left : 0;
     cleared.ticks_left = v.ticks_left;
     cleared.time_bonus_points = time_bonus;
     cleared.perfect_bonus_points = perfect_points;
@@ -379,9 +406,10 @@ void GameSession::clear_level()
     if (v.level == t.campaign_levels)
     {
         v.state = SessionState::WON;
-        const int bonus = v.won_once ? 0 : t.win_bonus_coins;
+        // The bonus is for beating the timer, so a Calm win leaves it still to be won.
+        const int bonus = v.won_once || !scored ? 0 : t.win_bonus_coins;
         v.wallet += bonus;
-        v.won_once = true;
+        v.won_once = v.won_once || scored;
         refresh_view();
         push(cleared);
 
@@ -537,6 +565,7 @@ std::vector<std::int64_t> GameSession::snapshot() const
     out.insert(out.end(), q.tiles.begin(), q.tiles.end());
     out.push_back(q.correct_tile);
     out.push_back(v.start_level);
+    out.push_back(static_cast<std::int64_t>(v.mode));
 
     const std::vector<std::int64_t> generator = m_Generator.snapshot();
     out.push_back(static_cast<std::int64_t>(generator.size()));
@@ -552,7 +581,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     {
         return false;
     }
-    const std::int64_t generator_size = values[31];
+    const std::int64_t generator_size = values[32];
     if (generator_size < 0 || static_cast<std::uint64_t>(generator_size) != values.size() - SNAPSHOT_FIXED_VALUES)
     {
         return false;
@@ -561,8 +590,8 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     // Read every value into a candidate and check it first, so a bad snapshot changes nothing.
     SessionView c;
     if (!in_range(values[1], 0, static_cast<std::int64_t>(SessionState::GAME_OVER)) ||
-        !in_range(values[2], 0, MAX_LEVEL) || !in_range(values[3], 0, t.questions_per_level) ||
-        !in_range(values[4], 0, t.questions_per_level) || !in_range(values[5], 0, SMALL_LIMIT) ||
+        !in_range(values[2], 0, MAX_LEVEL) || !in_range(values[3], 0, SMALL_LIMIT) ||
+        !in_range(values[4], 0, SMALL_LIMIT) || !in_range(values[5], 0, SMALL_LIMIT) ||
         !in_range(values[6], 0, std::numeric_limits<std::int64_t>::max() / 2) || !in_range(values[7], 0, MAX_WALLET) ||
         !in_range(values[8], 0, SMALL_LIMIT) || !in_range(values[9], 1, top_step(t)) || !in_range(values[10], 0, 1) ||
         !in_range(values[11], 0, 1) || !in_range(values[12], 0, static_cast<std::int64_t>(GameOverReason::FINISH)) ||
@@ -631,11 +660,15 @@ bool GameSession::restore(std::span<const std::int64_t> values)
         return false;
     }
 
-    if (!in_range(values[30], 0, t.campaign_levels))
+    if (!in_range(values[30], 0, t.campaign_levels) ||
+        !in_range(values[31], 0, static_cast<std::int64_t>(PlayMode::RUSH)))
     {
         return false;
     }
     c.start_level = static_cast<int>(values[30]);
+    c.mode = static_cast<PlayMode>(values[31]);
+    const bool calm = c.mode == PlayMode::CALM;
+    const bool rush = c.mode == PlayMode::RUSH;
 
     // The values must also agree with each other.
     const bool idle = c.state == SessionState::IDLE;
@@ -647,8 +680,22 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     {
         return false;
     }
-    const int level_ticks = t.ticks(level_seconds(t, std::max(c.level, 1)));
-    if (c.ticks_left > level_ticks || c.multiplier < step_for_run(t, c.run))
+    if (!rush && c.questions_answered > t.questions_per_level)
+    {
+        return false;
+    }
+    const int level_ticks = t.ticks(level_seconds(t, c.mode, std::max(c.level, 1)));
+    if (c.ticks_left > level_ticks || (!calm && c.multiplier < step_for_run(t, c.run)))
+    {
+        return false;
+    }
+    // Calm has no points, no step and a timer that stands still.
+    if (calm && !idle && (c.points != 0 || c.multiplier != 1 || c.ticks_left != level_ticks))
+    {
+        return false;
+    }
+    // Rush stays at its start level and never clears it.
+    if (rush && (c.level != c.start_level || c.state == SessionState::LEVEL_CLEAR || c.state == SessionState::WON))
     {
         return false;
     }
@@ -662,7 +709,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
         break;
     case SessionState::PLAYING:
     case SessionState::PAUSED:
-        if (c.questions_answered >= t.questions_per_level || c.ticks_left < 1)
+        if ((!rush && c.questions_answered >= t.questions_per_level) || c.ticks_left < 1)
         {
             return false;
         }
@@ -675,7 +722,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
         break;
     case SessionState::WON:
         if (c.questions_answered != t.questions_per_level || c.ticks_left < 1 || c.level != t.campaign_levels ||
-            !c.won_once)
+            (!c.won_once && !calm))
         {
             return false;
         }
@@ -692,7 +739,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     {
         return false;
     }
-    if (is_endless(t, c.level) && c.state != SessionState::GAME_OVER && !c.won_once)
+    if (is_endless(t, c.level) && c.state != SessionState::GAME_OVER && !c.won_once && !calm)
     {
         return false;
     }

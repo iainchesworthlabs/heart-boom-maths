@@ -31,6 +31,25 @@ Decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 8) and moved into 1
 - A game can start at level 1 or at any level from 1 to 12 that the player completed before. Each player has their own completed levels.
 - Each skipped level earns 300 points. The game pays them when the start level is complete, so a game that starts high and stops at once scores nothing.
 - The start level belongs to the game, so a saved run keeps it.
+- PLAY AGAIN starts the same mode at the same start level.
+
+### Calm and Rush
+
+Calm was decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 11). The Rush rules are a proposal from 24 Dec 2026. The questions, the hints and the coins of an answer are the same in every mode. The mode belongs to the game, so a saved run keeps it.
+
+| | Calm | Rush |
+|---|---|---|
+| Timer | None. No alert and no bomb | One fuse of 60 s, with the same alert |
+| Correct answer | 1 coin, no points | Points and coins as normal, no added time |
+| Wrong answer | No time lost | −3 s as normal |
+| Levels | 10 questions each, from the start level, with endless after level 12 | Stays at the start level. Questions continue until the bomb |
+| Bonuses | Perfect-level coins only | None |
+| Win | Pays no 1,000 coins and leaves the win bonus still to be won | None |
+| Score | None | The player's own best Rush score. No top 10 and no leaderboard |
+
+- A level that is completed in Calm counts as completed for the start level.
+- Calm has no multiplier. It ends only with QUIT or FINISH.
+- In Rush, no question repeats within a set of 10 questions.
 
 ## Levels 1 to 12
 
@@ -154,6 +173,7 @@ Decided on 15 Nov 2026. Sync uses the iCloud key-value store of the Apple Accoun
 | Coins | Each device counts what was earned and what was spent on it. The merge keeps the larger count for each device. The wallet is earned less spent, never below 0 |
 | Win-bonus mark | Set if either has it |
 | Best score | The larger |
+| Best Rush score | The larger |
 | Highest cleared level | The larger |
 | Top 10 | Both lists together without duplicates, best ten kept |
 
