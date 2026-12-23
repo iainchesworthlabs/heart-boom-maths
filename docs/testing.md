@@ -37,7 +37,7 @@ The last line is always `FINAL score=<n> level=<n> events_hash=<hex> final_hash=
 
 ```bash
 harness --auto perfect --seed 7                         # a whole 12-level game, perfect play
-harness --auto perfect --endless-to 20                  # win, KEEP GOING, on to level 20
+harness --auto perfect --endless-to 20                  # win, ENDLESS MODE, on to level 20
 harness --auto random 42 --wallet 6 --clear-level 2     # right, wrong, hints and pauses from a second generator
 harness --script some-replay.json                       # replay a file; says whether its hashes still match
 harness --auto always-wrong --record wrong.json         # also write the run as a replay file
@@ -206,7 +206,7 @@ ctest --preset linux-debug -L unit
 ```
 
 Screenshots for a design review: the hidden tests tagged `[screenshots]` write PNG files when `HBM_SCREENSHOT_DIR` names a
-folder, and do nothing otherwise: `Screenshots of WHO'S PLAYING and the name screen of a player` (compact and regular size)
+folder, and do nothing otherwise: `Screenshots of the PLAYERS screen and the name screen of a player` (compact and regular size)
 and `Screenshots of the title's player card` (`title-card-*.png`, in `test_ui_journeys.cpp`), `Screenshots of the alert
 frame at the window edge` (`alert-frame-*.png`, in `test_ui_play.cpp`, with simulated phone safe-area margins; the `masked`
 ones have black drawn outside a rounded rectangle, standing in for a phone's own corners), and `Screenshots of Settings

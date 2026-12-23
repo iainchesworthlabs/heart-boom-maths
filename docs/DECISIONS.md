@@ -113,6 +113,24 @@ The owner reported that the questions felt less random than they should. The gen
 
 The rules are in `SPEC.md`, Question generation. Every golden replay is regenerated with the change.
 
+## Simplified Technical English (23 Dec 2026)
+
+The project owner asked for all copy to follow the writing rules of ASD-STE100: the game, the App Store text, the website and these documents. [Writing style](writing-style.md) has the rules.
+
+The words in the game changed. An older entry on this page can quote an old label:
+
+| Old label | New label |
+|---|---|
+| WHO'S PLAYING | PLAYERS |
+| KEEP GOING · ENDLESS | ENDLESS MODE |
+| ASK A GROWN-UP | ASK AN ADULT |
+| HURRY! 8 SECONDS LEFT! | BE FAST! 8 SECONDS! |
+| NOT QUITE! IT'S 19 | THE ANSWER IS 19 |
+| CLEAR! | COMPLETE! |
+| BONUS WON BEFORE | BONUS PAID BEFORE |
+
+The line "10 sums. 60 seconds. Beat the bomb!" did not change. It is the slogan of the game.
+
 ## Qt and GPL on the App Store (10 Dec 2026)
 
 The project owner reports that the question of shipping this GPL-3.0-or-later game, with Qt linked statically, on the App Store has been resolved outside the repository, and that it is fine. It no longer holds back the iOS release.

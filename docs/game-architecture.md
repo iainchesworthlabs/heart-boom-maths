@@ -78,7 +78,7 @@ public:
 
 Events: `level_started`, `question_shown`, `answer_correct`, `answer_wrong`, `hint_used`, `alert_entered`, `level_cleared`, `game_won`, `game_over`. Each event carries the numbers the screens and sounds need (points, coins, streak, seconds added), so the app never recomputes a rule. The app reads `view()` every frame for what to draw.
 
-The session is in one of six states (idle, playing, paused, level clear, won, game over), and a command the state does not accept is ignored. Pause and resume work from the Playing state only. Clearing level 12 pays the 1,000-coin bonus once and waits in the won state, where `keep_going()` starts level 13, the first endless level. The win screen is an app-layer choice between KEEP GOING and FINISH (see `SPEC.md`, Ending a game).
+The session is in one of six states (idle, playing, paused, level clear, won, game over), and a command the state does not accept is ignored. Pause and resume work from the Playing state only. Clearing level 12 pays the 1,000-coin bonus once and waits in the won state, where `keep_going()` starts level 13, the first endless level. The win screen is an app-layer choice between ENDLESS MODE and FINISH (see `SPEC.md`, Ending a game).
 
 ### Time
 
@@ -249,17 +249,17 @@ QML screens driven by one view-model each. The QML is the same on every platform
 | Title | CP1, CP18 | The player card (name, best score, coins), CONTINUE when the current player has a saved run |
 | Play | CP2 to CP5, CP13 | Question, four tiles, timer, multiplier, streak, hint button |
 | Level clear | CP6 | Points breakdown, coins earned, wallet |
-| Win | CP8 | The 1,000-coin bonus, KEEP GOING (endless) or FINISH |
+| Win | CP8 | The 1,000-coin bonus, ENDLESS MODE (endless) or FINISH |
 | Name entry | CP11 | Rank, score, name field, SAVE and SKIP |
 | Top 10 | CP12 | Rank, name and score per entry |
-| WHO'S PLAYING | none (P8) | The players with best score and coins, ADD PLAYER, NAME or RENAME, REMOVE behind the gate |
+| PLAYERS | none (P8) | The players with best score and coins, ADD PLAYER, NAME or RENAME, REMOVE behind the gate |
 | Game over | CP7 | Score, level reached, coins, best score |
 | Settings | CP14 | Sound and music switches, a Haptics switch where the device can, a Game Center switch on Apple devices, and an iCloud sync switch on an Apple device with an iCloud account |
 | About | CP15 | Build information, font licences, notices |
 | Pause | CP16 | RESUME and QUIT |
 | Parental gate | CP17 | A number in words for a grown-up to type back, before a link opens, Game Center or iCloud sync turns on, or a player is removed |
 
-Navigation: PLAY AGAIN on Game over starts level 1 directly, HOME returns to Title. Top 10, Settings, About and WHO'S PLAYING open from Title, and Top 10 also opens from Game over. Pause opens from Play.
+Navigation: PLAY AGAIN on Game over starts level 1 directly, HOME returns to Title. Top 10, Settings, About and PLAYERS open from Title, and Top 10 also opens from Game over. Pause opens from Play.
 
 - Two size classes: compact (phone portrait) and regular (tablets, desktop windows), matching CP9 and CP10. Phones are locked to portrait.
 - Bangers and Lilita One ship as application resources and load with `FontLoader`, never from the network.

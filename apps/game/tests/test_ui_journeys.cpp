@@ -125,7 +125,7 @@ struct Journey
         return text_of(name.toLatin1().constData());
     }
 
-    /// How many players WHO'S PLAYING shows.
+    /// How many players the PLAYERS screen shows.
     [[nodiscard]] int player_cards() const
     {
         int count = 0;
@@ -491,7 +491,7 @@ TEST_CASE("Journey: a score that does not rank, then one that does, then SKIP an
 // ---- Journey: winning the game and going on
 // ----------------------------------------------------------------------------
 
-TEST_CASE("Journey: clearing level 12 pays the bonus once, KEEP GOING into endless, QUIT, and a second win",
+TEST_CASE("Journey: clearing level 12 pays the bonus once, ENDLESS MODE into endless, QUIT, and a second win",
           "[ui][journey]")
 {
     Journey j(DESKTOP);
@@ -505,7 +505,7 @@ TEST_CASE("Journey: clearing level 12 pays the bonus once, KEEP GOING into endle
     CHECK(wallet_of(j.on_disk()) == j.c().wallet());
     CHECK(j.c().wallet() >= 1000);
 
-    // 2. KEEP GOING: level 13, the first endless level, with its badge.
+    // 2. ENDLESS MODE: level 13, the first endless level, with its badge.
     j.tap("keepGoingButton");
     REQUIRE(j.screen() == "play");
     CHECK(j.text_of("levelLabel") == "LEVEL 13");
@@ -541,7 +541,7 @@ TEST_CASE("Journey: clearing level 12 pays the bonus once, KEEP GOING into endle
     j.wait_out_holds();
     REQUIRE(j.screen() == "won");
     CHECK(j.c().win_bonus() == 0);
-    CHECK(property_of(j.h.find("bonusCard"), "text").toString() == "BONUS WON BEFORE");
+    CHECK(property_of(j.h.find("bonusCard"), "text").toString() == "BONUS PAID BEFORE");
     CHECK(j.c().wallet() - wallet_after_first_game < 1000);
     CHECK(current_player(j.on_disk())->won_once);
 
@@ -1287,7 +1287,7 @@ std::string player_card_save(const char* name, int best, int coins, bool with_ru
 
 } // namespace
 
-TEST_CASE("Journey: the chip on the title opens WHO'S PLAYING; add, switch, rename and remove players",
+TEST_CASE("Journey: the chip on the title opens the PLAYERS screen; add, switch, rename and remove players",
           "[ui][journey][players]")
 {
     const bool wide = GENERATE(false, true);
@@ -1309,7 +1309,7 @@ TEST_CASE("Journey: the chip on the title opens WHO'S PLAYING; add, switch, rena
     CHECK(j.text_of("playerName0") == "PLAYER 1");
     CHECK(j.visible("playerTick0"));
     CHECK(j.visible("playingTag0"));
-    CHECK(j.text_of("playingTag0") == "PLAYING");
+    CHECK(j.text_of("playingTag0") == "CURRENT");
     CHECK(j.text_of("playerBest0") == "0");
     CHECK(j.text_of("playerCoins0") == "0");
     CHECK(j.text_of("renameButton0") == "NAME");
@@ -1575,7 +1575,7 @@ TEST_CASE("Journey: players are switched from the title only", "[ui][journey][pl
 
 // ---- Screenshots of the players screens, for the designer to look at. Run by hand: the test does nothing unless
 // HBM_SCREENSHOT_DIR names a folder, and it is hidden from the ordinary run.
-TEST_CASE("Screenshots of WHO'S PLAYING and the name screen of a player", "[.][screenshots]")
+TEST_CASE("Screenshots of the PLAYERS screen and the name screen of a player", "[.][screenshots]")
 {
     const QString dir = qEnvironmentVariable("HBM_SCREENSHOT_DIR");
     if (dir.isEmpty())

@@ -11,7 +11,7 @@ import QtQuick.Layouts
 // saved-game line was. Nothing starts by itself.
 //
 // The player card (not on board CP1, which has a BEST pill and a coin pill) is one button across the top: the player's name
-// and a down chevron, and under them BEST and the coins. It says WHO'S PLAYING by `playersRequested`. CONTINUE and its
+// and a down chevron, and under them BEST and the coins. A tap opens the PLAYERS screen by `playersRequested`. CONTINUE and its
 // caption are the current player's: the controller shows them only while the saved run is theirs.
 Item {
     id: root
@@ -71,7 +71,7 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 72 * root.unit
             variant: "secondary"
-            accessibleName: qsTr("Playing as %1. Best score %2. %3 coins. Choose who is playing").arg(root.game.playerName).arg(Theme.formatNumber(root.game.bestScore)).arg(Theme.formatNumber(root.game.wallet))
+            accessibleName: qsTr("Playing as %1. Best score %2. %3 coins. Tap to select a player").arg(root.game.playerName).arg(Theme.formatNumber(root.game.bestScore)).arg(Theme.formatNumber(root.game.wallet))
             borderWidth: Theme.outlineSmall
             radius: 18
             shadowOffset: Theme.shadowSmall * root.unit
@@ -351,10 +351,10 @@ Item {
             wrapMode: Text.WordWrap
             text: {
                 if (root.continueFailed) {
-                    return qsTr("That saved game could not be opened. You can start a new one.");
+                    return qsTr("The game cannot open that saved game. You can start a new game.");
                 }
                 if (root.hasCaption) {
-                    return qsTr("Saved game: level %1, %2 left").arg(root.saved.level).arg(Theme.formatTime(root.saved.secondsLeft));
+                    return qsTr("Saved game: level %1, time %2").arg(root.saved.level).arg(Theme.formatTime(root.saved.secondsLeft));
                 }
                 return qsTr("Every game starts at level 1");
             }

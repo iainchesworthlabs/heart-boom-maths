@@ -20,8 +20,8 @@ import QtQuick.Layouts
 // The play screen stays up for a moment after the last answer of a level, or after the bomb, while AnswerFeedback holds the
 // look of that answer, and the next screen follows when the hold ends.
 //
-// Over any of those can sit a page: Settings, About, Top 10, WHO'S PLAYING, or the name screen of a player. They stack (About
-// opens from Settings and goes back to it; the name screen opens from WHO'S PLAYING and goes back to it), and any change of
+// Over any of those can sit a page: Settings, About, Top 10, PLAYERS, or the name screen of a player. They stack (About
+// opens from Settings and goes back to it; the name screen opens from the PLAYERS screen and goes back to it), and any change of
 // the game's state clears them, so a page never outlives the game it was opened in. The pause screen opens Settings too.
 // The parental gate sits on top of everything while the controller has one open.
 //

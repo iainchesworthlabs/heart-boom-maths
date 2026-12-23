@@ -112,7 +112,7 @@ ScorePage {
                 Layout.fillWidth: true
                 visible: root.game.coinsEarnedKnown
                 pixelSize: 22 * root.unit
-                label: qsTr("COINS EARNED")
+                label: qsTr("NEW COINS")
                 value: "+" + Theme.formatNumber(root.game.coinsEarned)
             }
         }

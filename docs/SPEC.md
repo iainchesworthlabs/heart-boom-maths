@@ -130,12 +130,12 @@ Decided on 15 Nov 2026 (`DECISIONS.md`, "After v1"). The PRD follows.
 - The save holds up to four players (`max_players`). A player has a name, a wallet, the win-bonus mark and a best score. A name follows the top 10 name rules and may be empty until it is first typed.
 - One player is the current player. A game is played as that player: its coins, the win bonus and its best score belong to that player. The best score on the title and the game-over card is the current player's.
 - A first run has one player with no name. A save from before players existed becomes that one player, with its coins and win-bonus mark.
-- The title shows who is playing. WHO'S PLAYING lists the players, picks one and adds one. Anyone may add a player while there is room. Removing a player needs the parental gate.
+- The title shows who is playing. PLAYERS lists the players, picks one and adds one. Anyone may add a player while there is room. Removing a player needs the parental gate.
 - The top 10 is one list shared by all players. An entry takes the player's name. A player with no name gets the name screen once: SAVE names the player and saves the entry, SKIP drops the entry and leaves the player unnamed.
 - The saved run belongs to the player who paused it. CONTINUE is offered only while that player is the current one.
 - When a run resumes, its wallet is the player's wallet as it is now, not as it was at the pause.
 - Players are switched from the title only, never during a game.
-- A player with no name shows as PLAYER 1, PLAYER 2 and so on, by place in the list. A player can be named or renamed from WHO'S PLAYING at any time, on the name screen.
+- A player with no name shows as PLAYER 1, PLAYER 2 and so on, by place in the list. A player can be named or renamed from PLAYERS at any time, on the name screen.
 - NEW BEST! on the game-over card means the score beat the current player's own best. Every finished game counts towards a player's best, whether or not it enters the top 10.
 - A device keeps one saved run. Another player's saved run stays until the device has to save a run for the player now playing, which replaces it. Removing a player drops that player's saved run.
 
@@ -166,7 +166,7 @@ The merge reads no clock. Merging in either order gives the same result, and mer
 | Bomb goes off | Game over. Score can enter the top 10. |
 | QUIT on the pause screen | Treated as a game over. Score can enter the top 10. Coins stay. |
 | FINISH on the win screen | Same as QUIT (board CP8). |
-| KEEP GOING on the win screen | Continues into level 13. |
+| ENDLESS MODE on the win screen | Continues into level 13. |
 
 ## Interruptions and the saved run
 

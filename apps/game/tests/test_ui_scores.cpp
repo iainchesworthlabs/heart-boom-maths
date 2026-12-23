@@ -254,14 +254,14 @@ TEST_CASE("The level-clear card shows the numbers the core gave, and NEXT LEVEL 
     CHECK_FALSE(s.has("playScreen"));
 
     // Level 1 right through: ten right answers (+230 at the multiplier steps), a perfect level and all 60 s left.
-    CHECK(s.text_of("levelClearBurst") == "CLEAR!");
+    CHECK(s.text_of("levelClearBurst") == "COMPLETE!");
     CHECK(property_of(s.h.find("levelClearBurst"), "subText").toString() == "LEVEL 1");
-    CHECK(s.label_of("answersRow") == "10 of 10 right");
+    CHECK(s.label_of("answersRow") == "10 of 10 correct");
     CHECK(s.value_of("answersRow") == "+230");
     CHECK(s.visible("perfectRow"));
     CHECK(s.label_of("perfectRow") == "PERFECT LEVEL!");
     CHECK(s.value_of("perfectRow") == "+100");
-    CHECK(s.label_of("timeRow") == QString::fromUtf8("60 s left × 10"));
+    CHECK(s.label_of("timeRow") == QString::fromUtf8("Time: 60 s × 10"));
     CHECK(s.value_of("timeRow") == "+600");
     CHECK(s.label_of("levelPointsRow") == "LEVEL POINTS");
     CHECK(s.value_of("levelPointsRow") == "930");
@@ -270,7 +270,7 @@ TEST_CASE("The level-clear card shows the numbers the core gave, and NEXT LEVEL 
     CHECK(property_of(s.h.find("coinsCard"), "text").toString() == "+17 COINS");
     CHECK(property_of(s.h.find("coinsCard"), "note").toString() == "WALLET 17");
     CHECK(s.c().wallet() == 17);
-    CHECK(s.text_of("nextUpText") == "Next up: level 2, take away, up to 5");
+    CHECK(s.text_of("nextUpText") == "Next: level 2, subtract numbers up to 5");
 
     // Everything is on the screen, in order, and the button is a real target.
     s.check_inside({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
@@ -309,7 +309,7 @@ TEST_CASE("The first level of a game that skipped levels shows the points for th
     s.check_stacked({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
 }
 
-TEST_CASE("A level with a wrong answer has no perfect row and says how many were right", "[ui][scores][levelclear]")
+TEST_CASE("A level with a wrong answer has no perfect row and says how many were correct", "[ui][scores][levelclear]")
 {
     Shell s(PHONE);
     s.start();
@@ -321,7 +321,7 @@ TEST_CASE("A level with a wrong answer has no perfect row and says how many were
     s.wait_out_holds();
     REQUIRE(s.screen() == "levelClear");
     CHECK_FALSE(s.visible("perfectRow"));
-    CHECK(s.label_of("answersRow") == "9 of 10 right");
+    CHECK(s.label_of("answersRow") == "9 of 10 correct");
 
     // The rows add up to the level points the card shows.
     const QVariantMap card = s.c().level_clear();
@@ -354,7 +354,7 @@ TEST_CASE("A level that came back from a saved run part way shows what the core 
     }
     s.wait_out_holds();
     REQUIRE(s.screen() == "levelClear");
-    CHECK(s.label_of("answersRow") == "10 of 10 right");
+    CHECK(s.label_of("answersRow") == "10 of 10 correct");
     CHECK(s.value_of("answersRow").isEmpty());
     CHECK(s.label_of("levelPointsRow") == "SCORE");
     CHECK(s.value_of("levelPointsRow") == QString::number(s.c().points()));
@@ -365,7 +365,7 @@ TEST_CASE("A level that came back from a saved run part way shows what the core 
 // ---- Win (CP8)
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("The win screen shows the bonus the win paid and offers KEEP GOING and FINISH", "[ui][scores][win]")
+TEST_CASE("The win screen shows the bonus the win paid and offers ENDLESS MODE and FINISH", "[ui][scores][win]")
 {
     const SizeCase size = GENERATE(SizeCase{"phone", PHONE}, SizeCase{"desktop", DESKTOP});
     CAPTURE(size.name);
@@ -374,7 +374,7 @@ TEST_CASE("The win screen shows the bonus the win paid and offers KEEP GOING and
     REQUIRE(s.c().state() == State::Won);
     REQUIRE(s.screen() == "won");
     CHECK(s.text_of("winBurst") == "YOU\nWIN!");
-    CHECK(s.text_of("winHeading") == "You cleared all 12 levels!");
+    CHECK(s.text_of("winHeading") == "You completed all 12 levels!");
     CHECK(property_of(s.h.find("bonusCard"), "text").toString() == "+1,000 COINS");
     CHECK(s.text_of("winWallet") ==
           "Wallet " + QLocale(QLocale::English).toString(static_cast<qlonglong>(s.c().wallet())));
@@ -390,7 +390,7 @@ TEST_CASE("The win screen shows the bonus the win paid and offers KEEP GOING and
     CHECK(property_of(s.h.find("winBurst"), "fitsInside").toBool());
 }
 
-TEST_CASE("KEEP GOING from the win screen starts the first endless level", "[ui][scores][win]")
+TEST_CASE("ENDLESS MODE from the win screen starts the first endless level", "[ui][scores][win]")
 {
     Shell s(PHONE);
     s.win_the_game();
@@ -427,7 +427,7 @@ TEST_CASE("When an earlier game paid the win bonus the win screen says so and sh
     REQUIRE(s.screen() == "won");
     CHECK(s.c().win_bonus() == 0);
     const QString bonus = property_of(s.h.find("bonusCard"), "text").toString();
-    CHECK(bonus == "BONUS WON BEFORE");
+    CHECK(bonus == "BONUS PAID BEFORE");
     CHECK_FALSE(bonus.contains("1,000"));
     CHECK(s.text_of("winWallet") == "Wallet " + QString::number(s.c().wallet()));
     CHECK(s.c().wallet() < 1000);
@@ -1003,7 +1003,7 @@ TEST_CASE("SAVE tells a screen reader why it is off until there is a name", "[ui
     Shell s(PHONE);
     s.blow_up_after(3);
     REQUIRE(s.screen() == "nameEntry");
-    CHECK(property_of(s.h.find("saveButton"), "accessibleName").toString() == "Save, type a name first");
+    CHECK(property_of(s.h.find("saveButton"), "accessibleName").toString() == "Save. Type a name first");
     s.type_keys("kit");
     CHECK(property_of(s.h.find("saveButton"), "accessibleName").toString() == "Save");
     CHECK(property_of(s.h.find("skipButton"), "accessibleName").toString().isEmpty()); // its text is its name

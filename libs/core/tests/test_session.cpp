@@ -506,7 +506,7 @@ TEST_CASE("Clearing level 12 wins, pays 1000 coins once and offers endless play"
     REQUIRE(s.view().wallet == wallet_before + 10 + 2 + t.perfect_level_coins + t.win_bonus_coins);
     REQUIRE(events.back().wallet == s.view().wallet);
 
-    // The win screen takes only KEEP GOING and FINISH.
+    // The win screen takes only ENDLESS MODE and FINISH.
     const std::uint64_t hash = s.state_hash();
     s.tick();
     s.answer(0);

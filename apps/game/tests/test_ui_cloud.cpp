@@ -190,7 +190,7 @@ TEST_CASE("The iCloud sync note says in plain words that a grown-up is needed", 
             note = property_of(child, "text").toString();
         }
     }
-    CHECK(note.contains("Needs a grown-up"));
+    CHECK(note.contains("Ask an adult first"));
     CHECK(note.contains("devices"));
 }
 

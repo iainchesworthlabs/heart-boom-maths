@@ -40,7 +40,7 @@ Item {
     readonly property string slotValue: rightHeld && feedback.chosenTile >= 0 && feedback.chosenTile < feedback.tiles.length ? String(feedback.tiles[feedback.chosenTile]) : ""
 
     readonly property var tileLooks: [tileLook(0), tileLook(1), tileLook(2), tileLook(3)]
-    readonly property string hurryText: game.secondsLeft === 1 ? qsTr("HURRY! 1 SECOND LEFT!") : qsTr("HURRY! %1 SECONDS LEFT!").arg(game.secondsLeft)
+    readonly property string hurryText: game.secondsLeft === 1 ? qsTr("BE FAST! 1 SECOND!") : qsTr("BE FAST! %1 SECONDS!").arg(game.secondsLeft)
     readonly property string flashText: wrongHeld ? "−" + Math.abs(feedback.secondsDelta) + qsTr(" s") : ""
     readonly property string gainText: rightHeld && feedback.secondsDelta > 0 ? "+" + feedback.secondsDelta + qsTr(" s") : ""
     readonly property real ticksTotal: Math.max(1, game.ticksTotal)
@@ -286,7 +286,7 @@ Item {
                             anchors.centerIn: parent
                             visible: root.wrongHeld
                             tone: "wrong"
-                            text: qsTr("NOT QUITE! IT'S %1").arg(root.feedback.correctValue)
+                            text: qsTr("THE ANSWER IS %1").arg(root.feedback.correctValue)
                             pixelSize: sizes.bannerFont
                             borderWidth: sizes.bannerBorder
                             shadowOffset: sizes.bannerShadow
@@ -297,7 +297,7 @@ Item {
                             anchors.centerIn: parent
                             visible: root.rightHeld
                             tone: "right"
-                            text: root.feedback.points > 0 ? "+" + root.feedback.points : qsTr("RIGHT!")
+                            text: root.feedback.points > 0 ? "+" + root.feedback.points : qsTr("CORRECT!")
                             pixelSize: sizes.bannerFont
                             borderWidth: sizes.bannerBorder
                             shadowOffset: sizes.bannerShadow
@@ -455,7 +455,7 @@ Item {
                             anchors.bottomMargin: 22
                             visible: root.wrongHeld
                             tone: "wrong"
-                            text: qsTr("NOT QUITE! IT'S %1").arg(root.feedback.correctValue)
+                            text: qsTr("THE ANSWER IS %1").arg(root.feedback.correctValue)
                             pixelSize: sizes.bannerFont
                             borderWidth: sizes.bannerBorder
                             shadowOffset: sizes.bannerShadow
@@ -468,7 +468,7 @@ Item {
                             anchors.bottomMargin: 22
                             visible: root.rightHeld
                             tone: "right"
-                            text: root.feedback.points > 0 ? "+" + root.feedback.points : qsTr("RIGHT!")
+                            text: root.feedback.points > 0 ? "+" + root.feedback.points : qsTr("CORRECT!")
                             pixelSize: sizes.bannerFont
                             borderWidth: sizes.bannerBorder
                             shadowOffset: sizes.bannerShadow

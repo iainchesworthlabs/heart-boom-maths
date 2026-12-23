@@ -147,14 +147,14 @@ HOW TO PLAY
 
 PARENTAL GATE
 
-The screen ASK A GROWN-UP shows a number in words, for example "three hundred and forty-two". Type it in digits (342). Then tap OPEN, TURN ON or REMOVE.
+The screen ASK AN ADULT shows a number in words, for example "three hundred and forty-two". Type it in digits (342). Then tap OPEN, TURN ON or REMOVE.
 
 The gate protects these items:
 
 - The links "Privacy policy" and "Source code" on the ABOUT screen, which you open from Settings.
 - The Game Center switch in Settings.
 - The iCloud sync switch in Settings.
-- The REMOVE button on the WHO'S PLAYING screen. To open that screen, tap the player card on the title screen.
+- The REMOVE button on the PLAYERS screen. To open that screen, tap the player card on the title screen.
 
 NETWORK AND DATA
 
@@ -270,7 +270,7 @@ Boards are named only by identifier. Use a made-up nickname such as ACE in any t
 | 3 | The last ten seconds, the alert state | One of CP2 to CP5 or CP13 |
 | 4 | Level complete with the points breakdown | CP6 |
 | 5 | The top 10 | CP12 |
-| 6 | WHO'S PLAYING, with four made-up players | None |
+| 6 | PLAYERS, with four made-up players | None |
 
 The owner picks which of CP2 to CP5 and CP13 shows each play moment. The Settings screen (CP14) and the About screen (CP15) are not needed.
 

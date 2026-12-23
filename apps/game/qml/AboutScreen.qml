@@ -263,7 +263,7 @@ FocusScope {
                     Layout.preferredHeight: 56 * frame.unit
                     unit: frame.unit
                     label: qsTr("Privacy policy")
-                    hint: qsTr("asks a grown-up first")
+                    hint: qsTr("ask an adult first")
                     variant: "secondary"
                     displayLabel: false
                     pixelSize: 20 * frame.unit
@@ -281,7 +281,7 @@ FocusScope {
                     Layout.preferredHeight: 56 * frame.unit
                     unit: frame.unit
                     label: qsTr("Source code")
-                    hint: qsTr("asks a grown-up first")
+                    hint: qsTr("ask an adult first")
                     variant: "secondary"
                     displayLabel: false
                     pixelSize: 20 * frame.unit
@@ -304,9 +304,9 @@ FocusScope {
         visible: root.viewer !== ""
         focus: false
         title: root.viewer === "licence" ? qsTr("LICENCE") : qsTr("NOTICES")
-        text: root.viewer === "licence" ? root.licenceText : (root.game.noticesText !== "" ? root.game.noticesText : qsTr("The notices are missing from this build."))
+        text: root.viewer === "licence" ? root.licenceText : (root.game.noticesText !== "" ? root.game.noticesText : qsTr("This build does not contain the notices."))
         onBackClicked: root.viewer = ""
     }
 
-    readonly property string licenceText: qsTr("Heart Boom Maths is free software. You may use it, study it, share it and change it under the terms of the GNU General Public License, version 3 or, at your option, any later version.\n\nIt is shared in the hope that it will be useful, but without any warranty, without even the implied warranty of merchantability or fitness for a particular purpose.\n\nThe full licence is in the LICENSE file of the source code, which the Source code button on the About screen leads to. The fonts have their own licence, the SIL Open Font License 1.1, and so do the other parts the game is built from: see Third-party notices.")
+    readonly property string licenceText: qsTr("Heart Boom Maths is free software. You can use it, study it, share it and change it under the terms of the GNU General Public License, version 3 or, at your option, any later version.\n\nWe share it because we think that it is useful, but it has no warranty. It does not have the implied warranty of merchantability or of fitness for a particular purpose.\n\nThe full licence is in the LICENSE file of the source code. To open the source code, tap Source code on the ABOUT screen. The fonts have their own licence, the SIL Open Font License 1.1. The other parts of the game also have their own licences. Refer to Third-party notices.")
 }
