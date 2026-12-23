@@ -51,9 +51,11 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <h2>Play again and get a better score</h2>
 <div class="hbm-chase">
 <ul class="icl-points hbm-cards">
-<li><h3>Top 10 scores</h3><p>The game keeps a list of the top 10 scores. A maximum of 4 players can use 1 device. Who can get the best score?</p></li>
-<li><h3>Win 1,000 coins</h3><p>Complete all 12 levels to win the game. Your first win gives you 1,000 coins.</p></li>
-<li><h3>Endless mode</h3><p>After level 12, you can play endless mode. The levels become shorter and more difficult until the heart bomb pops.</p></li>
+<li><h3>Top 10 scores</h3><p>The game keeps a top 10 list for each world. A maximum of 4 players can use 1 device. Who can get the best score?</p></li>
+<li><h3>Win 1,000 coins</h3><p>Complete all 12 levels of the world Sums in Bomb mode. Your first win gives you 1,000 coins.</p></li>
+<li><h3>Calm mode</h3><p>Play with no timer, no bomb and no points. You get 1 coin for each correct answer.</p></li>
+<li><h3>Rush mode</h3><p>You have one timer of 60 seconds, and correct answers do not add time. How many sums can you solve?</p></li>
+<li><h3>Endless mode</h3><p>After level 12 of each world, you can play endless mode. The levels become shorter and more difficult until the heart bomb pops.</p></li>
 <li><h3>Hints</h3><p>A hint removes 2 wrong answers. It uses 2 coins. You get coins when you play, and you cannot buy them.</p></li>
 </ul>
 <div class="icl-device"><img src="assets/img/phone-top10.webp" width="540" height="1173" loading="lazy" alt="The top 10 list shows example names and scores. A new score is number 3 in the list."></div>
@@ -61,8 +63,16 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 </div></section>
 
 <section class="icl-section" id="levels"><div class="icl-wrap">
+<h2>Play in four worlds</h2>
+<p class="hbm-intro">Each world has 12 levels, and all the worlds are open from the start. When you complete a level, you can start a new game at that level.</p>
+<ul class="hbm-ladder hbm-worlds">
+<li><h3>Sums</h3><p class="hbm-sum">8 + 5</p><p>Add and subtract.</p></li>
+<li><h3>Number Bonds</h3><p class="hbm-sum">6 + ? = 10</p><p>Find the missing part of a total.</p></li>
+<li><h3>Times Tables</h3><p class="hbm-sum">6 × 7</p><p>Multiply with the tables from 2 to 12.</p></li>
+<li><h3>Sharing</h3><p class="hbm-sum">12 ÷ 3</p><p>Divide by the numbers from 2 to 12.</p></li>
+</ul>
 <h2>The sums become more difficult</h2>
-<p class="hbm-intro">Level 1 adds numbers up to 5. Level 12 adds and subtracts numbers up to 1,000. Some levels have a missing number, or sums with 3 or 4 numbers.</p>
+<p class="hbm-intro">These are some of the levels in the world Sums. Some levels have a missing number, or sums with 3 or 4 numbers.</p>
 <ol class="hbm-ladder">
 <li><h3>Level 1</h3><p class="hbm-sum">2 + 3</p><p>Add numbers up to 5.</p></li>
 <li><h3>Level 3</h3><p class="hbm-sum">9 − 4</p><p>Add and subtract numbers up to 10.</p></li>
@@ -78,7 +88,7 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <p class="hbm-intro">Your child can practise mental arithmetic with no ads, no shop and no chat.</p>
 <ul class="icl-points hbm-cards">
 <li><h3>Practice in mental arithmetic</h3><p>The wrong answers are usually near the correct answer. For example, a wrong answer can be 1 less or 10 more than the correct answer. Your child must solve each sum to be sure.</p></li>
-<li><h3>Help after a wrong answer</h3><p>If your child taps a wrong answer, the screen shows "THE ANSWER IS" with the correct answer. Then the game shows the next sum.</p></li>
+<li><h3>Help after a wrong answer</h3><p>If your child taps a wrong answer, the screen shows "THE ANSWER IS" with the correct answer. Then the game shows the next sum. After the level, LOOK AGAIN shows the last 3 missed sums, each with a picture.</p></li>
 <li><h3>Easy to stop</h3><p>A level is approximately 1 minute long. If your child leaves the game, the game pauses and saves the level. It sends no notifications and gives no daily rewards.</p></li>
 <li><h3>No ads and no purchases</h3><p>The game has no ads, no purchases, no accounts and no chat. An adult must pass a parental gate before a link opens.</p></li>
 <li><h3>No personal information</h3><p>The game collects no personal information. The functions that send data from your device are off until an adult turns them on.</p></li>
@@ -108,9 +118,9 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <h2 class="hbm-center">Questions from parents</h2>
 <div class="icl-faq">
 <details open><summary>Is the game free?</summary><p>Yes, the game is free. It has no ads and no purchases. It is also open source software.</p></details>
-<details><summary>My child is 5. Is the game too difficult?</summary><p>Level 1 has only addition, with numbers up to 5. Each correct answer gives your child more time. The timer is always on, so we recommend that you play the first game together.</p></details>
+<details><summary>My child is 5. Is the game too difficult?</summary><p>Level 1 has only addition, with numbers up to 5. Each correct answer gives your child more time. If the timer is too much for your child, select Calm mode, which has no timer. We recommend that you play the first game together.</p></details>
 <details><summary>What does my child see when the time gets to zero?</summary><p>The cartoon heart bomb pops into a star burst. The screen shows 2 small hearts and the word "BOOM!" in large letters. No person or animal gets an injury.</p></details>
-<details><summary>Does the game have times tables?</summary><p>No, the game has only addition and subtraction.</p></details>
+<details><summary>Does the game have times tables?</summary><p>Yes, the world Times Tables has the tables from 2 to 12. The world Sharing has division with the same numbers.</p></details>
 <details><summary>Does the game have sound?</summary><p>The iPhone and iPad app has sound effects and music, and you can turn them off. The web version has no sound.</p></details>
 <details><summary>Does the web version save my game?</summary><p>Yes, your browser saves the game on your device. A private window deletes the saved game when you close the window.</p></details>
 <p class="hbm-faq-links"><a href="support/">Get help</a> &middot; <a href="privacy/">Read the privacy policy</a></p>
@@ -119,7 +129,7 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 
 <section class="icl-section icl-hero--app hbm-last" id="last"><div class="icl-wrap hbm-center">
 <img class="hbm-last__icon" src="assets/img/icon.png" width="96" height="96" loading="lazy" alt="The icon of Heart Boom Maths shows a pink heart bomb with a face and a fuse on a yellow square.">
-<h2>Can you complete all 12 levels?</h2>
-<p>Start with level 1 now!</p>
+<h2>Which world do you want to play first?</h2>
+<p>Select a world and start now!</p>
 <div class="icl-actions"><a class="icl-button hbm-big" href="app/">Play the free game</a></div>
 </div></section>

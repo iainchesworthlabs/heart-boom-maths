@@ -29,21 +29,21 @@ The name under the icon comes from `HEART_BOOM_MATHS_DISPLAY_NAME`.
 
 <!-- store-field: subtitle -->
 ```text
-Add and subtract with a timer
+Sums, times tables, division
 ```
 
 ## Promotional text
 
 <!-- store-field: promotional-text -->
 ```text
-Solve 10 sums before the time gets to zero. Each correct answer gives you more time. The game is free. It has no ads, no purchases and no accounts.
+Four worlds of mental arithmetic, from 2 + 3 to the 12 times table. Beat the timer, or play with no timer. The game is free, with no ads and no purchases.
 ```
 
 ## Description
 
 <!-- store-field: description -->
 ```text
-Heart Boom Maths is a mental arithmetic game for children. You have 60 seconds to solve 10 sums. If the time gets to zero, the heart bomb pops into a star burst.
+Heart Boom Maths is a mental arithmetic game for children. It has 4 worlds: Sums, Number Bonds, Times Tables and Sharing. In a normal game, you have 60 seconds to solve 10 sums. If the time gets to zero, the heart bomb pops into a star burst.
 
 HOW TO PLAY
 
@@ -51,16 +51,24 @@ HOW TO PLAY
 2. Tap the correct answer.
 3. Solve 10 sums to complete the level.
 
-A correct answer gives you points, a coin and more time. A wrong answer removes 3 seconds. Then the game shows you the correct answer.
+A correct answer gives you points, a coin and more time. A wrong answer removes 3 seconds.
 
-THE LEVELS
+THE 4 WORLDS
 
-- The game has 12 levels.
-- Level 1 adds numbers up to 5.
-- Level 12 adds and subtracts numbers up to 1,000.
-- Some levels have a missing number, or sums with 3 or 4 numbers.
-- If you complete all 12 levels, you get 1,000 coins.
-- Then you can play endless mode.
+- Sums: add and subtract. Level 1 adds numbers up to 5. Level 12 uses numbers up to 1,000.
+- Number Bonds: find the missing part of a total, for example 6 + ? = 10.
+- Times Tables: multiply with the tables from 2 to 12.
+- Sharing: divide by the numbers from 2 to 12.
+
+Each world has 12 levels, and then endless mode. All the worlds are open from the start.
+
+THE 3 MODES
+
+- Bomb: solve 10 sums in each level before the time gets to zero.
+- Calm: play with no timer, no bomb and no points. You get a coin for each correct answer.
+- Rush: you have one timer of 60 seconds. Solve as many sums as you can.
+
+When you complete a level, you can start a new game at that level.
 
 POINTS AND HINTS
 
@@ -68,11 +76,14 @@ POINTS AND HINTS
 - If you give 6 correct answers in a row, you get 3 times the points.
 - A hint removes 2 wrong answers. It uses 2 coins.
 - You get coins when you play. You cannot buy them.
-- The game keeps a list of the top 10 scores.
+- The game keeps a top 10 list for each world.
+- If you complete all 12 levels of Sums in a Bomb game, you get 1,000 coins.
 
 FOR PARENTS
 
 - Your child can practise mental arithmetic.
+- After a wrong answer, the game shows the correct answer.
+- After a level, Look Again shows the last 3 missed sums, each with a picture.
 - One level is approximately 1 minute.
 - The game pauses and saves when your child leaves it.
 - A maximum of 4 players can use one device.
@@ -84,11 +95,11 @@ FOR PARENTS
 
 GAME CENTER
 
-Game Center is optional, and it is off when you install the game. An adult can turn it on in Settings. An adult can turn it off again at any time. When it is on, the game sends your score to the leaderboard Best score. Other players can see your Game Center nickname and your score. We can also see them.
+Game Center is optional, and it is off when you install the game. An adult can turn it on in Settings. An adult can turn it off again at any time. When it is on, the game sends your score in a Bomb game of Sums to the leaderboard Best score. Other players can see your Game Center nickname and your score. We can also see them.
 
 ICLOUD SYNC
 
-The game saves names and scores on your device. An adult can turn on iCloud sync, which is off when you install the game. It puts a copy of the players and the top 10 in your iCloud account. Then all your devices show the same data. We cannot see it.
+The game saves names and scores on your device. An adult can turn on iCloud sync, which is off when you install the game. It puts a copy of the players and the top 10 lists in your iCloud account. Then all your devices show the same data. We cannot see it.
 
 OPEN SOURCE
 
@@ -108,7 +119,7 @@ The game saves names and scores on your device.
 
 <!-- store-field: keywords -->
 ```text
-math,sums,mental,arithmetic,addition,subtraction,number,quiz,school,practice,numeracy,brain,kids
+math,mental,arithmetic,addition,subtraction,multiplication,number,bonds,school,practice,quiz,kids
 ```
 
 The words of the name and subtitle are not repeated, because Apple searches those already (verify).
@@ -121,8 +132,11 @@ It is possible that App Store Connect does not show this field for a first versi
 ```text
 This is the first version of Heart Boom Maths.
 
-- 12 levels of addition and subtraction, then endless mode.
-- Coins, hints and a top 10 list.
+- 4 worlds: Sums, Number Bonds, Times Tables and Sharing.
+- 3 modes: Bomb, Calm and Rush.
+- 12 levels in each world, then endless mode.
+- Coins, hints and a top 10 list for each world.
+- Pictures that help with missed sums.
 - As many as 4 players on one device.
 ```
 
@@ -140,10 +154,11 @@ The app is for the Kids Category, age band 6 to 8. It has no advertising, analyt
 
 HOW TO PLAY
 
-1. Tap PLAY. Level 1 starts.
-2. Tap the correct answer. Answer 10 sums to complete the level.
-3. Tap the pause button to see RESUME and QUIT.
-4. On the title screen, tap the gear button to open Settings.
+1. Tap PLAY. The page NEW GAME opens.
+2. Select SUMS, BOMB and level 1. Then tap START.
+3. Tap the correct answer. Answer 10 sums to complete the level.
+4. Tap the pause button to see RESUME and QUIT.
+5. On the title screen, tap the gear button to open Settings.
 
 PARENTAL GATE
 
@@ -162,18 +177,21 @@ The game makes no network requests of its own. It has no ads, analytics, crash r
 
 GAME CENTER
 
-Game Center is off by default, behind the parental gate. An adult can turn it off again at any time, and no gate is necessary for that. When it is on, the game sends one number, the final score, to the leaderboard Best score. The identifier is com.iainchesworthlabs.heartboommaths.leaderboard.highscore. The game does not read the name, picture or friends of the player. It has no chat, challenges or multiplayer.
+Game Center is off by default, behind the parental gate. An adult can turn it off again at any time, and no gate is necessary for that. When it is on, the game sends one number to the leaderboard Best score. This is the final score of a game with SUMS and BOMB, and no other score is sent.
+
+The identifier is com.iainchesworthlabs.heartboommaths.leaderboard.highscore. The game does not read the name, picture or friends of the player. It has no chat, challenges or multiplayer.
 
 The game does not show the leaderboard itself. To test it:
 
 1. Open Settings, turn on Game Center and pass the gate.
-2. Tap PLAY and answer some sums.
-3. Tap the pause button, then QUIT. The game sends the score.
-4. Open the Apple Games app to see the leaderboard.
+2. Tap PLAY, select SUMS and BOMB, and tap START.
+3. Answer some sums.
+4. Tap the pause button, then QUIT. The game sends the score.
+5. Open the Apple Games app to see the leaderboard.
 
 ICLOUD SYNC
 
-iCloud sync is off by default. It uses the iCloud key-value store of the Apple Account on the device, for the players and the top 10. We cannot access this data. The switch shows only when the device is signed in to iCloud.
+iCloud sync is off by default. It uses the iCloud key-value store of the Apple Account on the device, for the players and the top 10 lists. We cannot access this data. The switch shows only when the device is signed in to iCloud.
 
 CONTENT
 
@@ -187,11 +205,13 @@ One caption for each screen of the [shot list](#screenshots), in the same order.
 <!-- store-field: screenshot-captions -->
 ```text
 1. Answer before the heart bomb pops.
-2. Correct answers in a row give more points.
-3. In the last 10 seconds, the timer turns red.
-4. The time that is left becomes points.
-5. Put your name in the top 10.
-6. Up to 4 players can use one device.
+2. Select 1 of 4 worlds and 1 of 3 modes.
+3. Practise the times tables from 2 to 12.
+4. Correct answers in a row give more points.
+5. In the last 10 seconds, the timer turns red.
+6. See a picture of each sum that you missed.
+7. Put your name in the top 10.
+8. Up to 4 players can use one device.
 ```
 
 ## Categories
@@ -266,11 +286,13 @@ Boards are named only by identifier. Use a made-up nickname such as ACE in any t
 | Order | Screen | Board |
 |---|---|---|
 | 1 | Playing a question with the heart bomb and four tiles | One of CP2 to CP5 or CP13 |
-| 2 | A streak with the multiplier flame | One of CP2 to CP5 or CP13 |
-| 3 | The last ten seconds, the alert state | One of CP2 to CP5 or CP13 |
-| 4 | Level complete with the points breakdown | CP6 |
-| 5 | The top 10 | CP12 |
-| 6 | PLAYERS, with four made-up players | None |
+| 2 | NEW GAME, with the worlds, the modes and the levels | None |
+| 3 | A sum of Times Tables | None |
+| 4 | A streak with the multiplier flame | One of CP2 to CP5 or CP13 |
+| 5 | The last ten seconds, the alert state | One of CP2 to CP5 or CP13 |
+| 6 | LOOK AGAIN, with a missed sum of Times Tables | None |
+| 7 | The top 10 | CP12 |
+| 8 | PLAYERS, with four made-up players | None |
 
 The owner picks which of CP2 to CP5 and CP13 shows each play moment. The Settings screen (CP14) and the About screen (CP15) are not needed.
 
