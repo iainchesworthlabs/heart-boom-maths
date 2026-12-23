@@ -60,10 +60,10 @@ jobs:
       # The vcpkg toolchain is the toolchain file of every preset, iOS's included. The manifest has no dependency for a
       # device (the tests are not built there).
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
 
       - name: Show the toolchain
         shell: bash
