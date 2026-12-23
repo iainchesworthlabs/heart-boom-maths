@@ -50,6 +50,7 @@ struct ReplayCommand
     int tile = -1;                     // ANSWER only
     int level = 1;                     // START_GAME only: the start level
     PlayMode mode = PlayMode::CLASSIC; // START_GAME only
+    World world = World::SUMS;         // START_GAME only
 
     friend bool operator==(const ReplayCommand&, const ReplayCommand&) = default;
 };

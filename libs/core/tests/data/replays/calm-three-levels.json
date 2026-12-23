@@ -45,5 +45,5 @@
     { "tick": 2005, "do": "answer", "tile": 2 },
     { "tick": 2058, "do": "answer", "tile": 1 }
   ],
-  "expect": { "events_hash": "abeba570c8a39f18", "final_hash": "e5d6c040a86582a8", "score": 0 }
+  "expect": { "events_hash": "abeba570c8a39f18", "final_hash": "67d6b9b359f1c968", "score": 0 }
 }

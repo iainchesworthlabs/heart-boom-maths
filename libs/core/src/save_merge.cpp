@@ -93,6 +93,14 @@ void merge_player(Player& into, Player&& other)
     into.best = std::max(into.best, other.best);
     into.rush_best = std::max(into.rush_best, other.rush_best);
     into.cleared = std::max(into.cleared, other.cleared);
+    for (std::size_t i = 0; i < into.worlds.size(); ++i)
+    {
+        WorldProgress& mine = into.worlds[i];
+        const WorldProgress& theirs = other.worlds[i];
+        mine.best = std::max(mine.best, theirs.best);
+        mine.cleared = std::max(mine.cleared, theirs.cleared);
+        mine.rush_best = std::max(mine.rush_best, theirs.rush_best);
+    }
     into.coins.insert(into.coins.end(), std::make_move_iterator(other.coins.begin()),
                       std::make_move_iterator(other.coins.end()));
 }
@@ -104,6 +112,28 @@ void cut_top10(std::vector<ScoreEntry>& top10, const Tuning& tuning)
     {
         top10.resize(limit);
     }
+}
+
+std::vector<ScoreEntry> merge_top10(const std::vector<ScoreEntry>& lhs, const std::vector<ScoreEntry>& rhs,
+                                    const Tuning& tuning)
+{
+    std::vector<ScoreEntry> entries;
+    entries.reserve(lhs.size() + rhs.size());
+    entries.insert(entries.end(), lhs.begin(), lhs.end());
+    entries.insert(entries.end(), rhs.begin(), rhs.end());
+    std::vector<ScoreEntry> result;
+    // Entries of one identity sit together with the one to keep first, and the rest are dropped.
+    std::ranges::stable_sort(entries, identity_then_better);
+    for (ScoreEntry& entry : entries)
+    {
+        if (result.empty() || !same_entry(result.back(), entry))
+        {
+            result.push_back(std::move(entry));
+        }
+    }
+    std::ranges::stable_sort(result, score_precedes);
+    cut_top10(result, tuning);
+    return result;
 }
 
 } // namespace
@@ -125,8 +155,12 @@ SharedData canonical(SharedData shared, const Tuning& tuning)
     {
         std::ranges::stable_sort(player.coins, coin_precedes);
     }
-    std::ranges::stable_sort(shared.top10, score_precedes);
-    cut_top10(shared.top10, tuning);
+    for (int i = 0; i < WORLD_COUNT; ++i)
+    {
+        std::vector<ScoreEntry>& top10 = top10_of(shared, static_cast<World>(i));
+        std::ranges::stable_sort(top10, score_precedes);
+        cut_top10(top10, tuning);
+    }
     return shared;
 }
 
@@ -168,21 +202,11 @@ std::expected<SharedData, MergeError> merge(const SharedData& lhs, const SharedD
         }
     }
 
-    std::vector<ScoreEntry> entries;
-    entries.reserve(lhs.top10.size() + rhs.top10.size());
-    entries.insert(entries.end(), lhs.top10.begin(), lhs.top10.end());
-    entries.insert(entries.end(), rhs.top10.begin(), rhs.top10.end());
-    // Entries of one identity sit together with the one to keep first, and the rest are dropped.
-    std::ranges::stable_sort(entries, identity_then_better);
-    for (ScoreEntry& entry : entries)
+    for (int i = 0; i < WORLD_COUNT; ++i)
     {
-        if (result.top10.empty() || !same_entry(result.top10.back(), entry))
-        {
-            result.top10.push_back(std::move(entry));
-        }
+        const auto world = static_cast<World>(i);
+        top10_of(result, world) = merge_top10(top10_of(lhs, world), top10_of(rhs, world), tuning);
     }
-    std::ranges::stable_sort(result.top10, score_precedes);
-    cut_top10(result.top10, tuning);
     return result;
 }
 
@@ -208,15 +232,18 @@ std::expected<void, PlayerError> adopt_shared(SaveData& local, SharedData merged
     // take a number one of them already has, or a later merge would take the new entry for a duplicate and drop it.
     // An empty device id matches the entries with an empty device: those are the ones `assign_device_id` will give
     // this device's id to.
-    for (const ScoreEntry& entry : next.shared.top10)
+    for (int i = 0; i < WORLD_COUNT; ++i)
     {
-        if (entry.device == next.device.id && entry.seq >= next.device.next_seq)
+        for (const ScoreEntry& entry : top10_of(next.shared, static_cast<World>(i)))
         {
-            if (entry.seq >= MAX_SAVED_COUNTER)
+            if (entry.device == next.device.id && entry.seq >= next.device.next_seq)
             {
-                return std::unexpected(PlayerError::COUNTER_FULL);
+                if (entry.seq >= MAX_SAVED_COUNTER)
+                {
+                    return std::unexpected(PlayerError::COUNTER_FULL);
+                }
+                next.device.next_seq = entry.seq + 1;
             }
-            next.device.next_seq = entry.seq + 1;
         }
     }
     local = std::move(next);

@@ -112,6 +112,7 @@ struct SessionView
     int level = 0;       // 0 before the first game; 13 and above is endless
     int start_level = 0; // the level this game began at; 0 before the first game
     PlayMode mode = PlayMode::CLASSIC;
+    World world = World::SUMS;
     int questions_answered = 0;
     int correct_answers = 0;
     int ticks_left = 0;
@@ -159,7 +160,7 @@ public:
     /// start at is `can_start_at` in save_data.hpp. Points, run and step reset; the wallet and `won_once` carry over.
     /// The points for the skipped levels come when the start level is cleared, so a game that starts high and stops at
     /// once scores nothing.
-    void start_game(int start_level = 1, PlayMode mode = PlayMode::CLASSIC);
+    void start_game(int start_level = 1, PlayMode mode = PlayMode::CLASSIC, World world = World::SUMS);
 
     /// One twentieth of a second (Tuning::ticks_per_second) of play.
     void tick();

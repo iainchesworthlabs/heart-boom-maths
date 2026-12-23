@@ -78,10 +78,18 @@ std::expected<void, SaveError> validate_player(const Player& player, const Tunin
     {
         return std::unexpected(SaveError::PLAYER_NAME_INVALID);
     }
-    if (!in_counter_range(player.name_rev) || player.best < 0 || player.rush_best < 0 || player.cleared < 0 ||
-        player.cleared > tuning.campaign_levels)
+    if (!in_counter_range(player.name_rev))
     {
         return std::unexpected(SaveError::COUNTER_OUT_OF_RANGE);
+    }
+    for (int i = 0; i < WORLD_COUNT; ++i)
+    {
+        const WorldProgress reached = progress_of(player, static_cast<World>(i));
+        if (reached.best < 0 || reached.rush_best < 0 || reached.cleared < 0 ||
+            reached.cleared > tuning.campaign_levels)
+        {
+            return std::unexpected(SaveError::COUNTER_OUT_OF_RANGE);
+        }
     }
     if (player.coins.size() > MAX_SAVED_COIN_ENTRIES)
     {
@@ -109,6 +117,40 @@ std::expected<void, SaveError> validate_player(const Player& player, const Tunin
     return {};
 }
 
+std::expected<void, SaveError> validate_top10(const std::vector<ScoreEntry>& top10, const Tuning& tuning) noexcept
+{
+    if (top10.size() > static_cast<std::size_t>(tuning.top10_size))
+    {
+        return std::unexpected(SaveError::TOP10_TOO_LONG);
+    }
+    // Only the descending score is checked: of equal scores the order is the merge's business, not the format's.
+    for (std::size_t i = 0; i < top10.size(); ++i)
+    {
+        const ScoreEntry& entry = top10[i];
+        if (!is_valid_name(entry.name, tuning))
+        {
+            return std::unexpected(SaveError::NAME_INVALID);
+        }
+        if (entry.score < 1)
+        {
+            return std::unexpected(SaveError::SCORE_INVALID);
+        }
+        if (!is_entry_device(entry.device))
+        {
+            return std::unexpected(SaveError::DEVICE_ID_INVALID);
+        }
+        if (!in_counter_range(entry.seq))
+        {
+            return std::unexpected(SaveError::COUNTER_OUT_OF_RANGE);
+        }
+        if (i > 0 && entry.score > top10[i - 1].score)
+        {
+            return std::unexpected(SaveError::TOP10_NOT_SORTED);
+        }
+    }
+    return {};
+}
+
 std::expected<void, SaveError> validate_shared(const SharedData& shared, const Tuning& tuning) noexcept
 {
     if (shared.players.size() > MAX_SAVED_PLAYERS)
@@ -129,33 +171,11 @@ std::expected<void, SaveError> validate_shared(const SharedData& shared, const T
             }
         }
     }
-    if (shared.top10.size() > static_cast<std::size_t>(tuning.top10_size))
+    for (int i = 0; i < WORLD_COUNT; ++i)
     {
-        return std::unexpected(SaveError::TOP10_TOO_LONG);
-    }
-    // Only the descending score is checked: of equal scores the order is the merge's business, not the format's.
-    for (std::size_t i = 0; i < shared.top10.size(); ++i)
-    {
-        const ScoreEntry& entry = shared.top10[i];
-        if (!is_valid_name(entry.name, tuning))
+        if (auto valid = validate_top10(top10_of(shared, static_cast<World>(i)), tuning); !valid)
         {
-            return std::unexpected(SaveError::NAME_INVALID);
-        }
-        if (entry.score < 1)
-        {
-            return std::unexpected(SaveError::SCORE_INVALID);
-        }
-        if (!is_entry_device(entry.device))
-        {
-            return std::unexpected(SaveError::DEVICE_ID_INVALID);
-        }
-        if (!in_counter_range(entry.seq))
-        {
-            return std::unexpected(SaveError::COUNTER_OUT_OF_RANGE);
-        }
-        if (i > 0 && entry.score > shared.top10[i - 1].score)
-        {
-            return std::unexpected(SaveError::TOP10_NOT_SORTED);
+            return valid;
         }
     }
     return {};
@@ -448,6 +468,8 @@ std::expected<void, PlayerError> assign_device_id(SaveData& data, std::string id
     }
     const auto uses_id = [&id](const auto& entry) { return entry.device == id; };
     const bool in_use = std::ranges::any_of(data.shared.top10, uses_id) ||
+                        std::ranges::any_of(data.shared.world_top10, [&](const std::vector<ScoreEntry>& top10)
+                                            { return std::ranges::any_of(top10, uses_id); }) ||
                         std::ranges::any_of(data.shared.players,
                                             [&](const Player& p) { return std::ranges::any_of(p.coins, uses_id); });
     if (in_use)
@@ -464,11 +486,14 @@ std::expected<void, PlayerError> assign_device_id(SaveData& data, std::string id
             }
         }
     }
-    for (ScoreEntry& entry : data.shared.top10)
+    for (int i = 0; i < WORLD_COUNT; ++i)
     {
-        if (entry.device.empty())
+        for (ScoreEntry& entry : top10_of(data.shared, static_cast<World>(i)))
         {
-            entry.device = id;
+            if (entry.device.empty())
+            {
+                entry.device = id;
+            }
         }
     }
     data.device.id = std::move(id);
@@ -496,28 +521,52 @@ std::expected<void, PlayerError> ensure_current_player(SaveData& data, std::stri
     return {};
 }
 
-void record_best(Player& player, std::int64_t score) noexcept
+WorldProgress progress_of(const Player& player, World world) noexcept
 {
-    player.best = std::max(player.best, score);
+    if (world == World::SUMS)
+    {
+        return {player.best, player.cleared, player.rush_best};
+    }
+    return player.worlds[static_cast<std::size_t>(world) - 1];
 }
 
-void record_rush_best(Player& player, std::int64_t score) noexcept
+std::vector<ScoreEntry>& top10_of(SharedData& shared, World world) noexcept
 {
-    player.rush_best = std::max(player.rush_best, score);
+    return world == World::SUMS ? shared.top10 : shared.world_top10[static_cast<std::size_t>(world) - 1];
 }
 
-void record_level_cleared(Player& player, int level, const Tuning& tuning) noexcept
+const std::vector<ScoreEntry>& top10_of(const SharedData& shared, World world) noexcept
 {
-    player.cleared = std::max<std::int64_t>(player.cleared, std::min(level, tuning.campaign_levels));
+    return world == World::SUMS ? shared.top10 : shared.world_top10[static_cast<std::size_t>(world) - 1];
 }
 
-bool can_start_at(const Player& player, int level, const Tuning& tuning) noexcept
+void record_best(Player& player, std::int64_t score, World world) noexcept
 {
-    return level == 1 || (level > 1 && level <= tuning.campaign_levels && level <= player.cleared);
+    std::int64_t& best = world == World::SUMS ? player.best : player.worlds[static_cast<std::size_t>(world) - 1].best;
+    best = std::max(best, score);
+}
+
+void record_rush_best(Player& player, std::int64_t score, World world) noexcept
+{
+    std::int64_t& best =
+        world == World::SUMS ? player.rush_best : player.worlds[static_cast<std::size_t>(world) - 1].rush_best;
+    best = std::max(best, score);
+}
+
+void record_level_cleared(Player& player, int level, const Tuning& tuning, World world) noexcept
+{
+    std::int64_t& cleared =
+        world == World::SUMS ? player.cleared : player.worlds[static_cast<std::size_t>(world) - 1].cleared;
+    cleared = std::max<std::int64_t>(cleared, std::min(level, tuning.campaign_levels));
+}
+
+bool can_start_at(const Player& player, int level, const Tuning& tuning, World world) noexcept
+{
+    return level == 1 || (level > 1 && level <= tuning.campaign_levels && level <= progress_of(player, world).cleared);
 }
 
 std::expected<int, ScoreError> record_score(SaveData& data, std::string_view player_id, std::string name,
-                                            std::int64_t score, const Tuning& tuning)
+                                            std::int64_t score, const Tuning& tuning, World world)
 {
     Player* player = find_player(data.shared, player_id);
     if (player == nullptr || player->removed)
@@ -528,14 +577,14 @@ std::expected<int, ScoreError> record_score(SaveData& data, std::string_view pla
     {
         return std::unexpected(ScoreError::SEQ_EXHAUSTED);
     }
-    auto rank = insert_score(data.shared.top10,
+    auto rank = insert_score(top10_of(data.shared, world),
                              ScoreEntry{std::move(name), score, data.device.id, data.device.next_seq}, tuning);
     if (!rank)
     {
         return rank;
     }
     ++data.device.next_seq;
-    record_best(*player, score);
+    record_best(*player, score, world);
     return rank;
 }
 

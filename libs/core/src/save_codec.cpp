@@ -94,9 +94,10 @@ std::expected<const Value*, SaveError> read_object(const Value& object, std::str
     return field;
 }
 
-std::expected<std::vector<ScoreEntry>, SaveError> read_top10(const Value& shared, const Tuning& tuning)
+std::expected<std::vector<ScoreEntry>, SaveError> read_top10(const Value& shared, std::string_view key,
+                                                             const Tuning& tuning)
 {
-    const auto items = read_array(shared, "top10");
+    const auto items = read_array(shared, key);
     if (!items)
     {
         return std::unexpected(items.error());
@@ -189,6 +190,51 @@ std::expected<std::int64_t, SaveError> read_integer_or(const Value& object, std:
     return read_integer(object, key);
 }
 
+/// The worlds after Sums. Only the ones the player has reached something in are written.
+std::expected<PerNewWorld<WorldProgress>, SaveError> read_worlds(const Value& player)
+{
+    PerNewWorld<WorldProgress> worlds{};
+    if (player.find("worlds") == nullptr)
+    {
+        return worlds;
+    }
+    const auto field = read_object(player, "worlds");
+    if (!field)
+    {
+        return std::unexpected(field.error());
+    }
+    for (std::size_t i = 0; i < worlds.size(); ++i)
+    {
+        const std::string_view name = world_name(static_cast<World>(i + 1));
+        if ((*field)->find(name) == nullptr)
+        {
+            continue;
+        }
+        const auto item = read_object(**field, name);
+        if (!item)
+        {
+            return std::unexpected(item.error());
+        }
+        const auto best = read_integer(**item, "best");
+        if (!best)
+        {
+            return std::unexpected(best.error());
+        }
+        const auto cleared = read_integer(**item, "cleared");
+        if (!cleared)
+        {
+            return std::unexpected(cleared.error());
+        }
+        const auto rush_best = read_integer(**item, "rush_best");
+        if (!rush_best)
+        {
+            return std::unexpected(rush_best.error());
+        }
+        worlds[i] = {*best, *cleared, *rush_best};
+    }
+    return worlds;
+}
+
 std::expected<Player, SaveError> read_player(const Value& item, const Tuning& tuning)
 {
     if (item.kind() != json::Kind::OBJECT)
@@ -242,7 +288,13 @@ std::expected<Player, SaveError> read_player(const Value& item, const Tuning& tu
     {
         return std::unexpected(rush_best.error());
     }
-    return Player{**id, **name, *name_rev, *removed, *won_once, *best, std::move(*coins), *cleared, *rush_best};
+    auto worlds = read_worlds(item);
+    if (!worlds)
+    {
+        return std::unexpected(worlds.error());
+    }
+    return Player{**id,     **name,     *name_rev, *removed, *won_once, *best, std::move(*coins),
+                  *cleared, *rush_best, *worlds};
 }
 
 std::expected<SharedData, SaveError> read_shared(const Value& root, const Tuning& tuning)
@@ -262,7 +314,7 @@ std::expected<SharedData, SaveError> read_shared(const Value& root, const Tuning
         return std::unexpected(SaveError::PLAYERS_TOO_MANY);
     }
     // Built empty: the default holds the first player, and a file says which players there are.
-    SharedData data{std::vector<Player>{}, std::vector<ScoreEntry>{}};
+    SharedData data{std::vector<Player>{}, std::vector<ScoreEntry>{}, {}};
     data.players.reserve((*items)->size());
     for (const Value& item : **items)
     {
@@ -273,12 +325,35 @@ std::expected<SharedData, SaveError> read_shared(const Value& root, const Tuning
         }
         data.players.push_back(std::move(*player));
     }
-    auto top10 = read_top10(**shared, tuning);
+    auto top10 = read_top10(**shared, "top10", tuning);
     if (!top10)
     {
         return std::unexpected(top10.error());
     }
     data.top10 = std::move(*top10);
+    // Only the worlds with an entry are written.
+    if ((*shared)->find("world_top10") != nullptr)
+    {
+        const auto lists = read_object(**shared, "world_top10");
+        if (!lists)
+        {
+            return std::unexpected(lists.error());
+        }
+        for (int i = 1; i < WORLD_COUNT; ++i)
+        {
+            const auto world = static_cast<World>(i);
+            if ((*lists)->find(world_name(world)) == nullptr)
+            {
+                continue;
+            }
+            auto list = read_top10(**lists, world_name(world), tuning);
+            if (!list)
+            {
+                return std::unexpected(list.error());
+            }
+            top10_of(data, world) = std::move(*list);
+        }
+    }
     return data;
 }
 
@@ -445,6 +520,36 @@ void append_coins(std::string& out, const std::vector<CoinEntry>& coins)
     out.push_back(']');
 }
 
+// The worlds in ascending order of name, which is the order of the keys: number_bonds, sharing, times_tables.
+constexpr std::array<World, 3> WORLDS_BY_NAME{World::NUMBER_BONDS, World::SHARING, World::TIMES_TABLES};
+
+void append_worlds(std::string& out, const Player& player)
+{
+    bool first = true;
+    for (const World world : WORLDS_BY_NAME)
+    {
+        const WorldProgress reached = progress_of(player, world);
+        if (reached == WorldProgress{})
+        {
+            continue;
+        }
+        out.append(first ? ",\"worlds\":{\"" : ",\"");
+        first = false;
+        out.append(world_name(world));
+        out.append("\":{\"best\":");
+        json::append_integer(out, reached.best);
+        out.append(",\"cleared\":");
+        json::append_integer(out, reached.cleared);
+        out.append(",\"rush_best\":");
+        json::append_integer(out, reached.rush_best);
+        out.push_back('}');
+    }
+    if (!first)
+    {
+        out.push_back('}');
+    }
+}
+
 void append_players(std::string& out, const std::vector<Player>& players)
 {
     out.push_back('[');
@@ -469,6 +574,7 @@ void append_players(std::string& out, const std::vector<Player>& players)
         json::append_integer(out, player.rush_best);
         out.append(",\"won_once\":");
         append_bool(out, player.won_once);
+        append_worlds(out, player);
         out.push_back('}');
     }
     out.push_back(']');
@@ -499,6 +605,23 @@ void append_shared(std::string& out, const SharedData& data)
     append_players(out, data.players);
     out.append(",\"top10\":");
     append_top10(out, data.top10);
+    bool first = true;
+    for (const World world : WORLDS_BY_NAME)
+    {
+        if (top10_of(data, world).empty())
+        {
+            continue;
+        }
+        out.append(first ? ",\"world_top10\":{\"" : ",\"");
+        first = false;
+        out.append(world_name(world));
+        out.append("\":");
+        append_top10(out, top10_of(data, world));
+    }
+    if (!first)
+    {
+        out.push_back('}');
+    }
     out.push_back('}');
 }
 
@@ -542,6 +665,10 @@ void append_device(std::string& out, const DeviceData& device)
 std::size_t estimated_size(const SharedData& shared) noexcept
 {
     std::size_t size = 64 + shared.top10.size() * 80;
+    for (const std::vector<ScoreEntry>& top10 : shared.world_top10)
+    {
+        size += top10.size() * 80;
+    }
     for (const Player& player : shared.players)
     {
         size += 130 + player.coins.size() * 70;

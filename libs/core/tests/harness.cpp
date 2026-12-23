@@ -42,7 +42,7 @@ const char* const USAGE =
     "  heart_boom_maths_harness --script FILE|-  [--seed N]\n"
     "  heart_boom_maths_harness --auto POLICY    [--seed N] [--wallet N] [--won-once] [--think TICKS]\n"
     "                                            [--clear-level N] [--endless-to N]\n"
-    "                                            [--mode MODE] [--start-level N]\n"
+    "                                            [--world WORLD] [--mode MODE] [--start-level N]\n"
     "  heart_boom_maths_harness --regenerate DIR | --check DIR\n"
     "\n"
     "  --script FILE|-     play the commands of a replay file (or of standard input)\n"
@@ -58,6 +58,7 @@ const char* const USAGE =
     "  --think TICKS       ticks a policy takes to answer; 20 ticks are one second (default 30)\n"
     "  --clear-level N     stop when level N has been cleared\n"
     "  --endless-to N      keep going past level 12 until level N starts, then pause and quit\n"
+    "  --world WORLD       sums (default), number_bonds, times_tables or sharing\n"
     "  --mode MODE         classic (default), calm or rush\n"
     "  --start-level N     the level the game starts at (default 1)\n"
     "  --record FILE       write the run as a replay file with fresh hashes\n"
@@ -79,6 +80,7 @@ struct Options
     std::int64_t wallet = 0;
     bool won_once = false;
     PlayMode mode = PlayMode::CLASSIC;
+    World world = World::SUMS;
     int start_level = 1;
     int think = DEFAULT_THINK_TICKS;
     int clear_level = 0;
@@ -207,6 +209,16 @@ std::expected<Options, std::string> parse_args(const std::vector<std::string>& a
         {
             problem = number(arg, o.start_level);
         }
+        else if (arg == "--world")
+        {
+            const auto text = value(arg);
+            const auto world = text ? world_from_name(*text) : std::nullopt;
+            if (!world)
+            {
+                return fail("--world needs sums, number_bonds, times_tables or sharing");
+            }
+            o.world = *world;
+        }
         else if (arg == "--mode")
         {
             const auto text = value(arg);
@@ -295,6 +307,10 @@ std::string recipe_of(const Options& o)
     {
         text += " --endless-to " + std::to_string(o.endless_to);
     }
+    if (o.world != World::SUMS)
+    {
+        text += " --world " + std::string(world_name(o.world));
+    }
     if (o.mode != PlayMode::CLASSIC)
     {
         text += " --mode " + std::string(play_mode_name(o.mode));
@@ -370,14 +386,33 @@ std::string reason_name(GameOverReason reason)
 /// The number sentence as the child reads it.
 std::string sentence_of(const Question& q)
 {
+    const auto sign = [](Operator op)
+    {
+        switch (op)
+        {
+        case Operator::ADD:
+            return " + ";
+        case Operator::SUBTRACT:
+            return " - ";
+        case Operator::MULTIPLY:
+            return " x ";
+        case Operator::DIVIDE:
+            return " / ";
+        }
+        return " ? ";
+    };
     std::string text = std::to_string(q.terms[0]);
     if (q.shape == QuestionShape::MISSING_ADDEND)
     {
-        return text + " + ? = " + std::to_string(q.terms[1]);
+        return text + sign(q.operators[0]) + "? = " + std::to_string(q.terms[1]);
+    }
+    if (q.shape == QuestionShape::MISSING_FIRST)
+    {
+        return "?" + std::string(sign(q.operators[0])) + text + " = " + std::to_string(q.terms[1]);
     }
     for (std::size_t i = 1; i < static_cast<std::size_t>(q.term_count); ++i)
     {
-        text += q.operators[i - 1] == Operator::ADD ? " + " : " - ";
+        text += sign(q.operators[i - 1]);
         text += std::to_string(q.terms[i]);
     }
     return text + " = ?";
@@ -724,7 +759,7 @@ std::expected<Played, std::string> play_auto(const Options& o, std::ostream& out
         switch (v.state)
         {
         case SessionState::IDLE:
-            play.command(ReplayCommand{.level = o.start_level, .mode = o.mode});
+            play.command(ReplayCommand{.level = o.start_level, .mode = o.mode, .world = o.world});
             break;
         case SessionState::GAME_OVER:
             return Played{play.recording(), play.result()};

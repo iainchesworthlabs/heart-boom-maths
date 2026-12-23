@@ -17,12 +17,12 @@ namespace heart_boom_maths
 namespace
 {
 
-// Version 3 of the snapshot layout (version 1 had no start level, version 2 no mode). Bump it when the list of integers
-// changes.
-constexpr std::int64_t SNAPSHOT_FORMAT = 3;
+// Version 4 of the snapshot layout (version 1 had no start level, version 2 no mode, version 3 no world). Bump it when
+// the list of integers changes.
+constexpr std::int64_t SNAPSHOT_FORMAT = 4;
 
 // Index of the first value of the question generator's own state, after the length that precedes it.
-constexpr std::size_t SNAPSHOT_FIXED_VALUES = 33;
+constexpr std::size_t SNAPSHOT_FIXED_VALUES = 34;
 
 // A sanity ceiling for a wallet read from a save file, so that adding coins can never overflow. It is not a game rule.
 constexpr std::int64_t MAX_WALLET = std::int64_t{1} << 40;
@@ -48,6 +48,11 @@ constexpr std::int64_t SMALL_LIMIT = 1'000'000'000;
 [[nodiscard]] int endless_k(const Tuning& t, int level) noexcept
 {
     return level - t.endless.first_level + 1;
+}
+
+[[nodiscard]] bool pays_win_bonus(const SessionView& v) noexcept
+{
+    return v.world == World::SUMS && v.mode != PlayMode::CALM;
 }
 
 [[nodiscard]] int level_seconds(const Tuning& t, PlayMode mode, int level) noexcept
@@ -188,7 +193,7 @@ void GameSession::refresh_view()
     v.hint_available = v.state == SessionState::PLAYING && !v.hint_used && v.wallet >= t.hint_cost_coins;
 }
 
-void GameSession::start_game(int start_level, PlayMode mode)
+void GameSession::start_game(int start_level, PlayMode mode, World world)
 {
     HBM_ZONE("session.start_game");
     if (m_View.state != SessionState::IDLE && m_View.state != SessionState::GAME_OVER)
@@ -200,6 +205,7 @@ void GameSession::start_game(int start_level, PlayMode mode)
     m_View.multiplier = 1;
     m_View.game_over_reason = GameOverReason::BOMB;
     m_View.mode = mode;
+    m_View.world = world;
     m_View.start_level = std::clamp(start_level, 1, m_Tuning->campaign_levels);
     begin_level(m_View.start_level);
 }
@@ -213,7 +219,7 @@ void GameSession::begin_level(int level)
     m_View.correct_answers = 0;
     m_View.ticks_left = t.ticks(level_seconds(t, m_View.mode, level));
     m_View.state = SessionState::PLAYING;
-    m_Generator.begin_level(level, m_Rng);
+    m_Generator.begin_level(level, m_Rng, m_View.world);
 
     Event started = make_event(EventKind::LEVEL_STARTED);
     started.ticks_left = m_View.ticks_left;
@@ -229,7 +235,7 @@ void GameSession::deal_question()
     {
         // Every level has enough questions for one level's worth and the small ones for no more, so Rush deals the
         // level afresh each time it has used that many.
-        m_Generator.begin_level(m_View.level, m_Rng);
+        m_Generator.begin_level(m_View.level, m_Rng, m_View.world);
     }
     m_View.question = m_Generator.next(m_Rng);
     m_View.hint_used = false;
@@ -406,10 +412,11 @@ void GameSession::clear_level()
     if (v.level == t.campaign_levels)
     {
         v.state = SessionState::WON;
-        // The bonus is for beating the timer, so a Calm win leaves it still to be won.
-        const int bonus = v.won_once || !scored ? 0 : t.win_bonus_coins;
+        // The bonus is for beating the timer in Sums, so a win in Calm or in another world leaves it still to be won.
+        const bool pays = pays_win_bonus(v);
+        const int bonus = v.won_once || !pays ? 0 : t.win_bonus_coins;
         v.wallet += bonus;
-        v.won_once = v.won_once || scored;
+        v.won_once = v.won_once || pays;
         refresh_view();
         push(cleared);
 
@@ -566,6 +573,7 @@ std::vector<std::int64_t> GameSession::snapshot() const
     out.push_back(q.correct_tile);
     out.push_back(v.start_level);
     out.push_back(static_cast<std::int64_t>(v.mode));
+    out.push_back(static_cast<std::int64_t>(v.world));
 
     const std::vector<std::int64_t> generator = m_Generator.snapshot();
     out.push_back(static_cast<std::int64_t>(generator.size()));
@@ -581,7 +589,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     {
         return false;
     }
-    const std::int64_t generator_size = values[32];
+    const std::int64_t generator_size = values[33];
     if (generator_size < 0 || static_cast<std::uint64_t>(generator_size) != values.size() - SNAPSHOT_FIXED_VALUES)
     {
         return false;
@@ -615,7 +623,8 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     const auto rng_state = static_cast<std::uint64_t>(values[14]);
 
     Question& q = c.question;
-    if (!in_range(values[15], 0, static_cast<std::int64_t>(QuestionShape::FOUR_TERM)) || !in_range(values[16], 2, 4))
+    if (!in_range(values[15], 0, static_cast<std::int64_t>(QuestionShape::MISSING_FIRST)) ||
+        !in_range(values[16], 2, 4))
     {
         return false;
     }
@@ -631,7 +640,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     }
     for (std::size_t i = 0; i < q.operators.size(); ++i)
     {
-        if (!in_range(values[21 + i], 0, static_cast<std::int64_t>(Operator::SUBTRACT)))
+        if (!in_range(values[21 + i], 0, static_cast<std::int64_t>(Operator::DIVIDE)))
         {
             return false;
         }
@@ -661,12 +670,14 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     }
 
     if (!in_range(values[30], 0, t.campaign_levels) ||
-        !in_range(values[31], 0, static_cast<std::int64_t>(PlayMode::RUSH)))
+        !in_range(values[31], 0, static_cast<std::int64_t>(PlayMode::RUSH)) ||
+        !in_range(values[32], 0, WORLD_COUNT - 1))
     {
         return false;
     }
     c.start_level = static_cast<int>(values[30]);
     c.mode = static_cast<PlayMode>(values[31]);
+    c.world = static_cast<World>(values[32]);
     const bool calm = c.mode == PlayMode::CALM;
     const bool rush = c.mode == PlayMode::RUSH;
 
@@ -722,7 +733,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
         break;
     case SessionState::WON:
         if (c.questions_answered != t.questions_per_level || c.ticks_left < 1 || c.level != t.campaign_levels ||
-            (!c.won_once && !calm))
+            (!c.won_once && pays_win_bonus(c)))
         {
             return false;
         }
@@ -739,7 +750,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     {
         return false;
     }
-    if (is_endless(t, c.level) && c.state != SessionState::GAME_OVER && !c.won_once && !calm)
+    if (is_endless(t, c.level) && c.state != SessionState::GAME_OVER && !c.won_once && pays_win_bonus(c))
     {
         return false;
     }
@@ -761,7 +772,7 @@ bool GameSession::restore(std::span<const std::int64_t> values)
     }
 
     QuestionGenerator generator = m_Generator;
-    if (!generator.restore(values.subspan(SNAPSHOT_FIXED_VALUES)))
+    if (!generator.restore(values.subspan(SNAPSHOT_FIXED_VALUES)) || generator.world() != c.world)
     {
         return false;
     }

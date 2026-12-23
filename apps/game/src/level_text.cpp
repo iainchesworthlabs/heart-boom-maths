@@ -44,6 +44,8 @@ std::string level_blurb(const Tuning& tuning, int level, bool timed)
         return operation_words(spec.operations) + " 3 numbers";
     case QuestionShape::FOUR_TERM:
         return operation_words(spec.operations) + " 4 numbers";
+    case QuestionShape::MISSING_FIRST:
+        break; // Number Bonds only
     }
     return {};
 }

@@ -239,6 +239,7 @@ TEST_CASE("Question text covers every shape", "[integration][controller]")
         case QuestionShape::THREE_TERM:
             CHECK(parts.size() == 7);
             break;
+        case QuestionShape::MISSING_FIRST: // no level of Sums
         case QuestionShape::FOUR_TERM:
             CHECK(parts.size() == 9);
             CHECK(parts.last() == QStringLiteral("?"));
