@@ -98,7 +98,7 @@ Nothing here is automated, and nothing is filed from the repository.
 - [x] The Apple Kids Category, age band 6 to 8 ([Decisions](DECISIONS.md), 10 December 2026).
 - [x] Game Center ships in v1.0 (the same decision).
 - [ ] The Google target age groups to declare, and whether "5 to 12" stays in the public copy.
-- [ ] Whether to add a contact address to the About screen, and to make the parental gate harder ([Compliance](COMPLIANCE.md#apple-kids-category)).
+- [ ] Whether to make the parental gate harder ([Compliance](COMPLIANCE.md#apple-kids-category)).
 - [ ] The final name, once checked.
 - [ ] Price, store accounts and fees, and the public contact details and trader status each store asks for.
 - [ ] The privacy contact email and the effective date.
