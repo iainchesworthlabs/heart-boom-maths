@@ -58,13 +58,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
       # Qt for iOS is cross-compiled: the iOS kit holds the libraries that are linked, and the macOS desktop kit of the same
       # version holds the tools that run on the build machine (moc, rcc, qmlcachegen, qmlimportscanner), which the iOS
       # toolchain file finds through QT_HOST_PATH. The version is the `qt` key of .github/toolchain-versions.json.
       - name: Set up Qt (the desktop kit, for the host tools)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       - name: Remember the desktop kit
         id: host-kit
         shell: bash
@@ -83,7 +83,7 @@ jobs:
           python3 -c "import json; print('aqtsource=' + json.load(open('.github/toolchain-versions.json'))['aqtsource'])" >> "$GITHUB_OUTPUT"
 
       - name: Set up Qt (the iOS kit)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           target: ios
           arch: ios_device

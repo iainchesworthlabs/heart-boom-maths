@@ -33,7 +33,7 @@ jobs:
       contents: read
       actions: read
       issues: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
     with:
       runner: '["ubuntu-26.04"]'
       languages: >-
@@ -59,18 +59,18 @@ jobs:
           persist-credentials: false
 
       - name: Load the MSVC environment
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
       - name: Set up Qt
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           modules: qtmultimedia
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
       # Before CodeQL starts watching, so that the libraries vcpkg builds are not analysed as the project's own. The
       # performance tests are on because one of them holds the Windows process memory file.
@@ -95,7 +95,7 @@ jobs:
 
       - name: Report the failure
         if: failure() && github.ref == 'refs/heads/develop'
-        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           engine: CodeQL (Windows)
           detail: The CodeQL analysis of the Windows build failed to build or to complete. Open the run and fix the build.
@@ -134,7 +134,7 @@ jobs:
           PY
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
       - name: Use the runner's JDK
         shell: bash
@@ -164,7 +164,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$sdk/ndk/$NDK" >> "$GITHUB_ENV"
 
       - name: Set up Qt (Android kit and Linux host kit)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           version: ${{ steps.pins.outputs.qt }}
           aqtsource: ${{ steps.pins.outputs.aqtsource }}
@@ -202,7 +202,7 @@ jobs:
 
       - name: Report the failure
         if: failure() && github.ref == 'refs/heads/develop'
-        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           engine: CodeQL (Android)
           detail: The CodeQL analysis of the Android build failed to build or to complete. Open the run and fix the build.
@@ -239,7 +239,7 @@ jobs:
 
       - name: Report the failure
         if: failure() && github.ref == 'refs/heads/develop'
-        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           engine: CodeQL (WebAssembly)
           detail: The CodeQL analysis of the browser build failed to build or to complete. Open the run and fix the build.
