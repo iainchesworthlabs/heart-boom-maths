@@ -258,7 +258,7 @@
     {
       "name": "wasm-release",
       "displayName": "WebAssembly, Release, single-threaded",
-      "description": "The game in a browser, built with Qt's single-threaded WebAssembly kit. Needs EMSDK (an activated emsdk of the Emscripten release the kit was built with: 5.0.5 for Qt 6.12.0, which the kit insists on), HEART_BOOM_MATHS_QT_WASM_ROOT (the wasm_singlethread kit) and ICL_QT_ROOT (the desktop kit of the same Qt version, which Qt uses as its host tools). The finished site is build/wasm-release/site. No tests are built: vcpkg is not used and a browser cannot run them. The C++ module dependency scan is off: nothing here uses modules, and CodeQL skips a file compiled with the scan's flags.",
+      "description": "The game in a browser, built with Qt's single-threaded WebAssembly kit. Needs EMSDK (an activated emsdk of the Emscripten release the kit was built with: 5.0.5 for Qt 6.12.1, which the kit insists on), HEART_BOOM_MATHS_QT_WASM_ROOT (the wasm_singlethread kit) and ICL_QT_ROOT (the desktop kit of the same Qt version, which Qt uses as its host tools). The finished site is build/wasm-release/site. No tests are built: vcpkg is not used and a browser cannot run them. The C++ module dependency scan is off: nothing here uses modules, and CodeQL skips a file compiled with the scan's flags.",
       "inherits": "base",
       "condition": { "type": "notEquals", "lhs": "$env{EMSDK}", "rhs": "" },
       "toolchainFile": "$env{HEART_BOOM_MATHS_QT_WASM_ROOT}/lib/cmake/Qt6/qt.toolchain.cmake",
@@ -276,7 +276,7 @@
       "name": "android-base",
       "hidden": true,
       "inherits": "base",
-      "description": "An Android phone or tablet, built from any host with Qt's Android kit (HEART_BOOM_MATHS_QT_ANDROID_ROOT, for example Qt/6.12.0/android_arm64_v8a: the kit names the architecture), a desktop kit of the same Qt version for the host tools and androiddeployqt (ICL_QT_ROOT), the Android SDK (ANDROID_SDK_ROOT), the NDK that kit was built with (ANDROID_NDK_ROOT) and a JDK 17 or later. `cmake --build --preset <name>` makes the packages. No tests are built: vcpkg is not used and nothing runs on a device here. The C++ module dependency scan is off: nothing here uses modules.",
+      "description": "An Android phone or tablet, built from any host with Qt's Android kit (HEART_BOOM_MATHS_QT_ANDROID_ROOT, for example Qt/6.12.1/android_arm64_v8a: the kit names the architecture), a desktop kit of the same Qt version for the host tools and androiddeployqt (ICL_QT_ROOT), the Android SDK (ANDROID_SDK_ROOT), the NDK that kit was built with (ANDROID_NDK_ROOT) and a JDK 17 or later. `cmake --build --preset <name>` makes the packages. No tests are built: vcpkg is not used and nothing runs on a device here. The C++ module dependency scan is off: nothing here uses modules.",
       "condition": { "type": "notEquals", "lhs": "$env{HEART_BOOM_MATHS_QT_ANDROID_ROOT}", "rhs": "" },
       "toolchainFile": "$env{HEART_BOOM_MATHS_QT_ANDROID_ROOT}/lib/cmake/Qt6/qt.toolchain.cmake",
       "cacheVariables": {
