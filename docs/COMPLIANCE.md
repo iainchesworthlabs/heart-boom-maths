@@ -35,7 +35,7 @@ Checked that day against the [App Review Guidelines](https://developer.apple.com
 | Kids page, parental gates | An "adult-level task" | A number from 100 to 999 in words, typed in digits. A wrong answer deals a new number. One of Apple's own pictures of a gate is "tap four, six, and three" | The form meets it (see below) |
 | 5.1.4(b), 5.1.1(i) | A privacy policy, in the listing and in the app, that says what is collected, kept and deleted | Written, final, live at the address About opens, and the same address is in the listing. It applies from 10 December 2026 | Meets |
 | 2.1(a) | Final text, no placeholders, working addresses | The product page, privacy policy, support page and web version answer 200. The icon is the heart on yellow ([iOS](ios.md)). The support address is support@iainchesworthlabs.com | Meets. Re-check on the day of submission |
-| 1.5 | The app and its Support URL give an easy way to contact the developer | The support page and the privacy policy give an email address. The app itself shows none: it is two taps and the gate away, in the privacy policy | **Weak** |
+| 1.5 | The app and its Support URL give an easy way to contact the developer | The support page and the privacy policy give an email address. The About screen shows the same address as text, with no link and no gate | Meets |
 | 2.3.8 | "For kids" and "for children" only in the Kids Category | The listing says it is for children | Meets |
 | 2.3.6 | Honest age rating, and Made for Kids needs 4+ or 9+ | 4+ expected | Meets |
 | 4.5.3, 4.5.5 | Do not exploit or show Game Center player data | The game reads none | Meets |
@@ -45,7 +45,6 @@ Checked that day against the [App Review Guidelines](https://developer.apple.com
 App Review can object to these items:
 
 - **The gate and a child who reads well.** A 7 or 8 year old who reads numbers in words can pass it, and this is a maths game. It matches Apple's own example, but Apple's words are "adult-level". A harder task changes a screen and the spec, so the owner decides.
-- **No contact address in the app (1.5).** The fix is a line on the About screen, which is the owner's to approve.
 - **Game Center and a child's information.** The score goes to Apple under the player's Game Center account, and other players can see the nickname. Apple's kids page has a rule about personally identifiable information. An app must not send it to third parties unless a parent explicitly consents. The page does not say that this rule covers Game Center. The gate is not consent under privacy law (5.1.4(b)). If App Review objects, remove score submission (`NullScoreService` on every platform) and keep the local top 10.
 - **GameKit's own screens.** With the switch on and nobody signed in, Apple's sign-in sheet can appear at a later start with no gate. GameKit also shows its own welcome banner. Whether either leads out of the game is not tested on a device.
 
