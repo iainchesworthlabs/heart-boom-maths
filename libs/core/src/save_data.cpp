@@ -78,7 +78,8 @@ std::expected<void, SaveError> validate_player(const Player& player, const Tunin
     {
         return std::unexpected(SaveError::PLAYER_NAME_INVALID);
     }
-    if (!in_counter_range(player.name_rev) || player.best < 0)
+    if (!in_counter_range(player.name_rev) || player.best < 0 || player.cleared < 0 ||
+        player.cleared > tuning.campaign_levels)
     {
         return std::unexpected(SaveError::COUNTER_OUT_OF_RANGE);
     }
@@ -498,6 +499,16 @@ std::expected<void, PlayerError> ensure_current_player(SaveData& data, std::stri
 void record_best(Player& player, std::int64_t score) noexcept
 {
     player.best = std::max(player.best, score);
+}
+
+void record_level_cleared(Player& player, int level, const Tuning& tuning) noexcept
+{
+    player.cleared = std::max<std::int64_t>(player.cleared, std::min(level, tuning.campaign_levels));
+}
+
+bool can_start_at(const Player& player, int level, const Tuning& tuning) noexcept
+{
+    return level == 1 || (level > 1 && level <= tuning.campaign_levels && level <= player.cleared);
 }
 
 std::expected<int, ScoreError> record_score(SaveData& data, std::string_view player_id, std::string name,

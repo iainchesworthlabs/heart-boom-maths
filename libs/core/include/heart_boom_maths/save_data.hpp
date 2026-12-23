@@ -58,6 +58,7 @@ struct Player
     bool won_once = false;
     std::int64_t best = 0; // the player's best final score
     std::vector<CoinEntry> coins{};
+    std::int64_t cleared = 0; // the highest campaign level the player has cleared, 0 for none
 
     friend bool operator==(const Player&, const Player&) = default;
 };
@@ -137,7 +138,8 @@ enum class SaveError
     PLAYERS_TOO_MANY,      // more than MAX_SAVED_PLAYERS in the list
     COIN_ENTRIES_TOO_MANY, // more than MAX_SAVED_COIN_ENTRIES for one player
     COIN_DEVICE_DUPLICATE, // two coin entries of one player for one device
-    COUNTER_OUT_OF_RANGE,  // name_rev, seq, next_seq or a best score below 0, or a counter above MAX_SAVED_COUNTER
+    COUNTER_OUT_OF_RANGE,  // name_rev, seq, next_seq or a best score below 0, a counter above MAX_SAVED_COUNTER,
+                           // or a cleared level outside the campaign
     RUN_PLAYER_MISSING,    // a run with no player, or a player with no run
 };
 
@@ -257,6 +259,14 @@ enum class PlayerError
 
 /// Raises a player's best score to `score` when it is higher.
 void record_best(Player& player, std::int64_t score) noexcept;
+
+/// Notes that a player cleared a level. An endless level counts as the last campaign level, because a game starts in
+/// the campaign.
+void record_level_cleared(Player& player, int level, const Tuning& tuning = Tuning::defaults()) noexcept;
+
+/// Whether a new game of this player may start at `level`: level 1 always, and any campaign level the player has
+/// cleared.
+[[nodiscard]] bool can_start_at(const Player& player, int level, const Tuning& tuning = Tuning::defaults()) noexcept;
 
 /// Puts a final score in the shared top 10 for an active player, as an entry of this device that takes
 /// `device.next_seq` (which then advances), and raises that player's best. The name is the one the caller gives (a

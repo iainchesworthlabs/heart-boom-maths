@@ -688,10 +688,10 @@ TEST_CASE("Event::append_to lists every field in a fixed order", "[unit][session
     e.total_points = 99;
     std::vector<std::int64_t> out;
     e.append_to(out);
-    REQUIRE(out.size() == 22);
+    REQUIRE(out.size() == 23);
     REQUIRE(out[0] == static_cast<std::int64_t>(EventKind::GAME_OVER));
     REQUIRE(out[1] == 3);
-    REQUIRE(out[20] == 99);
+    REQUIRE(out[21] == 99);
 }
 
 TEST_CASE("A paused session takes the wallet and the win mark the save holds now", "[unit][session]")
