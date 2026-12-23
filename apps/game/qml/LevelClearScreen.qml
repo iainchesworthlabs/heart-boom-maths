@@ -24,7 +24,7 @@ ScorePage {
         Layout.alignment: Qt.AlignHCenter
         Layout.preferredWidth: root.columnWidth
         Layout.preferredHeight: 172 * root.unit
-        text: qsTr("CLEAR!")
+        text: qsTr("COMPLETE!")
         subText: qsTr("LEVEL %1").arg(root.card.level)
         textSize: 56 * root.unit
         subTextSize: 24 * root.unit
@@ -53,7 +53,7 @@ ScorePage {
                 objectName: "answersRow"
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
-                label: qsTr("%1 of %2 right").arg(root.card.correctAnswers).arg(root.game.questionsPerLevel)
+                label: qsTr("%1 of %2 correct").arg(root.card.correctAnswers).arg(root.game.questionsPerLevel)
                 value: root.complete ? "+" + Theme.formatNumber(root.card.answerPoints) : ""
             }
 
@@ -72,7 +72,7 @@ ScorePage {
                 objectName: "timeRow"
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
-                label: qsTr("%1 s left × %2").arg(root.card.secondsLeft).arg(root.card.timeBonusPerSecond)
+                label: qsTr("Time: %1 s × %2").arg(root.card.secondsLeft).arg(root.card.timeBonusPerSecond)
                 value: "+" + Theme.formatNumber(root.card.timeBonusPoints)
             }
 

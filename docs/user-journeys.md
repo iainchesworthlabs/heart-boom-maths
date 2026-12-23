@@ -2,7 +2,7 @@
 
 This page maps every screen of the game as built, every way between them, what is saved at each step, and what happens when the app is interrupted. It was written from the code (`AppShell.qml`, `game_controller.*`, `answer_feedback.*`, `tick_driver.*`, `parental_gate.*`, `main.cpp` and the session states in `libs/core`) and checked against [`SPEC.md`](SPEC.md), [`game-architecture.md`](game-architecture.md) and [`COMPLIANCE.md`](COMPLIANCE.md). The journeys are walked by the `ui` tests in `apps/game/tests/test_ui_journeys.cpp`, which assert the screen after every step.
 
-Vocabulary: the **state** is the core session's state as the controller shows it (Idle, Playing, Paused, LevelClear, Won, GameOver). The **screen** is what `AppShell.qml` shows for it. Two things sit outside the state: a **page** (Settings, About, Top 10, WHO'S PLAYING and the name screen of a player, stacked over the screen) and the **parental gate** (over everything while the controller has one open).
+Vocabulary: the **state** is the core session's state as the controller shows it (Idle, Playing, Paused, LevelClear, Won, GameOver). The **screen** is what `AppShell.qml` shows for it. Two things sit outside the state: a **page** (Settings, About, Top 10, PLAYERS and the name screen of a player, stacked over the screen) and the **parental gate** (over everything while the controller has one open).
 
 ## Open decisions
 
@@ -40,15 +40,15 @@ Every state of the core has exactly one screen, and every screen can be left by 
 | Play | Playing, Paused (with the pause overlay), and for a hold after the last answer of a level or the bomb | the pause button, the last answer (level clear, win), the bomb (game over) |
 | Pause overlay | Paused | RESUME, QUIT, the gear (Settings page) |
 | Level clear | LevelClear, once the hold of the last answer has ended | NEXT LEVEL |
-| Win | Won, once the hold has ended | KEEP GOING (level 13), FINISH (game over) |
+| Win | Won, once the hold has ended | ENDLESS MODE (level 13), FINISH (game over) |
 | Name entry | GameOver when the score earned a place and the player has no name | SAVE (names the player; the Top 10 page, then the game-over card), SKIP (the game-over card) |
 | Game over | GameOver | PLAY AGAIN, TOP 10 (page), HOME |
 | Top 10 (page) | opened from Title, the game-over card, or SAVE | the back arrow, PLAY or PLAY AGAIN or NEW GAME |
 | Settings (page) | from the title's gear or the pause overlay's gear | the back arrow; ABOUT |
 | About (page) | from Settings | the back arrow (to Settings); the licence and notices texts open over it and close with their own back arrow |
-| WHO'S PLAYING (page) | from the player card on the title | the back arrow; a player's card (makes that player current); NAME or RENAME (the player's name screen); ADD PLAYER (the name screen of the new player); REMOVE (the gate) |
-| Player name (page) | from WHO'S PLAYING | SAVE (gives the name), SKIP for a player just added or CANCEL for a rename, Escape and the back key (the same as SKIP or CANCEL); each goes back to WHO'S PLAYING |
-| Parental gate | the controller has one open: About's two links, the Game Center switch, the iCloud sync switch, REMOVE on WHO'S PLAYING | CANCEL, the back arrow, or the right number |
+| PLAYERS (page) | from the player card on the title | the back arrow; a player's card (makes that player current); NAME or RENAME (the player's name screen); ADD PLAYER (the name screen of the new player); REMOVE (the gate) |
+| Player name (page) | from PLAYERS | SAVE (gives the name), SKIP for a player just added or CANCEL for a rename, Escape and the back key (the same as SKIP or CANCEL); each goes back to PLAYERS |
+| Parental gate | the controller has one open: About's two links, the Game Center switch, the iCloud sync switch, REMOVE on PLAYERS | CANCEL, the back arrow, or the right number |
 
 ## State and transition table
 
@@ -67,12 +67,12 @@ The controller states, the trigger of each move, and what is written to the save
 | Playing | the last answer of level 12 | Won | wallet and `won_once` (the bonus is paid once) |
 | Playing | time reaches 0, or a wrong answer takes it to 0 | GameOver (reason Bomb) | wallet; no run |
 | LevelClear | NEXT LEVEL | Playing, next level | none |
-| Won | KEEP GOING | Playing, level 13 | none |
+| Won | ENDLESS MODE | Playing, level 13 | none |
 | Won | FINISH | GameOver (reason Finish) | wallet |
 | GameOver | SAVE on the name screen | GameOver | top 10, the player's name |
 | GameOver | SKIP | GameOver | none; the score is not in the list and the player stays unnamed |
 | Playing, Paused, Won | the game ends with a place in the top 10, for a player who has a name | GameOver | top 10 at once, under the name; no name screen; the Top 10 page opens next |
-| Idle, GameOver | a player on WHO'S PLAYING | same | the old player's wallet, then the choice of current player |
+| Idle, GameOver | a player on PLAYERS | same | the old player's wallet, then the choice of current player |
 | Idle, GameOver | ADD PLAYER | same | the new player, who is current |
 | any | SAVE on a player's name screen | same | the name |
 | Idle, GameOver | REMOVE and the right number | same | the player is marked removed; that player's saved run is deleted |
@@ -111,11 +111,11 @@ A save with a full list. A score of 0 goes straight to the game-over card. TOP 1
 
 ### 3. Winning level 12 and going on
 
-Test: `Journey: clearing level 12 pays the bonus once, KEEP GOING into endless, QUIT, and a second win`.
+Test: `Journey: clearing level 12 pays the bonus once, ENDLESS MODE into endless, QUIT, and a second win`.
 
 1. Level 12 is cleared. Win, state Won. The card says +1,000 COINS. The wallet and `won_once` are written.
-2. KEEP GOING. Play, level 13, the endless badge. QUIT from the pause screen ends the game as a game over with no BOOM (the run on disk is removed), then the name screen, SAVE, the list, the card.
-3. PLAY AGAIN and a second win in the same install. The win card says BONUS WON BEFORE and shows no payment, and the wallet rises by less than 1,000.
+2. ENDLESS MODE. Play, level 13, the endless badge. QUIT from the pause screen ends the game as a game over with no BOOM (the run on disk is removed), then the name screen, SAVE, the list, the card.
+3. PLAY AGAIN and a second win in the same install. The win card says BONUS PAID BEFORE and shows no payment, and the wallet rises by less than 1,000.
 4. FINISH ends the game like QUIT. After a restart the third win pays nothing either.
 
 ### 4. Pause, leave, be killed, continue
@@ -146,13 +146,13 @@ Test: `Journey: Settings switches, the gate for Game Center and for a link, and 
 
 ### 6. A family: who is playing
 
-Tests: `Journey: the chip on the title opens WHO'S PLAYING; add, switch, rename and remove players`, `Journey: the title, its CONTINUE and its numbers follow the player who is chosen`, `Journey: a named player's high score goes straight to the Top 10 page` and the `players` cases of `test_game_controller.cpp`.
+Tests: `Journey: the chip on the title opens the PLAYERS screen; add, switch, rename and remove players`, `Journey: the title, its CONTINUE and its numbers follow the player who is chosen`, `Journey: a named player's high score goes straight to the Top 10 page` and the `players` cases of `test_game_controller.cpp`.
 
-1. The title shows one card across the top: the player's name (PLAYER 1 for a player with no name, by place in the list) with a down chevron, and under it their best score and their coins. The whole card is a button and opens WHO'S PLAYING.
+1. The title shows one card across the top: the player's name (PLAYER 1 for a player with no name, by place in the list) with a down chevron, and under it their best score and their coins. The whole card is a button and opens PLAYERS.
 2. The page lists the players with the best score and the coins. The one playing has a tick and PLAYING. With one player there is no REMOVE; with four there is no ADD PLAYER.
 3. ADD PLAYER makes a new player current at once and opens the name screen: SAVE names them, SKIP leaves them unnamed. A card makes that player current; the wallet is recorded for the old player first, and the title's best score, coins and CONTINUE are the new player's.
 4. NAME or RENAME opens the same name screen with the name they have. CANCEL leaves it.
-5. REMOVE asks a grown-up (the gate: ASK A GROWN-UP, the number in words, REMOVE). A wrong number or CANCEL removes no one. The player and any run that player paused go.
+5. REMOVE asks a grown-up (the gate: ASK AN ADULT, the number in words, REMOVE). A wrong number or CANCEL removes no one. The player and any run that player paused go.
 6. The saved run stays with the player who paused it. CONTINUE and its caption show only for that player. Another player's new game, or game over, leaves it; their own pause replaces it (D8).
 7. Players are switched from the title only. While a game is played, paused, on a card, on the win screen or waiting for a name, the controller refuses; the card is not on those screens.
 8. A player with a name who earns a place in the top 10 sees no name screen: the entry is saved at once under their name and the Top 10 page opens with it marked, then the game-over card. A player with no name is asked once, and SAVE names the player. Every finished game counts towards the player's best, so NEW BEST! on the card means a better score than that player's own best.
@@ -162,8 +162,8 @@ Tests: `Journey: the chip on the title opens WHO'S PLAYING; add, switch, rename 
 Tests: `test_cloud_controller.cpp` (the controller), `test_cloud_sync.cpp` (the rules) and `test_ui_cloud.cpp` (the row and the gate). Only on an Apple device with an iCloud account; elsewhere there is no row and nothing below happens.
 
 1. Settings shows iCloud sync under Game Center (and under Haptics), OFF. Nothing has been read, written or listened to: a default install never contacts iCloud.
-2. The switch opens the gate (ASK A GROWN-UP, "To turn on iCloud sync", TURN ON). A wrong number or CANCEL leaves it off and the store untouched. The right number turns it on, and the first sync runs: the players and the top 10 go to the family's iCloud if it holds nothing, or are joined with what another device put there.
-3. While it is on, a change another device made reaches this one when the store says so, when the app comes back, and at each save. It is taken only on the title or the pause screen. During play, on the level-clear card, on the win screen or while a name is waiting, it waits and is taken at the next such moment, so a level never changes the coins under the player. The title, WHO'S PLAYING and the top 10 then show the other device's players, names, coins and scores. If the player here was removed on the other device, another player becomes current.
+2. The switch opens the gate (ASK AN ADULT, "To turn on iCloud sync", TURN ON). A wrong number or CANCEL leaves it off and the store untouched. The right number turns it on, and the first sync runs: the players and the top 10 go to the family's iCloud if it holds nothing, or are joined with what another device put there.
+3. While it is on, a change another device made reaches this one when the store says so, when the app comes back, and at each save. It is taken only on the title or the pause screen. During play, on the level-clear card, on the win screen or while a name is waiting, it waits and is taken at the next such moment, so a level never changes the coins under the player. The title, PLAYERS and the top 10 then show the other device's players, names, coins and scores. If the player here was removed on the other device, another player becomes current.
 4. Coins earned on two devices are added, not replaced: a player who earned 50 on the phone and 30 on the tablet has 80 on both.
 5. The switch turns off at once, with no gate. The copy in iCloud stays, and nothing more is read or written until it is turned on again (with the gate).
 6. If the person signs out of iCloud, the row goes away and sync stops; the choice is kept, and sync resumes when an account returns. An iCloud copy written by a later build of the game is left alone.
@@ -224,7 +224,7 @@ The Escape key and the Android back key. A page or the gate always takes the key
 | Level clear, Win, Name entry | nothing | nothing (see D5) |
 | Game over | nothing | HOME |
 | Top 10 | back | back |
-| WHO'S PLAYING | one step back | one step back |
+| PLAYERS | one step back | one step back |
 | Name screen of a player | SKIP or CANCEL | SKIP or CANCEL |
 | Settings, About, a licence text | one step back | one step back |
 | Parental gate | CANCEL | CANCEL |
@@ -243,8 +243,8 @@ OK means the code does it and a test covers it. The tests are in `apps/game/test
 | A hint with enough coins, with too few, at exactly 2 | OK | journey 1; `A hint costs coins, removes tiles and whooshes` |
 | The bomb, then the name screen, qualifying or not, then game over, PLAY AGAIN, HOME, TOP 10 | OK | journeys 1 and 2 |
 | Level clear, then NEXT LEVEL | OK | journey 1; `The level-clear card shows the numbers the core gave...` |
-| Level 12: bonus once, `won_once` saved, KEEP GOING, FINISH | OK | journey 3; `Clearing level 12 wins, pays once...` |
-| Endless to game over | OK | journey 3; `Winning level 12 offers KEEP GOING...` |
+| Level 12: bonus once, `won_once` saved, ENDLESS MODE, FINISH | OK | journey 3; `Clearing level 12 wins, pays once...` |
+| Endless to game over | OK | journey 3; `Winning level 12 offers ENDLESS MODE...` |
 | Pause, RESUME, QUIT, Settings from the pause overlay and back | OK | journey 4; `The pause screen opens Settings and goes back...` |
 | Leaving the foreground in every state | OK, with D1 and D2 | `Lifecycle:` cases |
 | Killed while paused, CONTINUE, a failed restore, NEW GAME | OK | journey 4; `CONTINUE restores the paused run once` |
@@ -260,7 +260,7 @@ OK means the code does it and a test covers it. The tests are in `apps/game/test
 | Escape and back on every screen | fixed, with D5 | `Keys:` cases |
 | Resize and rotation in every state | OK | `Lifecycle: changing the window's shape in every state...`; phones are locked to portrait, so rotation means a resize on a tablet or a desktop |
 | Two quick taps on a tile | OK (the held look is not tappable) | journey 1 step 5 |
-| Two quick taps on a button, or on a button over the tiles | decision | D3. A repeated PLAY, NEXT LEVEL, KEEP GOING, FINISH, RESUME or SAVE is ignored by the core's state check |
+| Two quick taps on a button, or on a button over the tiles | decision | D3. A repeated PLAY, NEXT LEVEL, ENDLESS MODE, FINISH, RESUME or SAVE is ignored by the core's state check |
 | Taps while a page or the gate is open | OK (the screen under is hidden and the page under the gate is disabled) | journey 5 step 3 |
 | Coins never negative | OK | journey 1 step 4; the core's property tests |
 | Wallet and top 10 after QUIT or FINISH | OK | `The wallet, settings and top 10 survive a restart through the file`; journey 3 |

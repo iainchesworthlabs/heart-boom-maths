@@ -101,7 +101,7 @@ Item {
                         Layout.fillWidth: true
 
                         Text {
-                            text: qsTr("QUESTION")
+                            text: qsTr("SUM")
                             color: Theme.ink
                             font.family: Theme.bodyFont
                             font.pixelSize: 20
@@ -145,7 +145,7 @@ Item {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: qsTr("The bomb waits until you tap RESUME")
+            text: qsTr("The timer stops until you tap RESUME")
             color: Theme.ink
             font.family: Theme.bodyFont
             font.pixelSize: 20
@@ -211,7 +211,7 @@ Item {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: qsTr("QUIT ends this game. Your coins stay safe.")
+            text: qsTr("QUIT stops this game. You keep your coins.")
             color: Theme.ink
             font.family: Theme.bodyFont
             font.pixelSize: 16

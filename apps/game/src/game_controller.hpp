@@ -294,7 +294,7 @@ public:
     /// core also accepts a name of spaces only, but a score saved under a blank name would show as an empty row.
     [[nodiscard]] Q_INVOKABLE bool canSaveName(const QString& typed) const;
 
-    // ---- WHO'S PLAYING. Switching, adding and removing work only while canChangePlayers (the title).
+    // ---- The PLAYERS screen. Switching, adding and removing work only while canChangePlayers (the title).
 
     /// Makes a player the current one: the wallet is recorded for the old player first, and the session takes the new
     /// player's wallet and win-bonus mark. Returns true when that player is now current (also when it already was).

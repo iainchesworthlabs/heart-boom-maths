@@ -1106,7 +1106,7 @@ TEST_CASE("The level-clear card adds up the answers of the level and reads the n
     CHECK(card.value("levelPoints").toLongLong() == card.value("totalPoints").toLongLong());
     CHECK(card.value("wallet").toLongLong() == c.wallet());
     CHECK(card.value("complete").toBool());
-    CHECK(card.value("nextUp").toString() == QStringLiteral("Next up: level 2, take away, up to 5"));
+    CHECK(card.value("nextUp").toString() == QStringLiteral("Next: level 2, subtract numbers up to 5"));
 
     // The next level starts its own count.
     c.nextLevel();
@@ -1428,7 +1428,7 @@ TEST_CASE("Taps on the tiles are ignored for a moment after a level starts and a
     CHECK(c.session_view().questions_answered == 2);
 }
 
-TEST_CASE("Taps on the tiles are ignored for a moment after NEXT LEVEL and KEEP GOING",
+TEST_CASE("Taps on the tiles are ignored for a moment after NEXT LEVEL and ENDLESS MODE",
           "[integration][controller][guard]")
 {
     MemorySaveStore memory;
@@ -1976,7 +1976,7 @@ TEST_CASE("The best score on the title is the current player's", "[integration][
     CHECK(rig.controller.top10().size() == 1);
 }
 
-// ---- WHO'S PLAYING: players on the title, the saved run, the top 10 and the best score of each player
+// ---- The PLAYERS screen: players on the title, the saved run, the top 10 and the best score of each player
 // ----------------------------------------------------------------------------------------------------
 
 namespace

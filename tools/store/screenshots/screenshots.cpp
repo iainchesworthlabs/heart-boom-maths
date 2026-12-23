@@ -408,7 +408,7 @@ void scene_top10(const Device& device)
     game.grab(device, "05-top10");
 }
 
-/// WHO'S PLAYING with four players, opened by a tap on the player card of the title.
+/// The PLAYERS screen with four players, opened by a tap on the player card of the title.
 void scene_players(const Device& device)
 {
     Game game(device);
@@ -418,7 +418,7 @@ void scene_players(const Device& device)
     check(QMetaObject::invokeMethod(card, "clicked"), "the player card could not be tapped");
     game.settle();
     wait_ms(900);
-    check(game.find(QStringLiteral("playerCard3")) != nullptr, "WHO'S PLAYING does not show four players");
+    check(game.find(QStringLiteral("playerCard3")) != nullptr, "the PLAYERS screen does not show four players");
     game.grab(device, "06-players");
 }
 

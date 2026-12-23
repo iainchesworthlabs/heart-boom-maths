@@ -117,7 +117,7 @@ ScorePage {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: qsTr("Play a game and be the first one here")
+                text: qsTr("Play a game to put your name here")
                 color: Theme.ink
                 font.family: Theme.bodyFont
                 font.pixelSize: 20 * root.unit

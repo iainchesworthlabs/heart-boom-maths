@@ -31,7 +31,7 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 </div>
 <div class="hbm-shots">
 <figure class="hbm-tablet"><img src="assets/img/tablet-play.webp" width="900" height="1200" alt="An iPad shows level 5. The screen has the sum 12 + ? = 19 and 4 answers."></figure>
-<figure class="icl-device"><img src="assets/img/phone-alert.webp" width="540" height="1173" alt="An iPhone shows 8 seconds on the timer. The heart bomb and the edge of the screen are red, and a large message shows the word HURRY."></figure>
+<figure class="icl-device"><img src="assets/img/phone-alert.webp" width="540" height="1173" alt="An iPhone shows 8 seconds on the timer. The heart bomb and the edge of the screen are red, and a large message shows the words BE FAST."></figure>
 </div>
 </div></div></section>
 
@@ -41,9 +41,9 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <ol class="hbm-story">
 <li><div class="icl-device"><img src="assets/img/phone-play.webp" width="540" height="1173" loading="lazy" alt="An iPhone shows level 5, with a sum, 4 answers, a hint button and the heart bomb with its timer."></div><h3>Read the sum</h3><p>What number do you add to 12 to get 19? Tap 1 of the 4 answers. If your answer is correct, you get points, 1 coin and more time.</p></li>
 <li><div class="icl-device"><img src="assets/img/phone-streak.webp" width="540" height="1173" loading="lazy" alt="A correct answer has a check mark. A red badge shows X3, and the screen shows the new points and the added time."></div><h3>Get more points</h3><p>If you give 3 correct answers in a row, you get 2 times the points. If you give 6 correct answers in a row, you get 3 times the points!</p></li>
-<li><div class="icl-device"><img src="assets/img/phone-alert.webp" width="540" height="1173" loading="lazy" alt="Level 7 has 8 seconds on the timer. The heart bomb and the edge of the screen are red."></div><h3>Be fast!</h3><p>When you have only 10 seconds, the screen shows "HURRY!" and the heart bomb becomes red. A correct answer gives you more time.</p></li>
+<li><div class="icl-device"><img src="assets/img/phone-alert.webp" width="540" height="1173" loading="lazy" alt="Level 7 has 8 seconds on the timer. The heart bomb and the edge of the screen are red."></div><h3>Be fast!</h3><p>When you have only 10 seconds, the screen shows "BE FAST!" and the heart bomb becomes red. A correct answer gives you more time.</p></li>
 <li><div class="icl-device"><img src="assets/img/phone-boom.webp" width="540" height="1173" loading="lazy" alt="The timer is at zero. A star burst with the word BOOM replaces the heart bomb, with 2 small hearts near it."></div><h3>The heart bomb pops</h3><p>If the time gets to zero, the heart bomb pops into a star burst, and the game stops. You keep your coins. Tap PLAY AGAIN to start a new game.</p></li>
-<li><div class="icl-device"><img src="assets/img/phone-level-clear.webp" width="540" height="1173" loading="lazy" alt="The screen after level 4 shows the word CLEAR, the points, the new coins and a NEXT LEVEL button."></div><h3>Complete the level</h3><p>Solve 10 sums to complete the level. You get 10 points for each second that you did not use. Then the next level starts.</p></li>
+<li><div class="icl-device"><img src="assets/img/phone-level-clear.webp" width="540" height="1173" loading="lazy" alt="The screen after level 4 shows the word COMPLETE, the points, the new coins and a NEXT LEVEL button."></div><h3>Complete the level</h3><p>Solve 10 sums to complete the level. You get 10 points for each second that you did not use. Then the next level starts.</p></li>
 </ol>
 </div></section>
 
@@ -78,7 +78,7 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <p class="hbm-intro">Your child can practise mental arithmetic with no ads, no shop and no chat.</p>
 <ul class="icl-points hbm-cards">
 <li><h3>Practice in mental arithmetic</h3><p>The wrong answers are usually near the correct answer. For example, a wrong answer can be 1 less or 10 more than the correct answer. Your child must solve each sum to be sure.</p></li>
-<li><h3>Help after a wrong answer</h3><p>If your child taps a wrong answer, the screen shows "NOT QUITE!" and the correct answer. Then the game shows the next sum.</p></li>
+<li><h3>Help after a wrong answer</h3><p>If your child taps a wrong answer, the screen shows "THE ANSWER IS" with the correct answer. Then the game shows the next sum.</p></li>
 <li><h3>Easy to stop</h3><p>A level is approximately 1 minute long. If your child leaves the game, the game pauses and saves the level. It sends no notifications and gives no daily rewards.</p></li>
 <li><h3>No ads and no purchases</h3><p>The game has no ads, no purchases, no accounts and no chat. An adult must pass a parental gate before a link opens.</p></li>
 <li><h3>No personal information</h3><p>The game collects no personal information. The functions that send data from your device are off until an adult turns them on.</p></li>

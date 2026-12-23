@@ -58,7 +58,7 @@ def hero(cx: float, cy: float, width: float) -> str:
 
 
 def banner(cx: float, cy: float, width: float, height: float, words: str) -> str:
-    """White words on a red tag, as the game's HURRY line."""
+    """White words on a red tag, as the game's BE FAST line."""
     size = height * 0.62
     spacing = size * 0.04
     size *= min(1.0, (width * 0.86) / art.text_width(words, size, spacing=spacing))

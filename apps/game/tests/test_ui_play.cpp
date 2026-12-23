@@ -294,7 +294,7 @@ TEST_CASE("A hint removes two tiles, says so and costs two coins", "[ui][play][h
         gone += s.look(i) == "gone" ? 1 : 0;
     }
     CHECK(gone == 2);
-    CHECK(property_of(hint, "text").toString() == QString::fromUtf8("HINT USED · TWO TILES GONE"));
+    CHECK(property_of(hint, "text").toString() == QString::fromUtf8("HINT USED · 2 TILES REMOVED"));
     CHECK_FALSE(hint->isEnabled());
     CHECK(property_of(s.h.find("coinWallet"), "delta").toInt() == -2);
     // A removed tile takes no taps.
@@ -379,7 +379,7 @@ TEST_CASE("A wrong answer turns the tile red with a cross, shows the right one a
         }
     }
     CHECK(s.visible("wrongTag"));
-    CHECK(s.text_of("wrongTag") == QStringLiteral("NOT QUITE! IT'S %1").arg(right_text));
+    CHECK(s.text_of("wrongTag") == QStringLiteral("THE ANSWER IS %1").arg(right_text));
     CHECK(s.visible("timeFlash"));
     CHECK(s.text_of("timeFlash") == QString::fromUtf8("−3 s"));
     CHECK(s.visible("fuseLost"));
@@ -411,13 +411,13 @@ TEST_CASE("The last ten seconds turn the play screen into the alert", "[ui][play
     REQUIRE(s.rig.controller.alert());
 
     CHECK(s.visible("alertBanner"));
-    CHECK(s.text_of("alertBanner") == "HURRY! 10 SECONDS LEFT!");
+    CHECK(s.text_of("alertBanner") == "BE FAST! 10 SECONDS!");
     CHECK(s.visible("alertEdge"));
     CHECK(property_of(s.h.find("heartBomb"), "stateName").toString() == "alert");
 
     s.rig.play_for_ms(2000);
     s.h.settle();
-    CHECK(s.text_of("alertBanner") == "HURRY! 8 SECONDS LEFT!");
+    CHECK(s.text_of("alertBanner") == "BE FAST! 8 SECONDS!");
     CHECK(property_of(s.h.find("bombSeconds"), "text").toString() == "0:08");
 }
 
@@ -767,7 +767,7 @@ TEST_CASE("The question counter stays on the question the bomb went off on", "[u
     CHECK(s.text_of("questionCount") == "8 / 10");
 }
 
-TEST_CASE("Winning level 12 offers KEEP GOING, and endless levels say so and show the time gained",
+TEST_CASE("Winning level 12 offers ENDLESS MODE, and endless levels say so and show the time gained",
           "[ui][shell][endless]")
 {
     Shell s(DESKTOP);

@@ -289,7 +289,7 @@ TEST_CASE("The player card is one button across the top with the name, the best 
     CHECK(name.contains(s.text_of("bestScoreValue")));
     CHECK(name.contains(QLocale(QLocale::English).toString(property_of(s.h.find("walletPill"), "value").toInt()) +
                         " coins"));
-    CHECK(name.endsWith("Choose who is playing"));
+    CHECK(name.endsWith("Tap to select a player"));
 
     // The name, the best score and the coins are inside the card, the name above them, the best score on the left and
     // the coins on the right, and none of them touches another.
@@ -319,7 +319,7 @@ TEST_CASE("The player card is one button across the top with the name, the best 
     const double shadow = property_of(card, "shadowOffset").toDouble();
     CHECK(box.bottom() + shadow <= s.item("hero")->mapToScene(QPointF(0, 0)).y() + 0.5);
 
-    // A tap anywhere on the card, on the best score or the coins as much as on the name, opens WHO'S PLAYING.
+    // A tap anywhere on the card, on the best score or the coins as much as on the name, opens the PLAYERS screen.
     s.tap("bestScoreValue");
     CHECK(s.visible("playersScreen"));
 }
@@ -334,7 +334,7 @@ TEST_CASE("With a saved run the title offers CONTINUE and NEW GAME and says what
     REQUIRE(s.visible("continueButton"));
     CHECK(property_of(s.h.find("continueButton"), "text").toString() == "CONTINUE");
     CHECK(property_of(s.h.find("playButton"), "text").toString() == "NEW GAME");
-    CHECK(s.text_of("titleCaption") == QStringLiteral("Saved game: level 1, %1 left")
+    CHECK(s.text_of("titleCaption") == QStringLiteral("Saved game: level 1, time %1")
                                            .arg(time_text(saved.value(QStringLiteral("secondsLeft")).toInt())));
     // The two buttons share the row.
     CHECK(s.item("continueButton")->y() == s.item("playButton")->y());
@@ -377,7 +377,7 @@ TEST_CASE("A CONTINUE that fails stays on the title with a calm line and no capt
     CHECK_FALSE(s.rig.controller.has_saved_run());
     CHECK_FALSE(s.visible("continueButton"));
     CHECK(property_of(s.h.find("playButton"), "text").toString() == "PLAY");
-    CHECK(s.text_of("titleCaption") == "That saved game could not be opened. You can start a new one.");
+    CHECK(s.text_of("titleCaption") == "The game cannot open that saved game. You can start a new game.");
     CHECK(s.inside(s.item("titleCaption")));
     // Nothing started by itself, and the wallet from the same file is still there.
     CHECK(s.rig.controller.wallet() == 7);
@@ -521,7 +521,7 @@ TEST_CASE("Game Center shows only where there is a leaderboard and turns on only
     CHECK_FALSE(property_of(s.h.find("gameCenterSwitch"), "checked").toBool());
     CHECK(s.inside(s.item("gameCenterRow")));
 
-    // Turning it on asks a grown-up first, and it stays off until the number is typed.
+    // Turning it on needs an adult first, and it stays off until the number is typed.
     s.tap("gameCenterSwitch");
     REQUIRE(s.rig.controller.gate_active());
     CHECK(s.rig.controller.gate_purpose() == GameController::GatePurpose::GameCenter);
@@ -630,10 +630,9 @@ TEST_CASE("About shows the version, the build, the font licences and four rows",
         CHECK(s.item(name)->width() > 200);
     }
     // The two that lead out say so on the button.
-    CHECK(property_of(s.h.find("privacyButton"), "hint").toString() == "asks a grown-up first");
-    CHECK(property_of(s.h.find("sourceButton"), "hint").toString() == "asks a grown-up first");
-    CHECK(property_of(s.h.find("privacyButton"), "accessibleName").toString() ==
-          "Privacy policy, asks a grown-up first");
+    CHECK(property_of(s.h.find("privacyButton"), "hint").toString() == "ask an adult first");
+    CHECK(property_of(s.h.find("sourceButton"), "hint").toString() == "ask an adult first");
+    CHECK(property_of(s.h.find("privacyButton"), "accessibleName").toString() == "Privacy policy, ask an adult first");
     CHECK(property_of(s.h.find("licenceButton"), "hint").toString().isEmpty());
 
     // On a window tall enough for all of it nothing needs scrolling; on any window the page scrolls instead of cutting
@@ -858,7 +857,7 @@ TEST_CASE("The gate shows the words, a keypad and OPEN that stays grey until the
     REQUIRE(s.visible("gateScreen"));
 
     const GateChallenge first = UiRig::gate_challenge(0);
-    CHECK(s.text_of("screenTitle") == "ASK A GROWN-UP");
+    CHECK(s.text_of("screenTitle") == "ASK AN ADULT");
     CHECK(s.text_of("gateWords") == QString::fromStdString(first.words).toUpper());
     CHECK(s.text_of("gateTyped").isEmpty());
     CHECK_FALSE(s.visible("gateFailedText"));
@@ -953,7 +952,7 @@ TEST_CASE("A wrong number is said in words with a mark, a new number is dealt an
     // The message has a mark and words, so it does not rely on colour.
     CHECK(s.visible("gateFailedText"));
     CHECK(s.visible("gateFailedMark"));
-    CHECK(s.text_of("gateFailedText") == "Not that number. Here is a new one.");
+    CHECK(s.text_of("gateFailedText") == "That number is not correct. Type the new number.");
     CHECK(s.text_of("gateTyped").isEmpty());
     CHECK_FALSE(s.gate_open_enabled());
     CHECK(s.text_of("gateWords") != first_words);

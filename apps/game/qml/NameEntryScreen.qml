@@ -13,7 +13,7 @@ import QtQuick.Layouts
 // SAVE needs at least one letter. SKIP drops the entry. Both leave the screen by changing the controller, which the shell
 // follows.
 //
-// The same screen names a player (`forPlayer`, from WHO'S PLAYING): there is no score to show, the field starts with the
+// The same screen names a player (`forPlayer`, from the PLAYERS screen): there is no score to show, the field starts with the
 // name the player has (`initialName`), SAVE gives the name to `playerId` through the controller, and the second button
 // (`skipText`: SKIP for a player just added, CANCEL for a rename) leaves the name as it was. Either way the screen says
 // `finished` and the shell goes back. Escape does the same as the second button.
@@ -288,7 +288,7 @@ Item {
                 enabled: root.canSave
                 variant: "danger"
                 text: qsTr("SAVE")
-                accessibleName: root.canSave ? qsTr("Save") : qsTr("Save, type a name first")
+                accessibleName: root.canSave ? qsTr("Save") : qsTr("Save. Type a name first")
                 pixelSize: 38 * page.unit
                 letterSpacing: 3 * page.unit
                 borderWidth: Theme.outlineLarge * page.unit

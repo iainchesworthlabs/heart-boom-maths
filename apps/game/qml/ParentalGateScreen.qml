@@ -42,7 +42,7 @@ ScreenFrame {
         return qsTr("To open this link, type this number:");
     }
 
-    title: qsTr("ASK A GROWN-UP")
+    title: qsTr("ASK AN ADULT")
     titleSize: 38
     titleSpacing: 2
     backName: qsTr("Cancel")
@@ -143,7 +143,7 @@ ScreenFrame {
         radius: 18
         shadowOffset: Theme.shadowSmall
         Accessible.role: Accessible.StaticText
-        Accessible.name: root.typed === "" ? qsTr("Nothing typed yet") : qsTr("Typed: %1").arg(root.typed.split("").join(" "))
+        Accessible.name: root.typed === "" ? qsTr("No digits") : qsTr("Typed: %1").arg(root.typed.split("").join(" "))
 
         Row {
             anchors.centerIn: parent
@@ -265,7 +265,7 @@ ScreenFrame {
                 visible: root.failed
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("Not that number. Here is a new one.")
+                text: qsTr("That number is not correct. Type the new number.")
                 color: Theme.ink
                 font.family: Theme.bodyFont
                 font.pixelSize: 20 * root.unit

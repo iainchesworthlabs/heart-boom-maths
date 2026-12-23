@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
 
-// WHO'S PLAYING: a page over the title that lists the players of this device, picks one, adds one, and leads to the name
+// PLAYERS: a page over the title that lists the players of this device, picks one, adds one, and leads to the name
 // screen and the parental gate. There is no board for it yet (DECISIONS, P8): it is built from the components the boards
 // already use.
 //
@@ -23,7 +23,7 @@ ScreenFrame {
     // The name screen is wanted for a player; `isNew` for one that has just been added.
     signal nameRequested(string playerId, bool isNew)
 
-    title: qsTr("WHO'S PLAYING")
+    title: qsTr("PLAYERS")
     titleSize: 40
     titleSpacing: 2
     // A full list (maxPlayers cards) and the heading, so a short window shrinks it all rather than cutting it off.
@@ -55,7 +55,7 @@ ScreenFrame {
                 anchors.fill: parent
                 enabled: root.game.canChangePlayers
                 variant: row.current ? "primary" : "secondary"
-                accessibleName: (row.current ? qsTr("%1, playing now.") : qsTr("Play as %1.")).arg(row.modelData.displayName) + " " + qsTr("Best score %1, %2 coins.").arg(Theme.formatNumber(row.modelData.best)).arg(Theme.formatNumber(row.modelData.coins))
+                accessibleName: (row.current ? qsTr("%1, current player.") : qsTr("Play as %1.")).arg(row.modelData.displayName) + " " + qsTr("Best score %1, %2 coins.").arg(Theme.formatNumber(row.modelData.best)).arg(Theme.formatNumber(row.modelData.coins))
                 borderWidth: Theme.outlineSmall
                 radius: 18 * root.unit
                 shadowOffset: 4 * root.unit
@@ -116,7 +116,7 @@ ScreenFrame {
                     anchors.rightMargin: 14 * root.unit
                     y: 14 * root.unit
                     visible: row.current
-                    text: qsTr("PLAYING")
+                    text: qsTr("CURRENT")
                     fillColor: Theme.background
                     borderWidth: Math.max(2, 3 * root.unit)
                     radius: 8 * root.unit
@@ -211,7 +211,7 @@ ScreenFrame {
                     enabled: root.game.canChangePlayers
                     variant: "secondary"
                     text: qsTr("REMOVE")
-                    accessibleName: qsTr("Remove %1, asks a grown-up first").arg(row.modelData.displayName)
+                    accessibleName: qsTr("Remove %1, ask an adult first").arg(row.modelData.displayName)
                     pixelSize: 22 * root.unit
                     letterSpacing: 1
                     borderWidth: Theme.outlineSmall

@@ -164,7 +164,7 @@ public:
     /// Leaves the level-clear card for the next level with a fresh timer.
     void next_level();
 
-    /// KEEP GOING on the win screen: level 13, the first endless level.
+    /// ENDLESS MODE on the win screen: level 13, the first endless level.
     void keep_going();
 
     /// FINISH on the win screen: the same as QUIT (decision G4).
