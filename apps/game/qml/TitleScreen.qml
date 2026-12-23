@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // The title screen (boards CP1 and CP18): who is playing with their best score and coins, the heart bomb in its burst, the
-// name, and the buttons. PLAY starts a game; when a run was saved, CONTINUE and NEW GAME stand in its place, with a line under them that
+// name, and the buttons. PLAY opens the page that sets up a game; when a run was saved, CONTINUE and NEW GAME stand in its place, with a line under them that
 // says what the saved run was. TOP 10 and the gear (Settings) are said by signals, and the shell opens them.
 //
 // A CONTINUE that fails (the controller says so and stays here, the saved run gone) shows a short calm line where the
@@ -29,6 +29,7 @@ Item {
     readonly property real unit: Math.max(0.6, Math.min((width - 48) / 342, 480 / 342, height / 844))
     readonly property real contentWidth: Math.min(width - 48, 342 * unit)
 
+    signal playRequested
     signal top10Requested
     signal settingsRequested
     signal playersRequested
@@ -285,7 +286,7 @@ Item {
                 borderWidth: Theme.outlineLarge
                 radius: Theme.radiusLarge
                 shadowOffset: Theme.shadowLarge * root.unit
-                onClicked: root.game.startGame()
+                onClicked: root.playRequested()
             }
         }
 
@@ -353,16 +354,18 @@ Item {
                 if (root.continueFailed) {
                     return qsTr("The game cannot open that saved game. You can start a new game.");
                 }
-                if (root.hasCaption && root.saved.mode === GameController.Calm) {
-                    return qsTr("Saved game: level %1, Calm").arg(root.saved.level);
-                }
-                if (root.hasCaption && root.saved.mode === GameController.Rush) {
-                    return qsTr("Saved game: Rush, %1 left").arg(Theme.formatTime(root.saved.secondsLeft));
-                }
                 if (root.hasCaption) {
-                    return qsTr("Saved game: level %1, time %2").arg(root.saved.level).arg(Theme.formatTime(root.saved.secondsLeft));
+                    const world = [qsTr("Sums"), qsTr("Number Bonds"), qsTr("Times Tables"), qsTr("Sharing")][root.saved.world];
+                    switch (root.saved.mode) {
+                    case GameController.Calm:
+                        return qsTr("Saved game: %1, Calm, level %2").arg(world).arg(root.saved.level);
+                    case GameController.Rush:
+                        return qsTr("Saved game: %1, Rush, time %2").arg(world).arg(Theme.formatTime(root.saved.secondsLeft));
+                    default:
+                        return qsTr("Saved game: %1, level %2, time %3").arg(world).arg(root.saved.level).arg(Theme.formatTime(root.saved.secondsLeft));
+                    }
                 }
-                return qsTr("Every game starts at level 1");
+                return qsTr("Four worlds of sums to play");
             }
             color: Theme.ink
             font.family: Theme.bodyFont

@@ -6,7 +6,7 @@ All timing and reward values are playtest defaults. They live in one `Tuning` st
 
 ## What the game is
 
-A mental-arithmetic game for ages 5 to 12. Each question is an addition or subtraction sum with four answer tiles. The player answers 10 questions per level against a bomb timer. The bomb is a heart, and at zero it pops into a star burst. The rules come from the game's designer unless the PRD marks them as a proposal.
+A mental-arithmetic game for ages 5 to 12. Each question is a sum with four answer tiles. The game has four worlds: Sums (add and subtract), Number Bonds, Times Tables and Sharing (see Worlds). The player answers 10 questions per level against a bomb timer. The bomb is a heart, and at zero it pops into a star burst. The rules come from the game's designer unless the PRD marks them as a proposal.
 
 v1 is tap only. The core accepts an answer as a tile index, so Say and Write modes can be added later without a rule change.
 
@@ -69,6 +69,35 @@ Difficulty moves on three dials: number size, operation mix and question shape. 
 | 10 | a + b + c − d | Mixed | 100 |
 | 11 | a ± b | Mixed | 500 |
 | 12 | a ± b | Mixed | 1,000 |
+
+## Worlds
+
+Worlds were decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 10). The table below is a proposal from 24 Dec 2026. All four worlds are open from the start and share the player's coins. The table above is the world Sums. The other three have 12 levels too, with the same timer, points and coins.
+
+| Level | Number Bonds: make | Times Tables and Sharing: tables |
+|---|---|---|
+| 1 | 5 and 6 | 2 |
+| 2 | 7 and 8 | 10 |
+| 3 | 9 | 5 |
+| 4 | 10 | 2, 5 and 10 |
+| 5 | 11 to 15 | 3 |
+| 6 | 16 to 19 | 4 |
+| 7 | 20 | 2, 3, 4, 5 and 10 |
+| 8 | 100, in 5s | 6 |
+| 9 | 50 | 9 |
+| 10 | 100 | 7 and 8 |
+| 11 | 200 | 11 and 12 |
+| 12 | 1,000, in 10s | All from 2 to 12, with the missing number |
+
+- Number Bonds asks for the missing part of a total, first or second: `a + ? = c` and `? + b = c`. Both parts are 1 or more. "In 5s" means that both parts, and every tile, are multiples of 5.
+- Times Tables asks `a × b`, both ways round. One of the two is a table of the level, and each number is from 1 to 12. Level 12 asks `a × ? = c`.
+- Sharing asks `c ÷ b`, where b is a table of the level and the answer is from 1 to 12. Level 12 asks `c ÷ ? = a`.
+- Wrong tiles are near misses as in Sums. For a product they are also one row or one column away (for 6 × 7: 36, 48, 35 and 49).
+- Endless in these worlds asks the questions of level 12, with the endless timer.
+- A cleared level, a best score, a best Rush score and a top 10 belong to one world. The best score on the title and in the list of players is the best of all worlds.
+- The 1,000 coins and Game Center belong to a normal game of Sums.
+
+PLAY and NEW GAME open a page to select the world, the mode and the start level. It opens on the choice of the last game.
 
 ## Endless mode
 
@@ -133,7 +162,7 @@ A hint costs 2 coins and removes two of the three wrong tiles, leaving the right
 
 ## Leaderboard
 
-The device keeps a top 10 of final scores. A final score is the total for one game, from level 1 until the game ends, including endless levels.
+The device keeps a top 10 of final scores for each world. A final score is the total for one game, from its start level until the game ends, including endless levels.
 
 - Best score is the top entry. It shows on the title screen and the game-over card, where a new best reads NEW BEST!
 - A score qualifies if the list has fewer than 10 entries or the score beats the 10th. A score of 0 never qualifies. On equal scores the older entry ranks first.
@@ -175,7 +204,7 @@ Decided on 15 Nov 2026. Sync uses the iCloud key-value store of the Apple Accoun
 | Best score | The larger |
 | Best Rush score | The larger |
 | Highest cleared level | The larger |
-| Top 10 | Both lists together without duplicates, best ten kept |
+| Top 10 of each world | Both lists together without duplicates, best ten kept |
 
 The merge reads no clock. Merging in either order gives the same result, and merging the same data again changes nothing.
 

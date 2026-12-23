@@ -121,6 +121,12 @@ SaveData saved(const MemorySaveStore& memory)
     return parsed.data;
 }
 
+/// The highest level the current player has cleared in a world.
+int cleared_in(const GameController& c, GameController::World world = GameController::World::Sums)
+{
+    return c.worlds().at(static_cast<int>(world)).toMap().value("highestCleared").toInt();
+}
+
 } // namespace
 
 TEST_CASE("A fresh controller shows the title screen on defaults", "[integration][controller]")
@@ -420,7 +426,7 @@ TEST_CASE("A new game starts at a level the player has cleared, and at no other"
     MemorySaveStore memory;
     Rig rig(memory);
     GameController& c = rig.controller;
-    CHECK(c.highest_cleared() == 0);
+    CHECK(cleared_in(c) == 0);
     c.startGame(2);
     CHECK(c.state() == State::Idle);
 
@@ -428,7 +434,7 @@ TEST_CASE("A new game starts at a level the player has cleared, and at no other"
     rig.play_level_right();
     c.nextLevel();
     rig.play_level_right();
-    CHECK(c.highest_cleared() == 2);
+    CHECK(cleared_in(c) == 2);
     CHECK(current_player(saved(memory))->cleared == 2);
     c.nextLevel();
     c.pause();
@@ -461,9 +467,9 @@ TEST_CASE("The levels a player has cleared are that player's own", "[integration
     c.skipName();
     const QString first = c.player_id();
     REQUIRE_FALSE(c.addPlayer().isEmpty());
-    CHECK(c.highest_cleared() == 0);
+    CHECK(cleared_in(c) == 0);
     REQUIRE(c.selectPlayer(first));
-    CHECK(c.highest_cleared() == 1);
+    CHECK(cleared_in(c) == 1);
 }
 
 TEST_CASE("Calm runs no clock, scores nothing and counts its cleared levels and coins",
@@ -481,7 +487,7 @@ TEST_CASE("Calm runs no clock, scores nothing and counts its cleared levels and 
     CHECK_FALSE(c.alert());
     rig.play_level_right();
     CHECK(c.state() == State::LevelClear);
-    CHECK(c.highest_cleared() == 1);
+    CHECK(cleared_in(c) == 1);
     CHECK(c.wallet() == 10 + 2 + 5);
     c.nextLevel();
     c.pause();
@@ -521,7 +527,7 @@ TEST_CASE("Rush keeps a best of its own, away from the top 10 and the leaderboar
     const qint64 first = c.final_score();
     CHECK(first > 0);
     CHECK(c.new_best());
-    CHECK(c.rush_best() == first);
+    CHECK(c.game_best() == first);
     CHECK(c.best_score() == 0);
     CHECK(c.top10().isEmpty());
     CHECK_FALSE(c.name_entry_pending());
@@ -536,7 +542,7 @@ TEST_CASE("Rush keeps a best of its own, away from the top 10 and the leaderboar
     rig.play_for_ms(60000);
     REQUIRE(c.state() == State::GameOver);
     CHECK_FALSE(c.new_best());
-    CHECK(c.rush_best() == first);
+    CHECK(c.game_best() == first);
 }
 
 TEST_CASE("Clearing level 12 wins, pays once and either keeps going or finishes", "[integration][controller]")

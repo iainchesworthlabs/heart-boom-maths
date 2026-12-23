@@ -184,9 +184,11 @@ set(HEART_BOOM_MATHS_QML_FILES
     qml/MusicIcon.qml
     qml/NameEntryScreen.qml
     qml/NameKeyboard.qml
+    qml/NewGameScreen.qml
     qml/ParentalGateScreen.qml
     qml/PauseIcon.qml
     qml/PauseOverlay.qml
+    qml/PickButton.qml
     qml/Placeholder.qml
     qml/PlayFuse.qml
     qml/PlayGap.qml

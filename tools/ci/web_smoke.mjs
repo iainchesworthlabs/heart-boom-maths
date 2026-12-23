@@ -11,8 +11,8 @@
 //    what the page's hook listens to) is still there after a reload.
 //
 // No dependencies: Node 22 or later (its WebSocket), and the Chrome that the runner has. Chrome is found from --chrome,
-// the CHROME environment variable, then the usual names. The check is a smoke test, not a UI test: it taps PLAY at the
-// position of the button in an 800 by 600 window, and does not read the canvas.
+// the CHROME environment variable, then the usual names. The check is a smoke test, not a UI test: it taps PLAY and
+// START at the positions of the buttons in an 800 by 600 window, and does not read the canvas.
 
 import { spawn } from "node:child_process";
 import { createReadStream, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -23,8 +23,9 @@ import process from "node:process";
 
 const WIDTH = 800;
 const HEIGHT = 600;
-// PLAY on the title screen of the game, in a window of the size above.
+// PLAY on the title screen of the game, and START on the page that it opens, in a window of the size above.
 const PLAY = { x: 400, y: 465 };
+const START = { x: 400, y: 555 };
 const SAVE_KEY = "qt-v0-iainchesworthlabs-heart--boom--maths-save.json";
 const LOAD_TIMEOUT_MS = 120_000;
 
@@ -271,11 +272,13 @@ async function main() {
         }
 
         // 3. Play, hide the tab, and find the paused run in the save.
-        for (const type of ["mousePressed", "mouseReleased"]) {
-            await devtools.send("Input.dispatchMouseEvent", { type, x: PLAY.x, y: PLAY.y, button: "left", clickCount: 1 });
-            await sleep(60);
+        for (const button of [PLAY, START]) {
+            for (const type of ["mousePressed", "mouseReleased"]) {
+                await devtools.send("Input.dispatchMouseEvent", { type, x: button.x, y: button.y, button: "left", clickCount: 1 });
+                await sleep(60);
+            }
+            await sleep(1500);
         }
-        await sleep(1500);
         await devtools.evaluate(
             "Object.defineProperty(document, 'hidden', {configurable: true, get: () => true});" +
                 "Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => 'hidden'});" +

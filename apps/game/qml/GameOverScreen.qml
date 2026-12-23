@@ -95,7 +95,7 @@ ScorePage {
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
                 label: root.rush ? qsTr("BEST RUSH") : qsTr("BEST SCORE")
-                value: Theme.formatNumber(root.rush ? root.game.rushBest : root.game.bestScore)
+                value: Theme.formatNumber(root.game.gameBest)
 
                 Badge {
                     objectName: "newBestBadge"

@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-// The top 10 (board CP12): the best scores kept on this device, each with its rank, name and score. `highlightRank` marks the
+// The top 10 (board CP12) of one world, with a button beside the title that turns to the next world: the best scores kept on this device, each with its rank, name and score. `highlightRank` marks the
 // entry that has just been saved; 0 marks none. With no entries it says so and invites a game. The back arrow and the play
 // button are the shell's to act on, because where they lead depends on where the list was opened from.
 ScorePage {
@@ -17,6 +17,8 @@ ScorePage {
     property string playText: qsTr("PLAY AGAIN")
 
     readonly property bool empty: game.top10.length === 0
+
+    readonly property var worldNames: [qsTr("SUMS"), qsTr("NUMBER BONDS"), qsTr("TIMES TABLES"), qsTr("SHARING")]
 
     signal backRequested
     signal playRequested
@@ -58,6 +60,21 @@ ScorePage {
             font.pixelSize: 48 * root.unit
             font.letterSpacing: 3 * root.unit
             lineHeight: 1
+        }
+
+        // The world on show. Its button turns the list to the next one, and round to the first after the last.
+        ComicButton {
+            objectName: "top10WorldButton"
+            Layout.preferredWidth: 150 * root.unit
+            Layout.preferredHeight: 48 * root.unit
+            variant: "primary"
+            text: root.worldNames[root.game.top10World]
+            accessibleName: qsTr("Scores of %1. Show the next world").arg(root.worldNames[root.game.top10World])
+            pixelSize: 24 * root.unit
+            letterSpacing: 1 * root.unit
+            borderWidth: Theme.outlineSmall * root.unit
+            radius: Theme.radiusSmall * root.unit
+            onClicked: root.game.top10World = (root.game.top10World + 1) % root.worldNames.length
         }
     }
 

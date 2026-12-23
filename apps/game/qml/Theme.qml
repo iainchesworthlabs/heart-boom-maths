@@ -96,7 +96,7 @@ QtObject {
     }
 
     function isOperator(part) {
-        return part === "+" || part === "-" || part === "=";
+        return part === "+" || part === "-" || part === "×" || part === "÷" || part === "=";
     }
 
     // Bits set in a mask: the tiles a hint removed.

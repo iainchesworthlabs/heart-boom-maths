@@ -41,13 +41,14 @@ Every state of the core has exactly one screen, and every screen can be left by 
 
 | Screen | Shown when | Leaves by |
 |---|---|---|
-| Title | state Idle, or GameOver after HOME | PLAY or NEW GAME (starts level 1). CONTINUE (restores the saved run to Paused, only for the player who owns it). TOP 10, the gear and the player card (pages) |
+| Title | state Idle, or GameOver after HOME | PLAY or NEW GAME (opens the New game page). CONTINUE (restores the saved run to Paused, only for the player who owns it). TOP 10, the gear and the player card (pages) |
 | Play | Playing, Paused (with the pause overlay), and for a hold after the last answer of a level or the bomb | the pause button, the last answer (level clear, win), the bomb (game over) |
 | Pause overlay | Paused | RESUME, QUIT, the gear (Settings page) |
 | Level clear | LevelClear, after the hold of the last answer | NEXT LEVEL |
 | Win | Won, after the hold | ENDLESS MODE (level 13), FINISH (game over) |
 | Name entry | GameOver when the score earned a place and the player has no name | SAVE (names the player, the Top 10 page, then the game-over card), SKIP (the game-over card) |
 | Game over | GameOver | PLAY AGAIN, TOP 10 (page), HOME |
+| New game (page) | PLAY or NEW GAME on Title, or on the Top 10 opened from Title | the worlds, the modes, the levels, START, the back arrow |
 | Top 10 (page) | opened from Title, the game-over card, or SAVE | the back arrow, PLAY or PLAY AGAIN or NEW GAME |
 | Settings (page) | from the title's gear or the pause overlay's gear | the back arrow. ABOUT |
 | About (page) | from Settings | the back arrow (to Settings). The licence and notices texts open over it and close with their own back arrow |
@@ -62,7 +63,7 @@ The controller states, the trigger of each move, and what is written to the save
 | From | Trigger | To | Disk |
 |---|---|---|---|
 | (launch) | the controller reads the save | Idle | nothing is written until the first action |
-| Idle, GameOver | PLAY, NEW GAME, PLAY AGAIN | Playing, level 1 (PLAY AGAIN: the same mode and start level) | wallet and settings. The current player's own saved run is dropped, another player's stays |
+| Idle, GameOver | START on the New game page, PLAY AGAIN | Playing, at the selected level (PLAY AGAIN: the same world, mode and start level) | wallet and settings. The current player's own saved run is dropped, another player's stays |
 | Idle | CONTINUE with a restorable run of the current player | Paused | the run is deleted at once. The wallet is the player's as it is now |
 | Idle | CONTINUE that cannot restore | Idle | the run is deleted. A calm line on the title |
 | Playing | pause button, Escape, back key, the app leaving the foreground | Paused | wallet, settings, top 10 and the run |
