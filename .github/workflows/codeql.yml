@@ -33,7 +33,7 @@ jobs:
       contents: read
       actions: read
       issues: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
     with:
       runner: '["ubuntu-26.04"]'
       languages: >-
@@ -59,18 +59,18 @@ jobs:
           persist-credentials: false
 
       - name: Load the MSVC environment
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-msvc-env@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
 
       - name: Set up Qt
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
         with:
           modules: qtmultimedia
 
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
 
       # Before CodeQL starts watching, so that the libraries vcpkg builds are not analysed as the project's own. The
       # performance tests are on because one of them holds the Windows process memory file.
@@ -79,7 +79,7 @@ jobs:
         run: cmake --preset windows-msvc-release-perf -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DHEART_BOOM_MATHS_BUILD_GAME=ON
 
       - name: Initialise CodeQL
-        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: cpp
           build-mode: manual
@@ -89,13 +89,13 @@ jobs:
         run: cmake --build --preset windows-msvc-release-perf --target heart_boom_maths_game heart_boom_maths_game_perf
 
       - name: Analyze
-        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:cpp/platform:windows
 
       - name: Report the failure
         if: failure() && github.ref == 'refs/heads/develop'
-        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
         with:
           engine: CodeQL (Windows)
           detail: The CodeQL analysis of the Windows build failed to build or to complete. Open the run and fix the build.
@@ -134,7 +134,7 @@ jobs:
           PY
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
 
       - name: Use the runner's JDK
         shell: bash
@@ -164,7 +164,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$sdk/ndk/$NDK" >> "$GITHUB_ENV"
 
       - name: Set up Qt (Android kit and Linux host kit)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
         with:
           version: ${{ steps.pins.outputs.qt }}
           aqtsource: ${{ steps.pins.outputs.aqtsource }}
@@ -186,7 +186,7 @@ jobs:
         run: cmake --preset android-arm64-release
 
       - name: Initialise CodeQL
-        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: cpp
           build-mode: manual
@@ -196,13 +196,13 @@ jobs:
         run: cmake --build --preset android-arm64-release --target heart_boom_maths_game
 
       - name: Analyze
-        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:cpp/platform:android
 
       - name: Report the failure
         if: failure() && github.ref == 'refs/heads/develop'
-        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
         with:
           engine: CodeQL (Android)
           detail: The CodeQL analysis of the Android build failed to build or to complete. Open the run and fix the build.
@@ -223,7 +223,7 @@ jobs:
           persist-credentials: false
 
       - name: Initialise CodeQL
-        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: cpp
           build-mode: manual
@@ -233,13 +233,13 @@ jobs:
         uses: $/.github/actions/web-build
 
       - name: Analyze
-        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:cpp/platform:wasm
 
       - name: Report the failure
         if: failure() && github.ref == 'refs/heads/develop'
-        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@454431c56308a036dc42b60c1c8fcb82c8a8c3fb # v0.1.45
         with:
           engine: CodeQL (WebAssembly)
           detail: The CodeQL analysis of the browser build failed to build or to complete. Open the run and fix the build.
