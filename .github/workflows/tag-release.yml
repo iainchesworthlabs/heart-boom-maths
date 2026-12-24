@@ -1,0 +1,89 @@
+name: Tag a release
+
+# Makes the signed tag of a release on the head of develop, and pushes it. The tag starts release.yml, so the packages, the
+# TestFlight build and the site all come from the tagged commit (docs/releasing.md, step 3). Run by hand only:
+#
+#   gh workflow run tag-release.yml --ref develop -f tag=v1.2.0
+#
+# The key is the organisation's release key, the same one that signs the downloads, so nobody needs a copy of it. The push is
+# made with the release bot's App token for two reasons: the ruleset for tags lets that App create them, and a tag pushed with
+# GITHUB_TOKEN does not start release.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The tag, for example v1.2.0 or v1.2.0-rc.1"
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Sign and push the tag
+    # The secrets are used on develop only, where every commit has been through the merge queue.
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The same checks as the first job of release.yml, made here because a pushed tag is not moved or deleted.
+      - name: Check the version
+        id: version
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 tools/ci/check_release_version.py "$TAG"
+          if git rev-parse --verify --quiet "refs/tags/$TAG" > /dev/null; then
+            echo "::error::$TAG exists already"
+            exit 1
+          fi
+          version="${TAG#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Check the release has notes
+        uses: iainchesworthlabs/icl-common-infra/actions/release-notes@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        with:
+          version: ${{ steps.version.outputs.version }}
+          prerelease: ${{ steps.version.outputs.prerelease }}
+          output-file: ${{ runner.temp }}/notes.md
+
+      - name: Sign the tag
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          GPG_KEY: ${{ secrets.REPO_GPG_PRIVATE_KEY }}
+          GPG_PASS: ${{ secrets.REPO_GPG_PASSPHRASE }}
+        run: tools/ci/sign_release_tag.sh "$TAG"
+
+      - name: Create a token for the release bot
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Push the tag
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          git -c credential.helper='!gh auth git-credential' push origin "refs/tags/$TAG"
+          echo "$TAG is on $GITHUB_SHA. The Release workflow starts from it." >> "$GITHUB_STEP_SUMMARY"

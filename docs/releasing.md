@@ -4,7 +4,8 @@
 2. Assemble the changelog on `develop` with a pull request:
    `python3 <icl-common-infra>/scripts/changelog_tool.py assemble --version 1.2.0 --date YYYY-MM-DD`.
    This creates the `## [1.2.0]` section. Without it, the first job of the Release workflow fails for a final release. A pre-release (`v1.2.0-rc.1`) does not need this step. Its notes are the fragments in `changelog.d/`, which stay there for the final release. To print the notes of a release, use `changelog_tool.py notes --version 1.2.0 --allow-pending`.
-3. Tag the merge commit: `git tag -s v1.2.0 && git push origin v1.2.0`. The tag must point at a
+3. After the merge, run `gh workflow run tag-release.yml --ref develop -f tag=v1.2.0`. The workflow puts the tag on the
+   newest commit of `develop`. It signs the tag with the organisation's release key and pushes it. The tag must point at a
    commit on `develop` and must be semantic version form. A suffix such as `-rc.1` makes a pre-release.
    The version before the suffix must equal `VERSION` in `CMakeLists.txt` and `version` in `vcpkg.json`. If it does not, the Release workflow stops at its first job. Change them in the pull request that assembles the changelog.
 4. The Release workflow builds the Linux, macOS and Windows packages. The repository variable `SIGN_WINDOWS` controls the signing of the Windows binaries: `false`, `test` or `production`. The Linux package must start on Ubuntu 24.04 (glibc 2.39). The `check-glibc-floor` step fails the job when the package needs a newer glibc. One function from the newest runner can cause that. If a project needs a newer glibc, it passes `allowed` and gives the reason here. The macOS package is not signed or notarised. No workflow reads the variable `SIGN_MACOS`, and there is no notarisation job (checked 16 December 2026).
