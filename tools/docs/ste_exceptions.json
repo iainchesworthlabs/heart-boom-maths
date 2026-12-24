@@ -5,6 +5,26 @@
       "file": "docs/store/app-store.md",
       "phrase": "Kids Category",
       "reason": "Apple's name for the category of the App Store (App Review Guidelines 1.3)."
+    },
+    {
+      "file": "docs/DECISIONS.md",
+      "phrase": "WHO'S PLAYING",
+      "reason": "An old label, quoted in the table that maps each old label to the new one."
+    },
+    {
+      "file": "docs/DECISIONS.md",
+      "phrase": "ASK A GROWN-UP",
+      "reason": "An old label, quoted in the table that maps each old label to the new one."
+    },
+    {
+      "file": "docs/DECISIONS.md",
+      "phrase": "IT'S 19",
+      "reason": "An old label, quoted in the table that maps each old label to the new one."
+    },
+    {
+      "file": "docs/ios.md",
+      "phrase": "set to Don't Allow",
+      "reason": "The name of a Screen Time setting on iPhone and iPad."
     }
   ]
 }

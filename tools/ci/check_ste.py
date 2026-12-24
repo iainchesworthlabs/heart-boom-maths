@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Fail when the public copy breaks a rule of ASD-STE100 (Simplified Technical English) that a script can test.
+"""Fail when the public copy or a project document breaks a rule of ASD-STE100 (Simplified Technical English) that a script can test.
 
     python3 tools/ci/check_ste.py [--root DIR] [--files PAGE ...] [--counts]
     python3 tools/ci/check_ste.py --self-test
@@ -8,9 +8,14 @@
 Ported from tools/ci/check_ste.py of iainchesworthlabs/virtual-serial-studio. docs/writing-style.md is the writer's
 guide: what the rules are, how they apply here, and what a script cannot check.
 
-It reads the pages of PAGES, and in docs/store/app-store.md the blocks that go into App Store Connect: the fenced block
-after each `<!-- store-field: NAME -->` comment. The rest of that file is notes for the project and is not checked.
---files limits the run to the named pages of docs/. --counts prints the length of each store field.
+It reads two groups of text:
+
+  - The public copy: the pages of PAGES, and in docs/store/app-store.md the blocks that go into App Store Connect (the fenced
+    block after each `<!-- store-field: NAME -->` comment). All the rules apply.
+  - The project documents: each file that DOCUMENTS matches, with the notes of docs/store/app-store.md, but not NOT_CHECKED.
+    The rules of PUBLIC_ONLY do not apply, because they are about what the copy says and not about its English.
+
+--files limits the run to the named public pages of docs/. --counts prints the length of each store field.
 
 The check reads the text of a page the way a person does. It leaves out the front matter, comments, headings, code (fenced and inline,
 and an inline code span counts as one word) and the targets of links, and it reads the text inside HTML blocks and the alt text of
@@ -51,6 +56,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = ("index.md", "privacy.md", "support.md", "site/landing.md")
 STORE_PAGE = "store/app-store.md"
+DOCUMENTS = ("*.md", "docs/**/*.md", "changelog.d/*.md")
+NOT_CHECKED = {
+    "CHANGELOG.md": "changelog_tool.py assembles it from the fragments of changelog.d, which are checked",
+    "docs/writing-style.md": "it quotes the words that the rules forbid",
+}
 EXCEPTIONS = Path("tools/docs/ste_exceptions.json")
 
 SENTENCE_WORDS = 25
@@ -123,6 +133,8 @@ AVOID = {
     "designer": "the copy does not say who designed the game",
     "designed by": "the copy does not say who designed the game",
 }
+# The words that only the public copy cannot use. A project document can say "Kids Category" or name the designer's work.
+PUBLIC_ONLY = {"kid", "kids", "designer", "designed by", *_OVERCLAIMS}
 MODALS = ("would", "could", "might", "should", "shall", "may")
 BE = r"(?:is|are|was|were|be|been|being|am)"
 # Words that end in -ing and are not a verb form.
@@ -294,7 +306,7 @@ def blocks_of(text: str) -> list[Block]:
 
 
 def sentences_of(text: str) -> list[str]:
-    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])", text) if s.strip()]
+    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[]|i(?:OS|Phone|Pad|Cloud)\b)", text) if s.strip()]
 
 
 def words_in(sentence: str) -> int:
@@ -346,7 +358,7 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text.replace("’", "'")).lower()
 
 
-def word_problems(sentence: str) -> list[str]:
+def word_problems(sentence: str, public: bool = True) -> list[str]:
     found: list[str] = []
     for match in CONTRACTION.finditer(sentence):
         found.append(f"contraction {match.group(0)!r}; write the words out")
@@ -361,13 +373,17 @@ def word_problems(sentence: str) -> list[str]:
     for match in LATIN.finditer(sentence):
         found.append(f"{match.group(0)!r}; write it out (for example: 'for example', 'and so on', 'or', 'with', 'against')")
     for match in AVOID_WORD.finditer(sentence):
+        if not public and match.group(0).lower() in PUBLIC_ONLY:
+            continue
         found.append(f"{match.group(0)!r} is on the project's list; {AVOID[match.group(0).lower()]}")
     for match in PUNCTUATION.finditer(sentence):
         found.append(f"{match.group(0)!r}; write two sentences or a list")
     return found
 
 
-def check_prose(name: str, text: str, offset: int, exceptions: list[dict], used: set[int]) -> list[str]:
+def check_prose(
+    name: str, text: str, offset: int, exceptions: list[dict], used: set[int], public: bool = True
+) -> list[str]:
     """The writing rules over one page or one store field. `name` is the path, `offset` the lines before the text."""
     problems: list[str] = []
     for block in blocks_of(text):
@@ -390,7 +406,7 @@ def check_prose(name: str, text: str, offset: int, exceptions: list[dict], used:
                     if phrase in lowered:
                         lowered = lowered.replace(phrase, " " * len(phrase))
                         used.add(index)
-            for problem in word_problems(lowered):
+            for problem in word_problems(lowered, public):
                 problems.append(f"{where}: {problem}: {sentence[:90]}")
     return problems
 
@@ -417,6 +433,13 @@ def check_store(name: str, text: str, exceptions: list[dict], used: set[int]) ->
     return problems
 
 
+def documents(root: Path) -> list[str]:
+    """The project documents, as paths from the root. The public pages have their own, stricter check."""
+    public = {f"docs/{page}" for page in PAGES}
+    found = {path.relative_to(root).as_posix() for pattern in DOCUMENTS for path in root.glob(pattern)}
+    return sorted(found - public - set(NOT_CHECKED))
+
+
 def check(root: Path, only: list[str] | None = None) -> tuple[list[str], list[str]]:
     """(problems, exceptions that matched nothing)"""
     exceptions = load(root)["exceptions"]
@@ -429,6 +452,9 @@ def check(root: Path, only: list[str] | None = None) -> tuple[list[str], list[st
             problems.extend(check_store(name, text, exceptions, used))
         else:
             problems.extend(check_prose(name, text, 0, exceptions, used))
+    for name in [] if only else documents(root):
+        text = (root / name).read_text(encoding="utf-8")
+        problems.extend(check_prose(name, text, 0, exceptions, used, public=False))
     unused = [] if only else [f"{e['file']}: {e['phrase']!r}" for i, e in enumerate(exceptions) if i not in used]
     return problems, unused
 
@@ -480,7 +506,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"the exception for {entry} matches nothing: remove it, so the list stays what the pages need", file=sys.stderr)
     if problems or unused:
         return 1
-    print("The public copy keeps to the rules of docs/writing-style.md that a script can test.")
+    print("The public copy and the project documents keep to the rules of docs/writing-style.md that a script can test.")
     return 0
 
 
