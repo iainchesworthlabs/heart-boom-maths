@@ -178,7 +178,7 @@ TEST_CASE("The title screen shows the best score, the coins, PLAY, TOP 10 and th
     CHECK(s.text_of("bestScoreValue") == "1,640");
     CHECK(property_of(s.h.find("walletPill"), "value").toInt() == 61);
     CHECK(s.text_of("tagline") == "10 sums. 60 seconds. Beat the bomb!");
-    CHECK(s.text_of("titleCaption") == "Every game starts at level 1");
+    CHECK(s.text_of("titleCaption") == "Four worlds of sums to play");
     CHECK(s.text_of("titleLineOne") == "HEART BOOM");
     CHECK(s.text_of("titleLineTwo") == "MATHS");
 
@@ -334,7 +334,7 @@ TEST_CASE("With a saved run the title offers CONTINUE and NEW GAME and says what
     REQUIRE(s.visible("continueButton"));
     CHECK(property_of(s.h.find("continueButton"), "text").toString() == "CONTINUE");
     CHECK(property_of(s.h.find("playButton"), "text").toString() == "NEW GAME");
-    CHECK(s.text_of("titleCaption") == QStringLiteral("Saved game: level 1, time %1")
+    CHECK(s.text_of("titleCaption") == QStringLiteral("Saved game: Sums, level 1, time %1")
                                            .arg(time_text(saved.value(QStringLiteral("secondsLeft")).toInt())));
     // The two buttons share the row.
     CHECK(s.item("continueButton")->y() == s.item("playButton")->y());
@@ -354,6 +354,7 @@ TEST_CASE("With a saved run the title offers CONTINUE and NEW GAME and says what
     SECTION("NEW GAME starts level 1 and drops the saved run")
     {
         s.tap("playButton");
+        s.tap("startButton");
         CHECK(s.rig.controller.state() == State::Playing);
         CHECK(s.rig.controller.question_number() == 1);
         CHECK_FALSE(s.rig.controller.has_saved_run());
@@ -367,7 +368,7 @@ TEST_CASE("A CONTINUE that fails stays on the title with a calm line and no capt
     REQUIRE(s.rig.controller.has_saved_run());
     REQUIRE(s.visible("continueButton"));
     // The run is not one the core restores, so there is nothing true to say about it.
-    CHECK(s.text_of("titleCaption") == "Every game starts at level 1");
+    CHECK(s.text_of("titleCaption") == "Four worlds of sums to play");
 
     s.tap("continueButton");
 
@@ -383,6 +384,7 @@ TEST_CASE("A CONTINUE that fails stays on the title with a calm line and no capt
     CHECK(s.rig.controller.wallet() == 7);
 
     s.tap("playButton");
+    s.tap("startButton");
     CHECK(s.rig.controller.state() == State::Playing);
 }
 
@@ -1020,6 +1022,7 @@ TEST_CASE("The pause screen opens Settings and goes back to the pause screen", "
 {
     Screens s(PHONE);
     s.tap("playButton");
+    s.tap("startButton");
     REQUIRE(s.rig.controller.state() == State::Playing);
     s.rig.controller.pause();
     s.h.settle();
@@ -1048,6 +1051,7 @@ TEST_CASE("A change of the game's state closes any page", "[ui][nav]")
 {
     Screens s(PHONE);
     s.tap("playButton");
+    s.tap("startButton");
     s.rig.controller.pause();
     s.h.settle();
     s.tap("settingsButton");

@@ -20,7 +20,9 @@ import QtQuick.Layouts
 // The play screen stays up for a moment after the last answer of a level, or after the bomb, while AnswerFeedback holds the
 // look of that answer, and the next screen follows when the hold ends.
 //
-// Over any of those can sit a page: Settings, About, Top 10, PLAYERS, or the name screen of a player. They stack (About
+// PLAY and NEW GAME open the page that selects the world, the mode and the level, and its START button starts the game.
+//
+// Over any of those can sit a page: New game, Settings, About, Top 10, PLAYERS, or the name screen of a player. They stack (About
 // opens from Settings and goes back to it; the name screen opens from the PLAYERS screen and goes back to it), and any change of
 // the game's state clears them, so a page never outlives the game it was opened in. The pause screen opens Settings too.
 // The parental gate sits on top of everything while the controller has one open.
@@ -53,7 +55,8 @@ Item {
 
     signal streakStepped
 
-    // The pages opened over the screen, the last one on top: "settings", "about", "top10", "players" or "playerName".
+    // The pages opened over the screen, the last one on top: "newGame", "settings", "about", "top10", "players" or
+    // "playerName".
     property var pages: []
     // The player the "playerName" page is for, and whether the player has just been added.
     property string namingPlayer: ""
@@ -65,6 +68,10 @@ Item {
 
     function showSettings() {
         root.pages = ["settings"];
+    }
+
+    function showNewGame() {
+        root.pages = ["newGame"];
     }
 
     function showAbout() {
@@ -257,6 +264,7 @@ Item {
         TitleScreen {
             objectName: "titleScreen"
             game: root.game
+            onPlayRequested: root.showNewGame()
             onTop10Requested: root.showTop10()
             onSettingsRequested: root.showSettings()
             onPlayersRequested: root.showPlayers()
@@ -276,6 +284,8 @@ Item {
         onLoaded: root.focusItem(item)
         sourceComponent: {
             switch (root.page) {
+            case "newGame":
+                return newGamePage;
             case "settings":
                 return settingsPage;
             case "about":
@@ -289,6 +299,16 @@ Item {
             default:
                 return null;
             }
+        }
+    }
+
+    Component {
+        id: newGamePage
+
+        NewGameScreen {
+            objectName: "newGameScreen"
+            game: root.game
+            onBackClicked: root.back()
         }
     }
 
@@ -434,7 +454,7 @@ Item {
                 return root.game.hasSavedRun ? qsTr("NEW GAME") : qsTr("PLAY");
             }
             onBackRequested: root.back()
-            onPlayRequested: root.game.state === GameController.GameOver && root.overlay !== "title" ? root.game.playAgain() : root.game.startGame()
+            onPlayRequested: root.game.state === GameController.GameOver && root.overlay !== "title" ? root.game.playAgain() : root.showNewGame()
         }
     }
 }

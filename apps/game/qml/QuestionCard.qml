@@ -32,6 +32,8 @@ ComicCard {
         const words = {
             "+": qsTr("plus"),
             "-": qsTr("minus"),
+            "×": qsTr("times"),
+            "÷": qsTr("divided by"),
             "=": qsTr("equals"),
             "?": qsTr("what")
         };

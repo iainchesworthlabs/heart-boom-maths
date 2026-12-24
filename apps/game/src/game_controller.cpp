@@ -24,6 +24,8 @@ Q_LOGGING_CATEGORY(lc_game, "hbm.game")
 
 // The sign shown for taking away. One place, so the font's coverage can be checked and the glyph swapped.
 constexpr auto MINUS_SIGN = "-";
+constexpr auto TIMES_SIGN = "×";
+constexpr auto DIVIDE_SIGN = "÷";
 
 constexpr auto REQUIRED_LINK_PREFIX = "https://";
 
@@ -32,12 +34,34 @@ QString to_qstring(const std::string& text)
     return QString::fromStdString(text);
 }
 
+QString sign_of(Operator op)
+{
+    switch (op)
+    {
+    case Operator::ADD:
+        return QStringLiteral("+");
+    case Operator::SUBTRACT:
+        return QString::fromUtf8(MINUS_SIGN);
+    case Operator::MULTIPLY:
+        return QString::fromUtf8(TIMES_SIGN);
+    case Operator::DIVIDE:
+        return QString::fromUtf8(DIVIDE_SIGN);
+    }
+    return {};
+}
+
 QStringList parts_for(const Question& q)
 {
     QStringList parts;
     if (q.shape == QuestionShape::MISSING_ADDEND)
     {
-        parts << QString::number(q.terms[0]) << QStringLiteral("+") << QStringLiteral("?") << QStringLiteral("=")
+        parts << QString::number(q.terms[0]) << sign_of(q.operators[0]) << QStringLiteral("?") << QStringLiteral("=")
+              << QString::number(q.terms[1]);
+        return parts;
+    }
+    if (q.shape == QuestionShape::MISSING_FIRST)
+    {
+        parts << QStringLiteral("?") << sign_of(q.operators[0]) << QString::number(q.terms[0]) << QStringLiteral("=")
               << QString::number(q.terms[1]);
         return parts;
     }
@@ -45,8 +69,7 @@ QStringList parts_for(const Question& q)
     {
         if (i > 0)
         {
-            parts << (q.operators[static_cast<std::size_t>(i) - 1] == Operator::ADD ? QStringLiteral("+")
-                                                                                    : QString::fromUtf8(MINUS_SIGN));
+            parts << sign_of(q.operators[static_cast<std::size_t>(i) - 1]);
         }
         parts << QString::number(q.terms[static_cast<std::size_t>(i)]);
     }
@@ -68,6 +91,22 @@ bool same_question(const Question& a, const Question& b) noexcept
 {
     return a.shape == b.shape && a.term_count == b.term_count && a.terms == b.terms && a.operators == b.operators &&
            a.answer == b.answer && a.tiles == b.tiles && a.correct_tile == b.correct_tile;
+}
+
+heart_boom_maths::World core_world(GameController::World world) noexcept
+{
+    return static_cast<heart_boom_maths::World>(world);
+}
+
+/// The best score of a player in any world, for the title and the list of players.
+std::int64_t best_of(const Player& player) noexcept
+{
+    std::int64_t best = 0;
+    for (int i = 0; i < WORLD_COUNT; ++i)
+    {
+        best = std::max(best, progress_of(player, static_cast<heart_boom_maths::World>(i)).best);
+    }
+    return best;
 }
 
 /// A saved run is only ever written from the pause screen, so only a running or paused session is resumed. The core
@@ -161,7 +200,7 @@ GameController::~GameController()
 
 // ---- Commands ----------------------------------------------------------------------------------------------------
 
-void GameController::startGame(int level, Mode mode)
+void GameController::startGame(int level, Mode mode, World world)
 {
     HBM_ZONE("controller.start_game");
     const SessionState before = m_Session.view().state;
@@ -170,12 +209,12 @@ void GameController::startGame(int level, Mode mode)
         return;
     }
     const Player* player = current_player(m_Save);
-    if (level != 1 && (player == nullptr || !can_start_at(*player, level, *m_Tuning)))
+    if (level != 1 && (player == nullptr || !can_start_at(*player, level, *m_Tuning, core_world(world))))
     {
         qCWarning(lc_game) << "A game cannot start at level" << level;
         return;
     }
-    m_Session.start_game(level, static_cast<PlayMode>(mode));
+    m_Session.start_game(level, static_cast<PlayMode>(mode), core_world(world));
     arm_tile_guard();
     m_ScoreSubmitted = false;
     m_NameRank = 0;
@@ -202,7 +241,12 @@ void GameController::startGame(int level, Mode mode)
 void GameController::playAgain()
 {
     const SessionView& v = m_Session.view();
-    startGame(v.start_level, static_cast<Mode>(v.mode));
+    startGame(v.start_level, static_cast<Mode>(v.mode), static_cast<World>(v.world));
+}
+
+QString GameController::levelText(World world, int level) const
+{
+    return to_qstring(level_blurb(*m_Tuning, level, true, core_world(world)));
 }
 
 bool GameController::continueGame()
@@ -341,7 +385,7 @@ int GameController::saveName(const QString& typed)
     const std::string name =
         player->name.empty() ? trimmed_name(normalise_name(typed.toStdString(), *m_Tuning)) : player->name;
     const std::string player_id = player->id;
-    const auto rank = record_score(m_Save, player_id, name, m_FinalScore, *m_Tuning);
+    const auto rank = record_score(m_Save, player_id, name, m_FinalScore, *m_Tuning, m_Session.view().world);
     if (!rank.has_value())
     {
         return 0; // an empty name: the screen keeps SAVE disabled until there is one
@@ -705,9 +749,9 @@ void GameController::refresh_view()
     m_Before = old;
     m_Shown = v;
 
-    const bool level_changed = v.mode != old.mode || v.start_level != old.start_level || v.level != old.level ||
-                               v.endless != old.endless || v.questions_per_level != old.questions_per_level ||
-                               v.ticks_total != old.ticks_total ||
+    const bool level_changed = v.world != old.world || v.mode != old.mode || v.start_level != old.start_level ||
+                               v.level != old.level || v.endless != old.endless ||
+                               v.questions_per_level != old.questions_per_level || v.ticks_total != old.ticks_total ||
                                v.seconds_per_right_answer != old.seconds_per_right_answer ||
                                v.seconds_per_wrong_answer != old.seconds_per_wrong_answer;
 
@@ -843,11 +887,12 @@ void GameController::handle_event(const Event& event)
             {QStringLiteral("levelPoints"), m_LevelCountsKnown ? m_LevelAnswerPoints + event.points : 0},
             {QStringLiteral("levelCoins"), m_LevelCountsKnown ? m_LevelAnswerCoins + event.coins : 0},
             {QStringLiteral("complete"), m_LevelCountsKnown},
-            {QStringLiteral("nextUp"), to_qstring(next_up_text(*m_Tuning, event.level + 1, timed()))},
+            {QStringLiteral("nextUp"),
+             to_qstring(next_up_text(*m_Tuning, event.level + 1, timed(), m_Session.view().world))},
         };
         if (Player* player = current_player(m_Save); player != nullptr)
         {
-            record_level_cleared(*player, event.level, *m_Tuning);
+            record_level_cleared(*player, event.level, *m_Tuning, m_Session.view().world);
         }
         emit levelClearChanged();
         emit levelCleared();
@@ -913,21 +958,24 @@ void GameController::finish_game(const Event& event)
     // Rush has a best of its own and Calm has no score, so neither touches the best, the top 10 or the leaderboard of
     // the normal game.
     const PlayMode mode = m_Session.view().mode;
+    const auto world = m_Session.view().world;
+    const std::int64_t best_before = game_best();
+    m_Top10World = world;
     const bool ranked = mode == PlayMode::CLASSIC;
     m_NewBest = false;
     if (player != nullptr && mode == PlayMode::RUSH)
     {
-        m_NewBest = m_FinalScore > player->rush_best;
-        record_rush_best(*player, m_FinalScore);
+        m_NewBest = m_FinalScore > best_before;
+        record_rush_best(*player, m_FinalScore, world);
     }
     else if (player != nullptr && ranked)
     {
-        m_NewBest = m_FinalScore > 0 && m_FinalScore > player->best;
-        record_best(*player, m_FinalScore);
+        m_NewBest = m_FinalScore > 0 && m_FinalScore > best_before;
+        record_best(*player, m_FinalScore, world);
     }
 
     const std::optional<int> rank =
-        ranked ? rank_for_score(m_Save.shared.top10, m_FinalScore, *m_Tuning) : std::nullopt;
+        ranked ? rank_for_score(top10_of(m_Save.shared, world), m_FinalScore, *m_Tuning) : std::nullopt;
     m_NameRank = rank.value_or(0);
     m_HighlightRank = 0;
     int saved_rank = 0;
@@ -936,7 +984,8 @@ void GameController::finish_game(const Event& event)
         // A player with a name gets no name screen: the entry goes in under that name at once.
         const std::string name = player->name;
         const std::string player_id = player->id;
-        if (const auto placed = record_score(m_Save, player_id, name, m_FinalScore, *m_Tuning); placed.has_value())
+        if (const auto placed = record_score(m_Save, player_id, name, m_FinalScore, *m_Tuning, world);
+            placed.has_value())
         {
             saved_rank = *placed;
             m_NameRank = 0;
@@ -947,7 +996,8 @@ void GameController::finish_game(const Event& event)
     if (!m_ScoreSubmitted)
     {
         m_ScoreSubmitted = true;
-        if (ranked)
+        // The leaderboard is for the normal game of Sums.
+        if (ranked && world == heart_boom_maths::World::SUMS)
         {
             m_Services.scores->submit(m_FinalScore);
         }
@@ -1269,7 +1319,7 @@ void GameController::sync_with_cloud_now()
     m_CloudSyncing = true;
     // What this device earned since it last saved goes into the player first, so the merge sees it.
     record_session_in_save();
-    const std::vector<ScoreEntry> top10_before = m_Save.shared.top10;
+    const std::vector<ScoreEntry> top10_before = top10_of(m_Save.shared, m_Session.view().world);
     const CloudSyncResult result = sync_with_cloud(
         *m_Cloud, m_Save, [this](const SharedData& merged) { return new_player_id(merged, m_IdSource()); }, *m_Tuning);
     m_CloudSyncing = false;
@@ -1298,7 +1348,7 @@ void GameController::sync_with_cloud_now()
     take_current_player_into_session();
     save_now();
     announce_wallet();
-    if (m_HighlightRank != 0 && m_Save.shared.top10 != top10_before)
+    if (m_HighlightRank != 0 && top10_of(m_Save.shared, m_Session.view().world) != top10_before)
     {
         m_HighlightRank = 0; // the entry it marked may have moved
     }
@@ -1395,6 +1445,11 @@ GameController::State GameController::state() const
 GameController::Mode GameController::mode() const
 {
     return static_cast<Mode>(m_Session.view().mode);
+}
+
+GameController::World GameController::world() const
+{
+    return static_cast<World>(m_Session.view().world);
 }
 
 bool GameController::timed() const
@@ -1550,10 +1605,21 @@ int GameController::win_bonus() const
     return m_WinBonus;
 }
 
-int GameController::highest_cleared() const noexcept
+QVariantList GameController::worlds() const
 {
+    QVariantList list;
     const Player* player = current_player(m_Save);
-    return player != nullptr ? static_cast<int>(player->cleared) : 0;
+    for (int i = 0; i < WORLD_COUNT; ++i)
+    {
+        const WorldProgress reached =
+            player != nullptr ? progress_of(*player, static_cast<heart_boom_maths::World>(i)) : WorldProgress{};
+        list.append(QVariantMap{
+            {QStringLiteral("highestCleared"), static_cast<int>(reached.cleared)},
+            {QStringLiteral("best"), static_cast<qlonglong>(reached.best)},
+            {QStringLiteral("rushBest"), static_cast<qlonglong>(reached.rush_best)},
+        });
+    }
+    return list;
 }
 
 int GameController::skipped_level_points() const noexcept
@@ -1620,7 +1686,7 @@ QVariantList GameController::top10() const
 {
     QVariantList list;
     int rank = 1;
-    for (const ScoreEntry& entry : m_Save.shared.top10)
+    for (const ScoreEntry& entry : top10_of(m_Save.shared, m_Top10World))
     {
         list.append(QVariantMap{
             {QStringLiteral("rank"), rank},
@@ -1635,18 +1701,37 @@ QVariantList GameController::top10() const
 qint64 GameController::best_score() const noexcept
 {
     const Player* player = current_player(m_Save);
-    return player != nullptr ? player->best : 0;
+    return player != nullptr ? best_of(*player) : 0;
 }
 
-qint64 GameController::rush_best() const noexcept
+qint64 GameController::game_best() const noexcept
 {
     const Player* player = current_player(m_Save);
-    return player != nullptr ? player->rush_best : 0;
+    if (player == nullptr)
+    {
+        return 0;
+    }
+    const WorldProgress reached = progress_of(*player, m_Session.view().world);
+    return m_Session.view().mode == PlayMode::RUSH ? reached.rush_best : reached.best;
+}
+
+GameController::World GameController::top10_world() const noexcept
+{
+    return static_cast<World>(m_Top10World);
+}
+
+void GameController::set_top10_world(World world)
+{
+    if (m_Top10World != core_world(world))
+    {
+        m_Top10World = core_world(world);
+        emit topScoresChanged();
+    }
 }
 
 int GameController::highlight_rank() const
 {
-    return m_HighlightRank;
+    return m_Top10World == m_Session.view().world ? m_HighlightRank : 0;
 }
 
 bool GameController::has_saved_run() const noexcept
@@ -1672,6 +1757,7 @@ QVariantMap GameController::saved_run() const
         {QStringLiteral("level"), v.level},
         {QStringLiteral("secondsLeft"), v.seconds_left},
         {QStringLiteral("mode"), QVariant::fromValue(static_cast<Mode>(v.mode))},
+        {QStringLiteral("world"), QVariant::fromValue(static_cast<World>(v.world))},
     };
 }
 
@@ -1695,7 +1781,7 @@ QVariantList GameController::players() const
             {QStringLiteral("name"), to_qstring(player.name)},
             {QStringLiteral("displayName"), named ? to_qstring(player.name) : QStringLiteral("PLAYER %1").arg(place)},
             {QStringLiteral("named"), named},
-            {QStringLiteral("best"), static_cast<qlonglong>(player.best)},
+            {QStringLiteral("best"), static_cast<qlonglong>(best_of(player))},
             {QStringLiteral("coins"), static_cast<qlonglong>(coins)},
             {QStringLiteral("current"), is_current},
         });
@@ -1743,6 +1829,11 @@ QString GameController::gate_player_name() const
 int GameController::first_level_questions() const
 {
     return m_Tuning->questions_per_level;
+}
+
+int GameController::rush_seconds() const noexcept
+{
+    return m_Tuning->rush_seconds;
 }
 
 int GameController::first_level_seconds() const
