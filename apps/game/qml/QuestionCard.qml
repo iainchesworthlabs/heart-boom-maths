@@ -28,15 +28,7 @@ ComicCard {
     readonly property bool multiLine: parts.length > 5
     readonly property real activeFontSize: multiLine ? multiLineFontSize : fontSize
     readonly property var rows: multiLine ? [parts.slice(0, parts.length - 2), parts.slice(parts.length - 2)] : [parts]
-    readonly property string spoken: {
-        const words = {
-            "+": qsTr("plus"),
-            "-": qsTr("minus"),
-            "=": qsTr("equals"),
-            "?": qsTr("what")
-        };
-        return parts.map(part => words[part] !== undefined ? words[part] : part).join(" ");
-    }
+    readonly property string spoken: Theme.spokenSum(parts)
 
     Accessible.role: Accessible.StaticText
     Accessible.name: root.spoken

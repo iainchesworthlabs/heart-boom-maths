@@ -116,7 +116,7 @@ function(hbm_generate_tuning_header json_file out_file)
 
     foreach(key IN ITEMS
             streak_bonus_coin_every time_bonus_points_per_second perfect_level_bonus_points perfect_level_coins
-            win_bonus_coins skipped_level_points hint_cost_coins hint_tiles_removed top10_size max_players
+            win_bonus_coins skipped_level_points rush_seconds hint_cost_coins hint_tiles_removed top10_size max_players
             name_max_length operand_minimum)
         hbm_json_int(value "${json}" ${key})
         string(APPEND body "    .${key} = ${value},\n")
@@ -147,6 +147,37 @@ function(hbm_generate_tuning_header json_file out_file)
         string(APPEND endless "        .${key} = ${value},\n")
     endforeach()
     string(APPEND body "    .endless = {\n${endless}    },\n")
+
+    hbm_json_length(level_count "${json}" number_bonds_levels)
+    set(bonds "")
+    math(EXPR last "${level_count} - 1")
+    foreach(i RANGE ${last})
+        hbm_json_int(smallest "${json}" number_bonds_levels ${i} smallest_total)
+        hbm_json_int(largest "${json}" number_bonds_levels ${i} largest_total)
+        hbm_json_int(step "${json}" number_bonds_levels ${i} part_step)
+        string(APPEND bonds "        {${smallest}, ${largest}, ${step}},\n")
+    endforeach()
+    string(APPEND body "    .number_bonds_levels = {{\n${bonds}    }},\n")
+
+    hbm_json_int(value "${json}" largest_factor)
+    string(APPEND body "    .largest_factor = ${value},\n")
+
+    # The tables of a level become one integer with bit n set for the table of n.
+    hbm_json_length(level_count "${json}" tables_levels)
+    set(tables_text "")
+    math(EXPR last "${level_count} - 1")
+    foreach(i RANGE ${last})
+        hbm_json_length(table_count "${json}" tables_levels ${i} tables)
+        math(EXPR last_table "${table_count} - 1")
+        set(mask 0)
+        foreach(j RANGE ${last_table})
+            hbm_json_int(table "${json}" tables_levels ${i} tables ${j})
+            math(EXPR mask "${mask} | (1 << ${table})")
+        endforeach()
+        hbm_json_bool(missing "${json}" tables_levels ${i} missing_number)
+        string(APPEND tables_text "        {${mask}, ${missing}},\n")
+    endforeach()
+    string(APPEND body "    .tables_levels = {{\n${tables_text}    }},\n")
 
     # string(CONCAT) and not a list: the text is full of semicolons, which a list would split.
     string(CONCAT content_text

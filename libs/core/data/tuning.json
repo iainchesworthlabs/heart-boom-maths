@@ -27,6 +27,7 @@
   "perfect_level_coins": 5,
   "win_bonus_coins": 1000,
   "skipped_level_points": 300,
+  "rush_seconds": 60,
   "hint_cost_coins": 2,
   "hint_tiles_removed": 2,
   "top10_size": 10,
@@ -133,5 +134,184 @@
     "multi_term_percent_span_k": 7,
     "wrong_answer_seconds": 3,
     "alert_seconds": 10
-  }
+  },
+  "number_bonds_levels": [
+    {
+      "level": 1,
+      "smallest_total": 5,
+      "largest_total": 6,
+      "part_step": 1
+    },
+    {
+      "level": 2,
+      "smallest_total": 7,
+      "largest_total": 8,
+      "part_step": 1
+    },
+    {
+      "level": 3,
+      "smallest_total": 9,
+      "largest_total": 9,
+      "part_step": 1
+    },
+    {
+      "level": 4,
+      "smallest_total": 10,
+      "largest_total": 10,
+      "part_step": 1
+    },
+    {
+      "level": 5,
+      "smallest_total": 11,
+      "largest_total": 15,
+      "part_step": 1
+    },
+    {
+      "level": 6,
+      "smallest_total": 16,
+      "largest_total": 19,
+      "part_step": 1
+    },
+    {
+      "level": 7,
+      "smallest_total": 20,
+      "largest_total": 20,
+      "part_step": 1
+    },
+    {
+      "level": 8,
+      "smallest_total": 100,
+      "largest_total": 100,
+      "part_step": 5
+    },
+    {
+      "level": 9,
+      "smallest_total": 50,
+      "largest_total": 50,
+      "part_step": 1
+    },
+    {
+      "level": 10,
+      "smallest_total": 100,
+      "largest_total": 100,
+      "part_step": 1
+    },
+    {
+      "level": 11,
+      "smallest_total": 200,
+      "largest_total": 200,
+      "part_step": 1
+    },
+    {
+      "level": 12,
+      "smallest_total": 1000,
+      "largest_total": 1000,
+      "part_step": 10
+    }
+  ],
+  "largest_factor": 12,
+  "tables_levels": [
+    {
+      "level": 1,
+      "tables": [
+        2
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 2,
+      "tables": [
+        10
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 3,
+      "tables": [
+        5
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 4,
+      "tables": [
+        2,
+        5,
+        10
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 5,
+      "tables": [
+        3
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 6,
+      "tables": [
+        4
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 7,
+      "tables": [
+        2,
+        3,
+        4,
+        5,
+        10
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 8,
+      "tables": [
+        6
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 9,
+      "tables": [
+        9
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 10,
+      "tables": [
+        7,
+        8
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 11,
+      "tables": [
+        11,
+        12
+      ],
+      "missing_number": false
+    },
+    {
+      "level": 12,
+      "tables": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "missing_number": true
+    }
+  ]
 }

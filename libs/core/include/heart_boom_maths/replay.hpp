@@ -39,12 +39,18 @@ enum class ReplayAction
 [[nodiscard]] std::string_view replay_action_name(ReplayAction action) noexcept;
 [[nodiscard]] std::optional<ReplayAction> replay_action_from_name(std::string_view name) noexcept;
 
+/// The name a replay file uses for a mode: "classic", "calm" or "rush".
+[[nodiscard]] std::string_view play_mode_name(PlayMode mode) noexcept;
+[[nodiscard]] std::optional<PlayMode> play_mode_from_name(std::string_view name) noexcept;
+
 struct ReplayCommand
 {
     int tick = 0; // tick() calls made before this command; never decreases from one command to the next
     ReplayAction action = ReplayAction::START_GAME;
-    int tile = -1; // ANSWER only
-    int level = 1; // START_GAME only: the start level
+    int tile = -1;                     // ANSWER only
+    int level = 1;                     // START_GAME only: the start level
+    PlayMode mode = PlayMode::CLASSIC; // START_GAME only
+    World world = World::SUMS;         // START_GAME only
 
     friend bool operator==(const ReplayCommand&, const ReplayCommand&) = default;
 };

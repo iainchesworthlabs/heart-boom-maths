@@ -40,5 +40,5 @@
     { "tick": 1476, "do": "answer", "tile": 0 },
     { "tick": 1541, "do": "answer", "tile": 0 }
   ],
-  "expect": { "events_hash": "67687c87066601c5", "final_hash": "5af209405b0ee35d", "score": 1580 }
+  "expect": { "events_hash": "67687c87066601c5", "final_hash": "9ba81cc9bef48852", "score": 1580 }
 }

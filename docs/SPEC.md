@@ -6,7 +6,7 @@ All timing and reward values are playtest defaults. They live in one `Tuning` st
 
 ## What the game is
 
-A mental-arithmetic game for ages 5 to 12. Each question is an addition or subtraction sum with four answer tiles. The player answers 10 questions per level against a bomb timer. The bomb is a heart, and at zero it pops into a star burst. The rules come from the game's designer unless the PRD marks them as a proposal.
+A mental-arithmetic game for ages 5 to 12. Each question is a sum with four answer tiles. The game has four worlds: Sums (add and subtract), Number Bonds, Times Tables and Sharing (see Worlds). The player answers 10 questions per level against a bomb timer. The bomb is a heart, and at zero it pops into a star burst. The rules come from the game's designer unless the PRD marks them as a proposal.
 
 v1 is tap only. The core accepts an answer as a tile index, so Say and Write modes can be added later without a rule change.
 
@@ -31,6 +31,25 @@ Decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 8) and moved into 1
 - A game can start at level 1 or at any level from 1 to 12 that the player completed before. Each player has their own completed levels.
 - Each skipped level earns 300 points. The game pays them when the start level is complete, so a game that starts high and stops at once scores nothing.
 - The start level belongs to the game, so a saved run keeps it.
+- PLAY AGAIN starts the same mode at the same start level.
+
+### Calm and Rush
+
+Calm was decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 11). The owner accepted the Rush rules on 24 Dec 2026. The questions, the hints and the coins of an answer are the same in every mode. The mode belongs to the game, so a saved run keeps it.
+
+| | Calm | Rush |
+|---|---|---|
+| Timer | None. No alert and no bomb | One fuse of 60 s, with the same alert |
+| Correct answer | 1 coin, no points | Points and coins as normal, no added time |
+| Wrong answer | No time lost | −3 s as normal |
+| Levels | 10 questions each, from the start level, with endless after level 12 | Stays at the start level. Questions continue until the bomb |
+| Bonuses | Perfect-level coins only | None |
+| Win | Pays no 1,000 coins and leaves the win bonus still to be won | None |
+| Score | None | The player's own best Rush score. No top 10 and no leaderboard |
+
+- A level that is completed in Calm counts as completed for the start level.
+- Calm has no multiplier. It ends only with QUIT or FINISH.
+- In Rush, no question repeats within a set of 10 questions.
 
 ## Levels 1 to 12
 
@@ -50,6 +69,35 @@ Difficulty moves on three dials: number size, operation mix and question shape. 
 | 10 | a + b + c − d | Mixed | 100 |
 | 11 | a ± b | Mixed | 500 |
 | 12 | a ± b | Mixed | 1,000 |
+
+## Worlds
+
+Worlds were decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 10). The owner accepted the table below on 24 Dec 2026. All four worlds are open from the start and share the player's coins. The table above is the world Sums. The other three have 12 levels too, with the same timer, points and coins.
+
+| Level | Number Bonds: make | Times Tables and Sharing: tables |
+|---|---|---|
+| 1 | 5 and 6 | 2 |
+| 2 | 7 and 8 | 10 |
+| 3 | 9 | 5 |
+| 4 | 10 | 2, 5 and 10 |
+| 5 | 11 to 15 | 3 |
+| 6 | 16 to 19 | 4 |
+| 7 | 20 | 2, 3, 4, 5 and 10 |
+| 8 | 100, in 5s | 6 |
+| 9 | 50 | 9 |
+| 10 | 100 | 7 and 8 |
+| 11 | 200 | 11 and 12 |
+| 12 | 1,000, in 10s | All from 2 to 12, with the missing number |
+
+- Number Bonds asks for the missing part of a total, first or second: `a + ? = c` and `? + b = c`. Both parts are 1 or more. "In 5s" means that both parts, and every tile, are multiples of 5.
+- Times Tables asks `a × b`, both ways round. One of the two is a table of the level, and each number is from 1 to 12. Level 12 asks `a × ? = c`.
+- Sharing asks `c ÷ b`, where b is a table of the level and the answer is from 1 to 12. Level 12 asks `c ÷ ? = a`.
+- Wrong tiles are near misses as in Sums. For a product they are also one row or one column away (for 6 × 7: 36, 48, 35 and 49).
+- Endless in these worlds asks the questions of level 12, with the endless timer.
+- A cleared level, a best score, a best Rush score and a top 10 belong to one world. The best score on the title and in the list of players is the best of all worlds.
+- The 1,000 coins and Game Center belong to a normal game of Sums.
+
+PLAY and NEW GAME open a page to select the world, the mode and the start level. It opens on the choice of the last game.
 
 ## Endless mode
 
@@ -114,7 +162,7 @@ A hint costs 2 coins and removes two of the three wrong tiles, leaving the right
 
 ## Leaderboard
 
-The device keeps a top 10 of final scores. A final score is the total for one game, from level 1 until the game ends, including endless levels.
+The device keeps a top 10 of final scores for each world. A final score is the total for one game, from its start level until the game ends, including endless levels.
 
 - Best score is the top entry. It shows on the title screen and the game-over card, where a new best reads NEW BEST!
 - A score qualifies if the list has fewer than 10 entries or the score beats the 10th. A score of 0 never qualifies. On equal scores the older entry ranks first.
@@ -154,8 +202,9 @@ Decided on 15 Nov 2026. Sync uses the iCloud key-value store of the Apple Accoun
 | Coins | Each device counts what was earned and what was spent on it. The merge keeps the larger count for each device. The wallet is earned less spent, never below 0 |
 | Win-bonus mark | Set if either has it |
 | Best score | The larger |
+| Best Rush score | The larger |
 | Highest cleared level | The larger |
-| Top 10 | Both lists together without duplicates, best ten kept |
+| Top 10 of each world | Both lists together without duplicates, best ten kept |
 
 The merge reads no clock. Merging in either order gives the same result, and merging the same data again changes nothing.
 
@@ -168,6 +217,15 @@ The merge reads no clock. Merging in either order gives the same result, and mer
 | FINISH on the win screen | Same as QUIT (board CP8). |
 | ENDLESS MODE on the win screen | Continues into level 13. |
 
+## Look again
+
+When a sum was missed, the level-clear card and the game-over card have a LOOK AGAIN button. It opens a page with the last three missed sums of the level (in Rush, of the game), each with its answer and a picture:
+
+- Add and subtract: two bars of the same length. The upper bar shows the numbers that are added. The lower bar shows the total, or what is left beside what is taken away. The part that is taken away has a dashed outline. A total of 20 or less has a mark for each one.
+- Times and divide: rows of dots. 3 × 4 is 3 rows of 4, and 12 ÷ 3 is 12 dots in 3 rows.
+
+No timer runs on the page, and it changes no points, coins or rules. A game that was continued shows only the sums missed after CONTINUE. The win screen has no button: its board stays as drawn.
+
 ## Interruptions and the saved run
 
 The same rules apply on every platform.
@@ -175,6 +233,7 @@ The same rules apply on every platform.
 - When the app loses focus or goes to the background, it pauses at once and the bomb timer stops. A screen-time limit, a lock screen, a call, an app switch and a desktop window losing focus all count. In a browser, a hidden tab counts.
 - A pause writes the wallet, the settings, the top 10 and the current run. The run has the level, points, run and step, ticks left, and the current question and tile order. It also has the questions already asked in this level, the hint flag and the state of the random generator.
 - On return the game shows the pause screen with RESUME and QUIT. The clock stays stopped until RESUME.
+- When the app leaves the foreground on the level-clear card or the win screen, it writes the run too. CONTINUE then opens that card. The card shows the level, the correct answers, the score and the wallet, and leaves out the time bonus. The win bonus is not paid again.
 - The title screen shows CONTINUE beside NEW GAME when a run is saved. A saved run resumes once, and is deleted as soon as it loads.
 - The game does not read, detect or try to extend system limits. It has no ask-for-more-time button.
 

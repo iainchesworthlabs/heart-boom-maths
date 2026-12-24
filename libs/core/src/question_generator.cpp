@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <numeric>
 #include <span>
 #include <utility>
 #include <vector>
@@ -33,7 +34,7 @@ constexpr int MAX_TERM = (1 << KEY_TERM_BITS) - 1;
 constexpr int KEY_OPERATOR_SHIFT = 4 * KEY_TERM_BITS;
 constexpr int KEY_SHAPE_SHIFT = KEY_OPERATOR_SHIFT + 3;
 
-constexpr int SNAPSHOT_HEADER_SIZE = 3; // level, mode, count
+constexpr int SNAPSHOT_HEADER_SIZE = 4; // level, mode, count, world
 
 constexpr std::array<QuestionKind, 6> ALL_KINDS{QuestionKind::ADD2, QuestionKind::SUB2,     QuestionKind::MISSING,
                                                 QuestionKind::ADD3, QuestionKind::ADD_SUB3, QuestionKind::ADD_ADD_SUB4};
@@ -112,6 +113,8 @@ void set_kinds(LevelInfo& info, QuestionShape shape, Operations operations)
         info.kinds = {QuestionKind::ADD_ADD_SUB4, QuestionKind::ADD_ADD_SUB4};
         info.kind_count = 1;
         break;
+    case QuestionShape::MISSING_FIRST:
+        break; // Number Bonds only, which is not dealt by kind
     }
 }
 
@@ -540,16 +543,25 @@ void split_three(int total, int minimum, std::int64_t index, std::array<int, 3>&
     return value - tens * 10 - units + units * 10 + tens;
 }
 
-// A side of the answer: the near misses that lie on it, at most four (the three offsets and the digit swap).
+// What the wrong tiles of a question may be: multiples of `stride` from 0 to `largest`. `neighbours` are two more
+// offsets that make a near miss, 0 for none: for 6 × 7 the products one row and one column away.
+struct TileRule
+{
+    int largest;
+    int stride = 1;
+    std::array<int, 2> neighbours{};
+};
+
+// A side of the answer: the near misses that lie on it, at most six (the five offsets and the digit swap).
 struct NearMisses
 {
-    std::array<int, 4> values{};
+    std::array<int, 6> values{};
     int count = 0;
 };
 
 // Chooses `need` wrong tiles on one side of the answer and writes them to `out`. Near misses come first, picked at
 // random when there are more than needed; a side with too few is topped up with the nearest unused numbers, which are
-// at distance 1, 2, 3 and so on. `step` is -1 for the side below the answer and 1 for the side above it.
+// at distance 1, 2, 3 and so on. `step` is the stride of the tiles, negative for the side below the answer.
 void deal_side(NearMisses& near, int need, int answer, int step, int largest, Rng& rng, std::span<int> out)
 {
     if (near.count > need)
@@ -586,13 +598,13 @@ void deal_side(NearMisses& near, int need, int answer, int step, int largest, Rn
 // the answer is chosen, with equal chance among the counts the range allows, so the answer is as likely to be the
 // smallest or the largest tile as a middle one. Choosing three near misses at random instead would, on small numbers,
 // nearly always give a mix of -2, -1, +1 and +2, and the answer would almost always be one of the two middle tiles.
-void deal_tiles(Question& q, const LevelInfo& info, Rng& rng)
+void deal_tiles(Question& q, const TileRule& rule, Rng& rng)
 {
     NearMisses below;
     NearMisses above;
     const auto offer = [&](int value)
     {
-        if (value < 0 || value > info.largest || value == q.answer)
+        if (value < 0 || value > rule.largest || value == q.answer)
         {
             return;
         }
@@ -603,20 +615,27 @@ void deal_tiles(Question& q, const LevelInfo& info, Rng& rng)
             side.values[static_cast<std::size_t>(side.count++)] = value;
         }
     };
-    offer(q.answer + 1);
-    offer(q.answer - 1);
-    offer(q.answer + 2);
-    offer(q.answer - 2);
-    offer(q.answer + 10);
-    offer(q.answer - 10);
-    offer(swap_last_two_digits(q.answer));
+    for (const int distance : {1, 2, 10})
+    {
+        offer(q.answer + distance * rule.stride);
+        offer(q.answer - distance * rule.stride);
+    }
+    for (const int offset : rule.neighbours)
+    {
+        offer(q.answer + offset);
+        offer(q.answer - offset);
+    }
+    if (rule.stride == 1)
+    {
+        offer(swap_last_two_digits(q.answer));
+    }
 
     // A count of wrong tiles below is allowed when that many numbers exist below the answer and the rest exist above.
     std::array<int, 4> allowed{};
     int allowed_count = 0;
     for (int count_below = 0; count_below <= 3; ++count_below)
     {
-        if (count_below <= q.answer && 3 - count_below <= info.largest - q.answer)
+        if (count_below <= q.answer / rule.stride && 3 - count_below <= (rule.largest - q.answer) / rule.stride)
         {
             allowed[static_cast<std::size_t>(allowed_count++)] = count_below;
         }
@@ -626,14 +645,36 @@ void deal_tiles(Question& q, const LevelInfo& info, Rng& rng)
 
     std::array<int, 3> wrong{};
     const std::span<int> wrong_span(wrong);
-    deal_side(below, count_below, q.answer, -1, info.largest, rng,
+    deal_side(below, count_below, q.answer, -rule.stride, rule.largest, rng,
               wrong_span.first(static_cast<std::size_t>(count_below)));
-    deal_side(above, 3 - count_below, q.answer, 1, info.largest, rng,
+    deal_side(above, 3 - count_below, q.answer, rule.stride, rule.largest, rng,
               wrong_span.subspan(static_cast<std::size_t>(count_below)));
 
     q.tiles = {q.answer, wrong[0], wrong[1], wrong[2]};
     rng.shuffle(std::span<int>(q.tiles));
     q.correct_tile = static_cast<int>(std::ranges::find(q.tiles, q.answer) - q.tiles.begin());
+}
+
+// The range of the tiles of a question of the listed worlds. A part of a total is never more than the total. A product
+// or a share may be passed by a wrong tile, or the largest answer of a level would always be the largest tile.
+[[nodiscard]] TileRule world_tile_rule(const Tuning& tuning, World world, int level, const Question& q)
+{
+    if (world == World::NUMBER_BONDS)
+    {
+        const auto row = static_cast<std::size_t>(std::clamp(level, 1, tuning.campaign_levels)) - 1;
+        return {.largest = q.terms[1], .stride = tuning.number_bonds_levels[row].part_step};
+    }
+    if (q.shape == QuestionShape::TWO_TERM && q.operators[0] == Operator::MULTIPLY)
+    {
+        return {.largest = tuning.largest_factor * (tuning.largest_factor + 1), .neighbours = {q.terms[0], q.terms[1]}};
+    }
+    return {.largest = 2 * tuning.largest_factor};
+}
+
+[[nodiscard]] bool all_different(std::vector<std::int64_t> keys)
+{
+    std::ranges::sort(keys);
+    return std::ranges::adjacent_find(keys) == keys.end();
 }
 
 } // namespace
@@ -715,18 +756,107 @@ std::vector<Question> list_question_kind(QuestionKind kind, int minimum, int lar
 
 QuestionGenerator::QuestionGenerator(const Tuning& tuning) : m_Tuning(&tuning) {}
 
-int QuestionGenerator::possible_question_count(int level, int cap) const
+std::vector<Question> list_world_level(const Tuning& tuning, World world, int level)
 {
+    const auto row = static_cast<std::size_t>(std::clamp(level, 1, tuning.campaign_levels)) - 1;
+    std::vector<Question> out;
+    const auto add = [&out](QuestionShape shape, Operator op, int first, int second, int answer)
+    {
+        Question q;
+        q.shape = shape;
+        q.terms = {first, second, 0, 0};
+        q.operators = {op, Operator::ADD, Operator::ADD};
+        q.answer = answer;
+        out.push_back(q);
+    };
+    const TableLevel& tables = tuning.tables_levels[row];
+    switch (world)
+    {
+    case World::SUMS:
+        break;
+    case World::NUMBER_BONDS:
+    {
+        const BondLevel& bond = tuning.number_bonds_levels[row];
+        for (int total = bond.smallest_total; total <= bond.largest_total; ++total)
+        {
+            for (int part = bond.part_step; part < total; part += bond.part_step)
+            {
+                add(QuestionShape::MISSING_ADDEND, Operator::ADD, part, total, total - part);
+                add(QuestionShape::MISSING_FIRST, Operator::ADD, part, total, total - part);
+            }
+        }
+        break;
+    }
+    case World::TIMES_TABLES:
+        // Both ways round, 3 × 7 and 7 × 3, as long as one of the two is a table of the level.
+        for (int a = 1; a <= tuning.largest_factor; ++a)
+        {
+            for (int b = 1; b <= tuning.largest_factor; ++b)
+            {
+                if (!tables.has(a) && !tables.has(b))
+                {
+                    continue;
+                }
+                if (tables.missing_number)
+                {
+                    add(QuestionShape::MISSING_ADDEND, Operator::MULTIPLY, a, a * b, b);
+                }
+                else
+                {
+                    add(QuestionShape::TWO_TERM, Operator::MULTIPLY, a, b, a * b);
+                }
+            }
+        }
+        break;
+    case World::SHARING:
+        for (int divisor = 1; divisor <= tuning.largest_factor; ++divisor)
+        {
+            for (int share = 1; tables.has(divisor) && share <= tuning.largest_factor; ++share)
+            {
+                if (tables.missing_number)
+                {
+                    add(QuestionShape::MISSING_ADDEND, Operator::DIVIDE, divisor * share, share, divisor);
+                }
+                else
+                {
+                    add(QuestionShape::TWO_TERM, Operator::DIVIDE, divisor * share, divisor, share);
+                }
+            }
+        }
+        break;
+    }
+    return out;
+}
+
+int QuestionGenerator::possible_question_count(int level, int cap, World world) const
+{
+    if (world != World::SUMS)
+    {
+        const auto count = static_cast<int>(list_world_level(*m_Tuning, world, level).size());
+        return std::min(count, std::max(cap, 0));
+    }
     const LevelInfo info = make_level_info(*m_Tuning, level);
     return static_cast<int>(list_questions(info, static_cast<std::size_t>(std::max(cap, 0))).size());
 }
 
-void QuestionGenerator::begin_level(int level, Rng& rng)
+void QuestionGenerator::begin_level(int level, Rng& rng, World world)
 {
     HBM_ZONE("generator.begin_level");
     m_Level = std::max(level, 1);
+    m_World = world;
     m_Keys.clear();
     m_DeckPos = 0;
+
+    if (world != World::SUMS)
+    {
+        m_Mode = Mode::DECK;
+        m_Keys.resize(list_world_level(*m_Tuning, world, m_Level).size());
+        std::iota(m_Keys.begin(), m_Keys.end(), std::int64_t{0});
+        rng.shuffle(std::span<std::int64_t>(m_Keys));
+        // The rest of a large level is never dealt, and a saved run carries what is kept.
+        m_Keys.resize(std::min(m_Keys.size(), static_cast<std::size_t>(LIST_ALL_LIMIT)));
+        return;
+    }
 
     const LevelInfo info = make_level_info(*m_Tuning, m_Level);
     const std::vector<Question> all = list_questions(info, LIST_ALL_LIMIT + 1);
@@ -749,7 +879,18 @@ Question QuestionGenerator::next(Rng& rng)
     HBM_ZONE("generator.next");
     if (m_Mode == Mode::NOT_STARTED)
     {
-        begin_level(m_Level, rng);
+        begin_level(m_Level, rng, m_World);
+    }
+    if (m_World != World::SUMS)
+    {
+        if (m_DeckPos >= m_Keys.size())
+        {
+            begin_level(m_Level, rng, m_World);
+        }
+        const std::vector<Question> all = list_world_level(*m_Tuning, m_World, m_Level);
+        Question dealt = all[static_cast<std::size_t>(m_Keys[m_DeckPos++])];
+        deal_tiles(dealt, world_tile_rule(*m_Tuning, m_World, m_Level, dealt), rng);
+        return dealt;
     }
     const LevelInfo info = make_level_info(*m_Tuning, m_Level);
 
@@ -777,7 +918,7 @@ Question QuestionGenerator::next(Rng& rng)
         m_Keys.push_back(encode_key(q));
     }
 
-    deal_tiles(q, info, rng);
+    deal_tiles(q, TileRule{.largest = info.largest}, rng);
     return q;
 }
 
@@ -794,6 +935,7 @@ std::vector<std::int64_t> QuestionGenerator::snapshot() const
     values.push_back(m_Level);
     values.push_back(static_cast<std::int64_t>(m_Mode));
     values.push_back(count);
+    values.push_back(static_cast<std::int64_t>(m_World));
     values.insert(values.end(), first, m_Keys.end());
     return values;
 }
@@ -808,7 +950,7 @@ bool QuestionGenerator::restore(std::span<const std::int64_t> values)
     const std::int64_t mode = values[1];
     const std::int64_t count = values[2];
     if (level < 1 || level > std::numeric_limits<int>::max() || mode < 0 ||
-        mode > static_cast<std::int64_t>(Mode::DECK))
+        mode > static_cast<std::int64_t>(Mode::DECK) || values[3] < 0 || values[3] >= WORLD_COUNT)
     {
         return false;
     }
@@ -818,12 +960,23 @@ bool QuestionGenerator::restore(std::span<const std::int64_t> values)
     }
 
     const auto new_mode = static_cast<Mode>(mode);
+    const auto new_world = static_cast<World>(values[3]);
     const std::vector<std::int64_t> keys(values.begin() + SNAPSHOT_HEADER_SIZE, values.end());
 
     if (new_mode == Mode::NOT_STARTED)
     {
         // A generator that has not begun a level has dealt nothing and is at level 1.
-        if (level != 1 || !keys.empty())
+        if (level != 1 || !keys.empty() || new_world != World::SUMS)
+        {
+            return false;
+        }
+    }
+    else if (new_world != World::SUMS)
+    {
+        const auto possible =
+            static_cast<std::int64_t>(list_world_level(*m_Tuning, new_world, static_cast<int>(level)).size());
+        if (new_mode != Mode::DECK || keys.size() > static_cast<std::size_t>(LIST_ALL_LIMIT) || !all_different(keys) ||
+            std::ranges::any_of(keys, [possible](std::int64_t key) { return key < 0 || key >= possible; }))
         {
             return false;
         }
@@ -845,15 +998,14 @@ bool QuestionGenerator::restore(std::span<const std::int64_t> values)
                 return false;
             }
         }
-        std::vector<std::int64_t> sorted = keys;
-        std::ranges::sort(sorted);
-        if (std::ranges::adjacent_find(sorted) != sorted.end())
+        if (!all_different(keys))
         {
             return false; // a question can only be dealt once per level
         }
     }
 
     m_Level = static_cast<int>(level);
+    m_World = new_world;
     m_Mode = new_mode;
     m_Keys = keys;
     m_DeckPos = 0;

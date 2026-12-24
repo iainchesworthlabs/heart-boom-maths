@@ -7,6 +7,7 @@
 #include "services/clock.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <QSignalSpy>
 #include <functional>
@@ -119,6 +120,12 @@ SaveData saved(const MemorySaveStore& memory)
     const ParseResult parsed = parse_save(*memory.text());
     REQUIRE(parsed.status == LoadStatus::OK);
     return parsed.data;
+}
+
+/// The highest level the current player has cleared in a world.
+int cleared_in(const GameController& c, GameController::World world = GameController::World::Sums)
+{
+    return c.worlds().at(static_cast<int>(world)).toMap().value("highestCleared").toInt();
 }
 
 } // namespace
@@ -239,6 +246,7 @@ TEST_CASE("Question text covers every shape", "[integration][controller]")
         case QuestionShape::THREE_TERM:
             CHECK(parts.size() == 7);
             break;
+        case QuestionShape::MISSING_FIRST: // no level of Sums
         case QuestionShape::FOUR_TERM:
             CHECK(parts.size() == 9);
             CHECK(parts.last() == QStringLiteral("?"));
@@ -419,7 +427,7 @@ TEST_CASE("A new game starts at a level the player has cleared, and at no other"
     MemorySaveStore memory;
     Rig rig(memory);
     GameController& c = rig.controller;
-    CHECK(c.highest_cleared() == 0);
+    CHECK(cleared_in(c) == 0);
     c.startGame(2);
     CHECK(c.state() == State::Idle);
 
@@ -427,7 +435,7 @@ TEST_CASE("A new game starts at a level the player has cleared, and at no other"
     rig.play_level_right();
     c.nextLevel();
     rig.play_level_right();
-    CHECK(c.highest_cleared() == 2);
+    CHECK(cleared_in(c) == 2);
     CHECK(current_player(saved(memory))->cleared == 2);
     c.nextLevel();
     c.pause();
@@ -460,9 +468,113 @@ TEST_CASE("The levels a player has cleared are that player's own", "[integration
     c.skipName();
     const QString first = c.player_id();
     REQUIRE_FALSE(c.addPlayer().isEmpty());
-    CHECK(c.highest_cleared() == 0);
+    CHECK(cleared_in(c) == 0);
     REQUIRE(c.selectPlayer(first));
-    CHECK(c.highest_cleared() == 1);
+    CHECK(cleared_in(c) == 1);
+}
+
+TEST_CASE("Calm runs no clock, scores nothing and counts its cleared levels and coins",
+          "[integration][controller][modes]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory, true);
+    GameController& c = rig.controller;
+    c.setSoundEnabled(true);
+    c.startGame(1, GameController::Mode::Calm);
+    CHECK(c.mode() == GameController::Mode::Calm);
+    CHECK_FALSE(c.timed());
+    rig.play_for_ms(120000);
+    CHECK(c.state() == State::Playing);
+    CHECK_FALSE(c.alert());
+    rig.play_level_right();
+    CHECK(c.state() == State::LevelClear);
+    CHECK(cleared_in(c) == 1);
+    CHECK(c.wallet() == 10 + 2 + 5);
+    c.nextLevel();
+    c.pause();
+
+    // The run comes back as Calm.
+    Rig again(memory);
+    CHECK(again.controller.saved_run().value("mode").value<GameController::Mode>() == GameController::Mode::Calm);
+    REQUIRE(again.controller.continueGame());
+    CHECK_FALSE(again.controller.timed());
+
+    c.quit();
+    CHECK(c.final_score() == 0);
+    CHECK(c.best_score() == 0);
+    CHECK_FALSE(c.name_entry_pending());
+    CHECK_FALSE(c.new_best());
+    CHECK(c.top10().isEmpty());
+    CHECK(rig.scores.submitted.empty());
+}
+
+TEST_CASE("The missed sums of a level are kept with their answers, the newest three",
+          "[integration][controller][lookagain]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory);
+    GameController& c = rig.controller;
+    c.startGame();
+    rig.answer_right();
+    CHECK(c.missed_sums().isEmpty());
+    QStringList asked;
+    for (int i = 0; i < 5; ++i)
+    {
+        const Question& q = c.session_view().question;
+        asked << c.question_text().replace(QStringLiteral("?"), QString::number(q.answer));
+        rig.answer_wrong();
+    }
+    REQUIRE(c.missed_sums().size() == LOOK_AGAIN_SUMS);
+    for (int i = 0; i < 3; ++i)
+    {
+        CHECK(c.missed_sums().at(i).toStringList().join(QStringLiteral(" ")) == asked.at(i + 2));
+    }
+    for (int i = 0; i < 4; ++i)
+    {
+        rig.answer_right();
+    }
+    REQUIRE(c.state() == State::LevelClear);
+    CHECK(c.missed_sums().size() == LOOK_AGAIN_SUMS);
+    c.nextLevel();
+    CHECK(c.missed_sums().isEmpty());
+}
+
+TEST_CASE("Rush keeps a best of its own, away from the top 10 and the leaderboard", "[integration][controller][modes]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory, true);
+    GameController& c = rig.controller;
+    c.startGame(1, GameController::Mode::Rush);
+    CHECK(c.questions_per_level() == 0);
+    for (int i = 0; i < 25; ++i)
+    {
+        rig.answer_right();
+    }
+    CHECK(c.state() == State::Playing);
+    CHECK(c.question_number() == 26);
+    CHECK(c.seconds_left() == 60);
+    rig.play_for_ms(60000);
+    REQUIRE(c.state() == State::GameOver);
+    CHECK(c.end_reason() == GameController::EndReason::Bomb);
+    const qint64 first = c.final_score();
+    CHECK(first > 0);
+    CHECK(c.new_best());
+    CHECK(c.game_best() == first);
+    CHECK(c.best_score() == 0);
+    CHECK(c.top10().isEmpty());
+    CHECK_FALSE(c.name_entry_pending());
+    CHECK(rig.scores.submitted.empty());
+    CHECK(current_player(saved(memory))->rush_best == first);
+
+    // PLAY AGAIN is the same mode and level, and a lower score is no new best.
+    c.playAgain();
+    CHECK(c.mode() == GameController::Mode::Rush);
+    CHECK(c.start_level() == 1);
+    rig.answer_right();
+    rig.play_for_ms(60000);
+    REQUIRE(c.state() == State::GameOver);
+    CHECK_FALSE(c.new_best());
+    CHECK(c.game_best() == first);
 }
 
 TEST_CASE("Clearing level 12 wins, pays once and either keeps going or finishes", "[integration][controller]")
@@ -696,10 +808,11 @@ TEST_CASE("Leaving the foreground on the title screen or a card writes the save 
     rig.play_level_right();
     c.on_application_state(false);
     CHECK(c.state() == State::LevelClear);
-    CHECK_FALSE(saved(memory).device.run.has_value());
+    CHECK(saved(memory).device.run.has_value()); // CONTINUE opens the card (SPEC, Interruptions and the saved run)
     c.on_application_state(true);
     c.nextLevel();
     CHECK(c.state() == State::Playing);
+    CHECK_FALSE(saved(memory).device.run.has_value());
 }
 
 TEST_CASE("CONTINUE restores the paused run once", "[integration][controller]")
@@ -1322,33 +1435,10 @@ std::string save_with_snapshot_after(const std::function<void(GameSession&)>& pl
     return *serialise(data);
 }
 
-void answer_all_right(GameSession& session)
-{
-    for (int i = 0; i < 10; ++i)
-    {
-        session.answer(session.view().question.correct_tile);
-    }
-}
-
 } // namespace
 
-TEST_CASE("A saved run that is not a paused level is refused and spent", "[integration][controller][journey]")
+TEST_CASE("A saved run that is a finished game is refused and spent", "[integration][controller][journey]")
 {
-    SECTION("a level-clear card")
-    {
-        MemorySaveStore memory(save_with_snapshot_after(answer_all_right));
-        Rig rig(memory);
-        CHECK(rig.controller.has_saved_run());
-        CHECK(rig.controller.saved_run().isEmpty()); // no caption for a run CONTINUE would not bring back
-        int failed = 0;
-        QObject::connect(&rig.controller, &GameController::continueFailed, [&] { ++failed; });
-        CHECK_FALSE(rig.controller.continueGame());
-        CHECK(failed == 1);
-        CHECK(rig.controller.state() == State::Idle);
-        CHECK(rig.controller.level() == 0);
-        CHECK_FALSE(saved(memory).device.run.has_value());
-        CHECK(wallet_of(saved(memory)) == 4);
-    }
     SECTION("a finished game")
     {
         MemorySaveStore memory(save_with_snapshot_after(
@@ -1358,9 +1448,17 @@ TEST_CASE("A saved run that is not a paused level is refused and spent", "[integ
                 session.quit();
             }));
         Rig rig(memory);
+        CHECK(rig.controller.has_saved_run());
+        CHECK(rig.controller.saved_run().isEmpty()); // no caption for a run CONTINUE would not bring back
+        int failed = 0;
+        QObject::connect(&rig.controller, &GameController::continueFailed, [&] { ++failed; });
         CHECK_FALSE(rig.controller.continueGame());
+        CHECK(failed == 1);
         CHECK(rig.controller.state() == State::Idle);
+        CHECK(rig.controller.level() == 0);
         CHECK_FALSE(rig.controller.has_saved_run());
+        CHECK_FALSE(saved(memory).device.run.has_value());
+        CHECK(wallet_of(saved(memory)) == 4);
     }
     SECTION("a paused level is still resumed")
     {
@@ -1369,6 +1467,111 @@ TEST_CASE("A saved run that is not a paused level is refused and spent", "[integ
         CHECK(rig.controller.saved_run().value(QStringLiteral("level")).toInt() == 1);
         CHECK(rig.controller.continueGame());
         CHECK(rig.controller.state() == State::Paused);
+    }
+}
+
+TEST_CASE("A game closed on a card continues on the same card", "[integration][controller][journey]")
+{
+    SECTION("the level-clear card")
+    {
+        MemorySaveStore memory;
+        qint64 points = 0;
+        qint64 wallet = 0;
+        {
+            Rig first(memory);
+            first.controller.startGame();
+            first.answer_wrong();
+            for (int i = 0; i < 9; ++i)
+            {
+                first.answer_right();
+            }
+            REQUIRE(first.controller.state() == State::LevelClear);
+            CHECK_FALSE(saved(memory).device.run.has_value()); // written only when the app leaves the foreground
+            first.controller.on_application_state(false);
+            points = first.controller.points();
+            wallet = first.controller.wallet();
+        }
+        Rig second(memory);
+        GameController& c = second.controller;
+        CHECK(c.saved_run().value(QStringLiteral("level")).toInt() == 1);
+        CHECK(c.saved_run().value(QStringLiteral("levelComplete")).toBool());
+        REQUIRE(c.continueGame());
+        CHECK(c.state() == State::LevelClear);
+        CHECK_FALSE(saved(memory).device.run.has_value());
+        CHECK(c.points() == points);
+        CHECK(c.wallet() == wallet);
+        const QVariantMap card = c.level_clear();
+        CHECK(card.value(QStringLiteral("level")).toInt() == 1);
+        CHECK(card.value(QStringLiteral("correctAnswers")).toInt() == 9);
+        CHECK(card.value(QStringLiteral("totalPoints")).toLongLong() == points);
+        CHECK(card.value(QStringLiteral("wallet")).toLongLong() == wallet);
+        CHECK_FALSE(card.value(QStringLiteral("complete")).toBool());
+        CHECK_FALSE(card.value(QStringLiteral("nextUp")).toString().isEmpty());
+
+        // The next level plays on from there, and its own card knows every number again.
+        c.nextLevel();
+        REQUIRE(c.state() == State::Playing);
+        CHECK(c.level() == 2);
+        for (int i = 0; i < 10; ++i)
+        {
+            second.answer_right();
+        }
+        REQUIRE(c.state() == State::LevelClear);
+        CHECK(c.level_clear().value(QStringLiteral("complete")).toBool());
+        CHECK(c.points() > points);
+    }
+    SECTION("the win screen, and its bonus is not paid again")
+    {
+        SaveData data;
+        data.shared.players[0].cleared = 12;
+        MemorySaveStore memory(*serialise(data));
+        qint64 wallet = 0;
+        {
+            Rig first(memory);
+            first.controller.startGame(12);
+            for (int i = 0; i < 10; ++i)
+            {
+                first.answer_right();
+            }
+            REQUIRE(first.controller.state() == State::Won);
+            wallet = first.controller.wallet();
+            first.controller.on_application_state(false);
+        }
+        const bool keeps_going = GENERATE(true, false);
+        Rig second(memory);
+        GameController& c = second.controller;
+        REQUIRE(c.continueGame());
+        CHECK(c.state() == State::Won);
+        CHECK(c.wallet() == wallet);
+        CHECK(c.win_bonus() == 0);
+        if (keeps_going)
+        {
+            c.keepGoing();
+            CHECK(c.state() == State::Playing);
+            CHECK(c.level() == 13);
+        }
+        else
+        {
+            c.finish();
+            CHECK(c.state() == State::GameOver);
+        }
+        CHECK(c.wallet() == wallet);
+        CHECK_FALSE(saved(memory).device.run.has_value());
+    }
+    SECTION("a press that the game ignores does not spend the run")
+    {
+        MemorySaveStore memory;
+        Rig rig(memory);
+        rig.controller.startGame();
+        for (int i = 0; i < 10; ++i)
+        {
+            rig.answer_right();
+        }
+        rig.controller.on_application_state(false);
+        rig.controller.on_application_state(true);
+        rig.controller.keepGoing();
+        CHECK(rig.controller.state() == State::LevelClear);
+        CHECK(saved(memory).device.run.has_value());
     }
 }
 
@@ -1423,7 +1626,7 @@ TEST_CASE("Leaving the foreground in every state keeps what the save promises", 
     c.resume();
     CHECK_FALSE(saved(memory).device.run.has_value());
 
-    // Level clear: the wallet is on disk, there is no run to bring back.
+    // Level clear: the wallet and the run are on disk, and NEXT LEVEL spends the run.
     for (int i = 0; i < 9; ++i)
     {
         rig.answer_right();
@@ -1433,11 +1636,13 @@ TEST_CASE("Leaving the foreground in every state keeps what the save promises", 
     c.on_application_state(false);
     CHECK(c.state() == State::LevelClear);
     CHECK(wallet_of(saved(memory)) == wallet);
-    CHECK_FALSE(saved(memory).device.run.has_value());
+    CHECK(saved(memory).device.run.has_value());
     c.on_application_state(true);
 
     // Bomb, then name entry: the wallet is on disk, the name is still waiting for the child.
     c.nextLevel();
+    CHECK_FALSE(saved(memory).device.run.has_value());
+    CHECK_FALSE(c.has_saved_run());
     rig.play_for_ms(61'000);
     REQUIRE(c.state() == State::GameOver);
     REQUIRE(c.name_entry_pending());

@@ -1,0 +1,1 @@
+**The game shows missed sums again.** After a level or a game with a wrong answer, a LOOK AGAIN button opens a page. The page shows the last three missed sums, each with its answer and a picture. Add and subtract sums have bars. Times Tables and Sharing sums have rows of dots.

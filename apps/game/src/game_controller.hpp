@@ -42,6 +42,9 @@ inline constexpr int TICK_POLL_INTERVAL_MS = 25;
 /// never sees it, and the clock keeps running. To be judged on a device and adjusted there.
 inline constexpr std::int64_t TILE_GUARD_NS = 300'000'000;
 
+/// How many missed sums the look-again page shows: as many as fit a phone with their pictures. The newest are kept.
+inline constexpr qsizetype LOOK_AGAIN_SUMS = 3;
+
 /// What the controller is handed. It uses them and owns none of them; they must outlive it.
 struct GameServices
 {
@@ -90,7 +93,14 @@ class GameController final : public QObject
     // The core's session state.
     Q_PROPERTY(State state READ state NOTIFY stateChanged FINAL)
 
-    // The level on screen.
+    // How the game on screen is played, from the last start or CONTINUE. `timed` is false in Calm: a screen then draws
+    // no timer, points or multiplier. startLevel is the level it began at, 0 before the first game.
+    Q_PROPERTY(Mode mode READ mode NOTIFY levelChanged FINAL)
+    Q_PROPERTY(World world READ world NOTIFY levelChanged FINAL)
+    Q_PROPERTY(bool timed READ timed NOTIFY levelChanged FINAL)
+    Q_PROPERTY(int startLevel READ start_level NOTIFY levelChanged FINAL)
+
+    // The level on screen. questionsPerLevel is 0 in Rush, which has no fixed number.
     Q_PROPERTY(int level READ level NOTIFY levelChanged FINAL)
     Q_PROPERTY(bool endless READ endless NOTIFY levelChanged FINAL)
     Q_PROPERTY(int questionsPerLevel READ questions_per_level NOTIFY levelChanged FINAL)
@@ -117,6 +127,10 @@ class GameController final : public QObject
     // Empty before the first answer. Set before answerCorrect and answerWrong are emitted.
     Q_PROPERTY(QVariantMap answered READ answered NOTIFY answeredChanged FINAL)
 
+    // The sums the child missed in the level on screen (in Rush, in the game), newest last and at most LOOK_AGAIN_SUMS:
+    // each is a list of parts with the answer in its place, for example 7, +, 8, =, 15. For the look-again page.
+    Q_PROPERTY(QVariantList missedSums READ missed_sums NOTIFY missedSumsChanged FINAL)
+
     // The timer.
     Q_PROPERTY(int ticksLeft READ ticks_left NOTIFY timeChanged FINAL)
     Q_PROPERTY(int secondsLeft READ seconds_left NOTIFY timeChanged FINAL)
@@ -134,15 +148,18 @@ class GameController final : public QObject
     // answerPoints, answerCoins, streakCoins, levelPoints, levelCoins, complete, nextUp). `complete` is false when the
     // level was resumed from a saved run part way: the answers before the pause are then not known, so levelPoints and
     // levelCoins are 0 and a screen leaves them out.
+    // A card that CONTINUE brought back has only level, correctAnswers, totalPoints, wallet, complete (false) and
+    // nextUp.
     Q_PROPERTY(QVariantMap levelClear READ level_clear NOTIFY levelClearChanged FINAL)
 
     // The win screen: the bonus the win paid (0 when it was paid in an earlier game) and the number of campaign levels.
     Q_PROPERTY(int winBonus READ win_bonus NOTIFY winBonusChanged FINAL)
     Q_PROPERTY(int campaignLevels READ campaign_levels CONSTANT FINAL)
 
-    // The highest campaign level the current player has cleared, 0 for none: a new game may start at any level up to
-    // it. skippedLevelPoints is what each level below the start level is worth once the start level is cleared.
-    Q_PROPERTY(int highestCleared READ highest_cleared NOTIFY playersChanged FINAL)
+    // What the current player has reached in each world, in the order of World: maps with the keys highestCleared (0
+    // for none; a new game may start at any level up to it), best and rushBest. skippedLevelPoints is what each level
+    // below the start level is worth once the start level is cleared.
+    Q_PROPERTY(QVariantList worlds READ worlds NOTIFY playersChanged FINAL)
     Q_PROPERTY(int skippedLevelPoints READ skipped_level_points CONSTANT FINAL)
 
     // The end of a game and the name entry.
@@ -161,15 +178,21 @@ class GameController final : public QObject
     Q_PROPERTY(qint64 coinsEarned READ coins_earned NOTIFY nameEntryChanged FINAL)
     Q_PROPERTY(bool coinsEarnedKnown READ coins_earned_known NOTIFY nameEntryChanged FINAL)
 
-    // The top 10 and the best score. highlightRank is the place of the entry saved last, 0 when none.
+    // The top 10 of one world, top10World, and the current player's best score in any world. A finished game turns the
+    // list to its own world, and a screen may turn it to another. highlightRank is the place of the entry saved last, 0
+    // when none or when the list is another world's.
+    Q_PROPERTY(World top10World READ top10_world WRITE set_top10_world NOTIFY topScoresChanged FINAL)
     Q_PROPERTY(QVariantList top10 READ top10 NOTIFY topScoresChanged FINAL)
     Q_PROPERTY(qint64 bestScore READ best_score NOTIFY topScoresChanged FINAL)
+    // The current player's best in the world and mode of the game on screen, for the game-over card.
+    Q_PROPERTY(qint64 gameBest READ game_best NOTIFY topScoresChanged FINAL)
     Q_PROPERTY(int highlightRank READ highlight_rank NOTIFY topScoresChanged FINAL)
 
     // The saved run that CONTINUE offers on the title screen. A device keeps one run, with the player who paused it, so
     // both are false and empty while another player is the current one.
     Q_PROPERTY(bool hasSavedRun READ has_saved_run NOTIFY savedRunChanged FINAL)
-    // What the saved run was when it was saved, for the caption under CONTINUE: keys level and secondsLeft. Empty when
+    // What the saved run was when it was saved, for the caption under CONTINUE: keys level, secondsLeft, mode, world
+    // and levelComplete (the run is the card after a level or after the win, not a level part way through). Empty when
     // there is no run, when it is another player's, or when it is not a state the core would restore.
     Q_PROPERTY(QVariantMap savedRun READ saved_run NOTIFY savedRunChanged FINAL)
 
@@ -189,6 +212,7 @@ class GameController final : public QObject
     // The numbers of the title screen's tagline, from the tuning: the questions of a level and the seconds of level 1.
     Q_PROPERTY(int firstLevelQuestions READ first_level_questions CONSTANT FINAL)
     Q_PROPERTY(int firstLevelSeconds READ first_level_seconds CONSTANT FINAL)
+    Q_PROPERTY(int rushSeconds READ rush_seconds CONSTANT FINAL)
 
     // Settings.
     Q_PROPERTY(bool soundEnabled READ sound_enabled NOTIFY settingsChanged FINAL)
@@ -245,6 +269,25 @@ public:
     };
     Q_ENUM(State)
 
+    // The order is the core's PlayMode.
+    enum class Mode
+    {
+        Classic,
+        Calm,
+        Rush,
+    };
+    Q_ENUM(Mode)
+
+    // The order is the core's World.
+    enum class World
+    {
+        Sums,
+        NumberBonds,
+        TimesTables,
+        Sharing,
+    };
+    Q_ENUM(World)
+
     enum class EndReason
     {
         Bomb,
@@ -271,9 +314,16 @@ public:
 
     // ---- Commands for QML ----------------------------------------------------------------------------------------
 
-    /// Starts a new game. `level` is 1 or a level the current player has cleared (1 to highestCleared); any other level
-    /// is refused and nothing changes.
-    Q_INVOKABLE void startGame(int level = 1);
+    /// Starts a new game. `level` is 1 or a level the current player has cleared in that world; any other level is
+    /// refused and nothing changes.
+    Q_INVOKABLE void startGame(int level = 1, heart_boom_maths::game::GameController::Mode mode = Mode::Classic,
+                               heart_boom_maths::game::GameController::World world = World::Sums);
+
+    /// PLAY AGAIN on the game-over card: a new game of the same world and mode at the same start level.
+    Q_INVOKABLE void playAgain();
+
+    /// What a level asks, in a few words: "add, up to 5".
+    [[nodiscard]] Q_INVOKABLE QString levelText(heart_boom_maths::game::GameController::World world, int level) const;
 
     /// CONTINUE on the title screen: restores the saved run into the paused state. Returns false, and the game stays
     /// on the title screen without a saved run, when there is none or it cannot be restored.
@@ -369,6 +419,10 @@ public:
     // --------------------------------------------------------------------------------------------
 
     [[nodiscard]] State state() const;
+    [[nodiscard]] Mode mode() const;
+    [[nodiscard]] World world() const;
+    [[nodiscard]] bool timed() const;
+    [[nodiscard]] int start_level() const;
     [[nodiscard]] int level() const;
     [[nodiscard]] bool endless() const;
     [[nodiscard]] int questions_per_level() const;
@@ -390,6 +444,7 @@ public:
     [[nodiscard]] bool hint_available() const;
     [[nodiscard]] int hint_cost() const;
     [[nodiscard]] QVariantMap answered() const;
+    [[nodiscard]] QVariantList missed_sums() const;
     [[nodiscard]] int ticks_left() const;
     [[nodiscard]] int seconds_left() const;
     [[nodiscard]] bool alert() const;
@@ -400,7 +455,7 @@ public:
     [[nodiscard]] QVariantMap level_clear() const;
     [[nodiscard]] int win_bonus() const;
     [[nodiscard]] int campaign_levels() const;
-    [[nodiscard]] int highest_cleared() const noexcept;
+    [[nodiscard]] QVariantList worlds() const;
     [[nodiscard]] int skipped_level_points() const noexcept;
     [[nodiscard]] int top10_size() const;
     [[nodiscard]] qint64 coins_earned() const;
@@ -414,6 +469,9 @@ public:
     [[nodiscard]] int name_max_length() const;
     [[nodiscard]] QVariantList top10() const;
     [[nodiscard]] qint64 best_score() const noexcept;
+    [[nodiscard]] qint64 game_best() const noexcept;
+    [[nodiscard]] World top10_world() const noexcept;
+    void set_top10_world(World world);
     [[nodiscard]] int highlight_rank() const;
     [[nodiscard]] bool has_saved_run() const noexcept;
     [[nodiscard]] QVariantMap saved_run() const;
@@ -427,6 +485,7 @@ public:
     [[nodiscard]] QString gate_player_name() const;
     [[nodiscard]] int first_level_questions() const;
     [[nodiscard]] int first_level_seconds() const;
+    [[nodiscard]] int rush_seconds() const noexcept;
     [[nodiscard]] bool sound_enabled() const;
     [[nodiscard]] bool music_enabled() const;
     [[nodiscard]] bool game_center_enabled() const;
@@ -456,6 +515,7 @@ signals:
     void removedTilesChanged();
     void hintAvailableChanged();
     void answeredChanged();
+    void missedSumsChanged();
     void timeChanged();
     void alertChanged();
     void pointsChanged();
@@ -520,6 +580,11 @@ private:
     void apply_settings() const;
     void sync_haptics();
     void play_haptic(HapticId id) const;
+    /// Leaves the level-clear card or the win screen for a level: arms the tile guard and drops a run saved on the
+    /// card.
+    void leave_card(bool was_card);
+    /// Fills the level-clear card and the win screen from a restored session.
+    void restore_card();
     void remember_run();
     void forget_saved_run() noexcept;
     void forget_own_saved_run() noexcept;
@@ -575,6 +640,8 @@ private:
     EndReason m_EndReason = EndReason::Bomb;
     std::int64_t m_FinalScore = 0;
     int m_FinalLevel = 0;
+    QVariantList m_MissedSums;
+    heart_boom_maths::World m_Top10World = heart_boom_maths::World::SUMS;
     bool m_NewBest = false;
     int m_NameRank = 0; // 0 when the score does not qualify, or the name is dealt with
     int m_HighlightRank = 0;

@@ -628,7 +628,7 @@ TEST_CASE("Restore rejects garbage and changes nothing", "[unit][generator]")
         (void)gen.next(rng);
     }
     const std::vector<std::int64_t> good = gen.snapshot();
-    REQUIRE(good.size() == 3 + 7); // header and the seven level 1 questions still to deal
+    REQUIRE(good.size() == 4 + 7); // header and the seven level 1 questions still to deal
 
     QuestionGenerator redraw(tuning());
     Rng redraw_rng(22);
@@ -638,7 +638,7 @@ TEST_CASE("Restore rejects garbage and changes nothing", "[unit][generator]")
         (void)redraw.next(redraw_rng);
     }
     const std::vector<std::int64_t> redraw_good = redraw.snapshot();
-    REQUIRE(redraw_good.size() == 3 + 3);
+    REQUIRE(redraw_good.size() == 4 + 3);
 
     const auto rejects = [&](const std::vector<std::int64_t>& bad)
     {
@@ -683,6 +683,12 @@ TEST_CASE("Restore rejects garbage and changes nothing", "[unit][generator]")
         bad[2] = 100;
         REQUIRE(rejects(bad));
 
+        bad = good;
+        bad[3] = -1; // world
+        REQUIRE(rejects(bad));
+        bad[3] = WORLD_COUNT;
+        REQUIRE(rejects(bad));
+
         // Level 6 holds more than 50 questions, so it cannot be in list mode.
         bad = redraw_good;
         bad[1] = 2;
@@ -691,30 +697,30 @@ TEST_CASE("Restore rejects garbage and changes nothing", "[unit][generator]")
     SECTION("keys that are not questions")
     {
         std::vector<std::int64_t> bad = good;
-        bad[3] = -1;
+        bad[4] = -1;
         REQUIRE(rejects(bad));
-        bad[3] = 0;
+        bad[4] = 0;
         REQUIRE(rejects(bad));
-        bad[3] = std::numeric_limits<std::int64_t>::max();
+        bad[4] = std::numeric_limits<std::int64_t>::max();
         REQUIRE(rejects(bad));
-        bad[3] = good[3] | (std::int64_t{1} << 62); // a stray high bit
+        bad[4] = good[4] | (std::int64_t{1} << 62); // a stray high bit
         REQUIRE(rejects(bad));
-        bad[3] = 6 | (std::int64_t{1} << 14); // 6 + 1 is above the largest number of level 1
+        bad[4] = 6 | (std::int64_t{1} << 14); // 6 + 1 is above the largest number of level 1
         REQUIRE(rejects(bad));
-        bad[3] = 1 | (std::int64_t{1} << 14) | (std::int64_t{1} << 28); // a third term on a two-term sentence
+        bad[4] = 1 | (std::int64_t{1} << 14) | (std::int64_t{1} << 28); // a third term on a two-term sentence
         REQUIRE(rejects(bad));
     }
     SECTION("a duplicate question")
     {
         std::vector<std::int64_t> bad = good;
-        bad[4] = bad[3];
+        bad[5] = bad[4];
         REQUIRE(rejects(bad));
     }
     SECTION("questions that belong to another level")
     {
         // The generator at level 1 only deals additions of at most 5, so a level 6 question is not one of them.
         std::vector<std::int64_t> bad = good;
-        bad[3] = redraw_good[3];
+        bad[4] = redraw_good[4];
         REQUIRE(rejects(bad));
 
         // Level 2 holds subtractions, which are not level 1 questions.
@@ -1224,6 +1230,7 @@ TEST_CASE("A level's possible questions are the sum of the counts of its kinds",
         case QuestionShape::THREE_TERM:
             kinds.push_back(spec.operations == Operations::ADD ? QuestionKind::ADD3 : QuestionKind::ADD_SUB3);
             break;
+        case QuestionShape::MISSING_FIRST: // no level of Sums
         case QuestionShape::FOUR_TERM:
             kinds.push_back(QuestionKind::ADD_ADD_SUB4);
             break;

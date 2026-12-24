@@ -140,6 +140,8 @@ TEST_CASE("The title placeholder starts a game and the play screen appears", "[u
 
     click(s.h.find_item("playButton"));
     s.h.settle();
+    click(s.h.find_item("startButton"));
+    s.h.settle();
 
     CHECK(s.rig.controller.state() == State::Playing);
     CHECK(s.h.find("playScreen") != nullptr);
@@ -683,6 +685,8 @@ TEST_CASE("A run from level 1 to the bomb and back to level 1, through the scree
 {
     Shell s(PHONE, false);
     click(s.h.find_item("playButton"));
+    s.h.settle();
+    click(s.h.find_item("startButton"));
     s.h.settle();
     REQUIRE(s.rig.controller.state() == State::Playing);
 

@@ -152,6 +152,23 @@ TEST_CASE("The golden replays cover what they say they cover", "[replay][unit]")
         CHECK(count(p, EventKind::LEVEL_STARTED) == 20);
         CHECK(p.result.state == SessionState::GAME_OVER);
     }
+    SECTION("three Calm levels")
+    {
+        const Played p = play(parsed(golden("calm-three-levels")));
+        CHECK(count(p, EventKind::LEVEL_CLEARED) == 3);
+        CHECK(count(p, EventKind::ANSWER_WRONG) > 0);
+        CHECK(count(p, EventKind::HINT_USED) > 0);
+        CHECK(p.result.score == 0);
+    }
+    SECTION("Rush until the bomb")
+    {
+        const Played p = play(parsed(golden("rush-until-the-bomb")));
+        CHECK(count(p, EventKind::QUESTION_SHOWN) > static_cast<std::size_t>(t.questions_per_level));
+        CHECK(count(p, EventKind::ANSWER_WRONG) > 0);
+        CHECK(count(p, EventKind::LEVEL_CLEARED) == 0);
+        REQUIRE(count(p, EventKind::GAME_OVER) == 1);
+        CHECK(p.events.back().reason == GameOverReason::BOMB);
+    }
 }
 
 TEST_CASE("A replay is deterministic and answers to its seed and its commands", "[replay][unit]")

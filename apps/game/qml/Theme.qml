@@ -96,7 +96,20 @@ QtObject {
     }
 
     function isOperator(part) {
-        return part === "+" || part === "-" || part === "=";
+        return part === "+" || part === "-" || part === "×" || part === "÷" || part === "=";
+    }
+
+    // A number sentence as a screen reader says it.
+    function spokenSum(parts) {
+        const words = {
+            "+": qsTr("plus"),
+            "-": qsTr("minus"),
+            "×": qsTr("times"),
+            "÷": qsTr("divided by"),
+            "=": qsTr("equals"),
+            "?": qsTr("what")
+        };
+        return parts.map(part => words[part] !== undefined ? words[part] : part).join(" ");
     }
 
     // Bits set in a mask: the tiles a hint removed.

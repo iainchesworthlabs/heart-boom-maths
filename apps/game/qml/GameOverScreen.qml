@@ -7,18 +7,26 @@ import QtQuick.Layouts
 // AGAIN, TOP 10 and HOME. The star burst reads BOOM! only when the bomb went off; a game the child ended (QUIT on the pause
 // screen, FINISH on the win screen) has the heading alone.
 //
-// PLAY AGAIN starts level 1 at once. TOP 10 and HOME are for the shell to act on, because the core has no screen to go to.
+// Rush shows its own best score. Calm has no score, so its card has the level and the coins.
+//
+// PLAY AGAIN starts the same mode at the same start level at once. TOP 10 and HOME are for the shell to act on, because the core has no screen to go to.
 ScorePage {
     id: root
 
     required property GameController game
 
+    readonly property bool rush: game.mode === GameController.Rush
     readonly property bool bombWentOff: game.endReason === GameController.Bomb
 
     signal top10Requested
     signal homeRequested
 
-    designHeight: 730
+    // LOOK AGAIN shows when a sum was missed in the last level.
+    readonly property bool canLookAgain: game.missedSums.length > 0
+
+    signal lookAgainRequested
+
+    designHeight: canLookAgain ? 796 : 730
     columnSpacing: 14
     topMax: 52
 
@@ -71,12 +79,13 @@ ScorePage {
                 objectName: "levelReachedRow"
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
-                label: qsTr("LEVEL REACHED")
+                label: root.rush ? qsTr("LEVEL") : qsTr("LEVEL REACHED")
                 value: String(root.game.finalLevel)
             }
 
             StatRow {
                 objectName: "scoreRow"
+                visible: root.game.timed
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
                 label: qsTr("SCORE")
@@ -87,10 +96,11 @@ ScorePage {
             // is the score itself. The tag says so in words and in its own shape.
             StatRow {
                 objectName: "bestScoreRow"
+                visible: root.game.timed
                 Layout.fillWidth: true
                 pixelSize: 22 * root.unit
-                label: qsTr("BEST SCORE")
-                value: Theme.formatNumber(root.game.bestScore)
+                label: root.rush ? qsTr("BEST RUSH") : qsTr("BEST SCORE")
+                value: Theme.formatNumber(root.game.gameBest)
 
                 Badge {
                     objectName: "newBestBadge"
@@ -134,6 +144,21 @@ ScorePage {
     }
 
     ComicButton {
+        objectName: "lookAgainButton"
+        Layout.fillWidth: true
+        Layout.preferredHeight: 52 * root.unit
+        visible: root.canLookAgain
+        variant: "secondary"
+        text: qsTr("LOOK AGAIN")
+        pixelSize: 28 * root.unit
+        letterSpacing: 2 * root.unit
+        borderWidth: Theme.outlineLarge * root.unit
+        radius: 18 * root.unit
+        shadowOffset: Theme.shadowSmall * root.unit
+        onClicked: root.lookAgainRequested()
+    }
+
+    ComicButton {
         objectName: "playAgainButton"
         Layout.fillWidth: true
         Layout.preferredHeight: 72 * root.unit
@@ -144,7 +169,7 @@ ScorePage {
         borderWidth: Theme.outlineLarge * root.unit
         radius: Theme.radiusLarge * root.unit
         shadowOffset: Theme.shadowLarge * root.unit
-        onClicked: root.game.startGame()
+        onClicked: root.game.playAgain()
     }
 
     RowLayout {
@@ -183,7 +208,8 @@ ScorePage {
     Text {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter
-        text: qsTr("A new game starts at level 1")
+        objectName: "playAgainNote"
+        text: qsTr("PLAY AGAIN starts at level %1").arg(root.game.startLevel)
         color: Theme.ink
         font.family: Theme.bodyFont
         font.pixelSize: 16 * root.unit

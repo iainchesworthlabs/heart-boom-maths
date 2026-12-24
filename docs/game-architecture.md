@@ -55,7 +55,7 @@ class GameSession
 public:
     GameSession(const Tuning& tuning, std::uint64_t seed);
 
-    void start_game(int start_level = 1);
+    void start_game(int start_level = 1, PlayMode mode = PlayMode::CLASSIC, World world = World::SUMS);
     void tick();
     void answer(int tile_index);
     void use_hint();
@@ -197,6 +197,9 @@ Version 2 (decided 15 Nov 2026, see `SPEC.md`, Players and Sync) splits the docu
 | `players[].removed` | A removed player is kept as a mark, so a merge cannot bring the player back |
 | `players[].coins` | One entry per device that earned or spent for this player. The wallet is the sum of `earned` less the sum of `spent`, never below 0 |
 | `players[].best` | The player's best final score |
+| `players[].worlds` | `best`, `cleared` and `rush_best` for `number_bonds`, `times_tables` and `sharing`. A world is left out while the player has no result in it. The values of Sums are the ones beside this field |
+| `world_top10` | The top 10 of each world after Sums, by the same names. An empty list is left out |
+| `players[].rush_best` | The player's best Rush score. Optional on reading, 0 when absent |
 | `players[].cleared` | The highest campaign level that the player completed, 0 for none. Optional on reading: when absent it is 12 for a player with the win mark and 0 for any other |
 
 A version 1 save migrates to one player, `first`, and keeps its run. Its coins become `earned` under the device, and its top 10 entries get numbers in rank order. A later field for a new feature is optional on reading, and takes its default when it is absent, as `haptics` did. So the version does not change for each one. In version 2 `game_center`, `haptics` and `cloud_sync` are optional on reading. `id`, `sound`, `music`, `current_player` and `next_seq` are required.
@@ -397,6 +400,7 @@ Deviations from the sketches above, all small:
 
 - The screens are one static QML module, `HeartBoomMaths`, inside the `heart_boom_maths_app` library, so the program and the `ui` tests load the same QML. QML gets the controller as a typed `required property GameController game` on the main window. It is an initial property, not a context property, so `qmllint` and the QML compiler can check every binding. See `docs/ui-components.md`.
 - The controller gets `ticksPerSecond`, `alertTicks` and `answered`. `alertTicks` is the alert zone, a different part of the fuse in endless levels. `answered` is the question at the time of the tap. The core deals the next question immediately. So the play screen draws `answered` for the second that `AnswerFeedback` holds a correct or wrong look. That never pauses or delays the core, and the screen ignores taps during the hold.
+- `missedSums` holds the missed sums of the level on screen, at most three, as lists of parts with the answer in place. The controller fills it from the answer events. It is for the screen only: it is not saved and not hashed. `SumPicture` draws one sum.
 - Navigation is in `AppShell.qml`. The play screen stays up after the last answer of a level or after the bomb until the hold ends.
 
 ### As built (title, settings, about and the gate)
@@ -418,7 +422,7 @@ Deviations from the sketches above, all small:
 ### As built (journeys and lifecycle)
 
 - [User journeys](user-journeys.md) has the screens, every way between them, the saved data at each step and the effect of an interruption. The open decisions for the owner are at its top.
-- `continueGame()` first restores a saved run on a scratch session. It resumes the run only when it is a running or paused level. A level-clear card, a win or a finished game counts as a run that the game cannot restore. That run is spent, and the controller emits `continueFailed`.
+- `continueGame()` first restores a saved run on a scratch session. It resumes the run only when it is a running or paused level, a level-clear card or a win. A finished game counts as a run that the game cannot restore. That run is spent, and the controller emits `continueFailed`.
 - `on_application_state(false)` also closes the parental gate. `AnswerFeedback` ends its hold on any game over that is not the bomb.
 - `AppShell.qml` handles the back key (a `Back` shortcut) for the screens that have no back button. `ScreenFrame` handles it for the pages and the gate. About is a focus scope, so the key goes to its frame or its text viewer.
 
@@ -485,7 +489,7 @@ A replay is a seed, a tuning name and a list of commands with the tick each arri
 }
 ```
 
-A command's `tick` is the number of `tick()` calls made before it, and the runner makes them between commands. A `start_game` can have a `level`, the start level, when it is not 1. The optional fields are:
+A command's `tick` is the number of `tick()` calls made before it, and the runner makes them between commands. A `start_game` can have a `level`, the start level, when it is not 1. It can have a `mode`, `calm` or `rush`, when it is not the normal game, and a `world` when it is not Sums. The optional fields are:
 
 - `wallet` and `won_once`: the first save values.
 - `end_tick`: the ticks continue to this number after the last command, so a run can end with the boom.

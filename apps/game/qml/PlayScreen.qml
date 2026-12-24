@@ -11,6 +11,8 @@ import QtQuick.Layouts
 // coins are always the live ones. Taps are ignored while an answer is held, because the tiles on screen are no longer the
 // ones the core is asking about.
 //
+// Calm has no timer and no score, so the heart, the fuse, the points and the multiplier are left out.
+//
 // Three arrangements, chosen from the size of the window: compact (a phone), portrait (a tablet) and landscape (a desktop
 // window, with the stats in a left panel and the tiles in one row).
 Item {
@@ -41,13 +43,23 @@ Item {
 
     readonly property var tileLooks: [tileLook(0), tileLook(1), tileLook(2), tileLook(3)]
     readonly property string hurryText: game.secondsLeft === 1 ? qsTr("BE FAST! 1 SECOND!") : qsTr("BE FAST! %1 SECONDS!").arg(game.secondsLeft)
-    readonly property string flashText: wrongHeld ? "−" + Math.abs(feedback.secondsDelta) + qsTr(" s") : ""
+    readonly property string flashText: wrongHeld && feedback.secondsDelta !== 0 ? "−" + Math.abs(feedback.secondsDelta) + qsTr(" s") : ""
     readonly property string gainText: rightHeld && feedback.secondsDelta > 0 ? "+" + feedback.secondsDelta + qsTr(" s") : ""
     readonly property real ticksTotal: Math.max(1, game.ticksTotal)
     readonly property real fuseFraction: game.ticksLeft / ticksTotal
     readonly property real fuseAlertFraction: game.alertTicks / ticksTotal
     readonly property real fuseLostFraction: wrongHeld ? Math.abs(feedback.secondsDelta) * game.ticksPerSecond / ticksTotal : 0
     readonly property int walletDelta: game.hintUsed ? -game.hintCost : 0
+    readonly property string modeTag: {
+        switch (game.mode) {
+        case GameController.Calm:
+            return qsTr("CALM");
+        case GameController.Rush:
+            return qsTr("RUSH");
+        default:
+            return "";
+        }
+    }
     readonly property bool hintEnabled: playing && !holding && game.hintAvailable
 
     function tileLook(position) {
@@ -157,6 +169,7 @@ Item {
                 endless: root.game.endless
                 questionNumber: root.shownQuestionNumber
                 questionsPerLevel: root.game.questionsPerLevel
+                modeTag: root.modeTag
                 onPauseClicked: root.game.pause()
             }
 
@@ -170,6 +183,7 @@ Item {
                 spacing: sizes.rowGap
 
                 PlayHeart {
+                    visible: root.game.timed
                     Layout.alignment: Qt.AlignVCenter
                     size: sizes.heartSize
                     secondsLeft: root.game.secondsLeft
@@ -179,6 +193,7 @@ Item {
                 }
 
                 PlayStats {
+                    scored: root.game.timed
                     Layout.fillWidth: true
                     metrics: sizes
                     points: root.game.points
@@ -194,6 +209,7 @@ Item {
             }
 
             PlayFuse {
+                visible: root.game.timed
                 Layout.fillWidth: true
                 Layout.preferredHeight: sizes.fuseHeight + (root.gainText !== "" ? sizes.gainReserve : 0)
                 Layout.minimumHeight: Layout.preferredHeight
@@ -208,6 +224,7 @@ Item {
 
             PlayGap {
                 metrics: sizes
+                visible: root.game.timed
             }
 
             FeedbackTag {
@@ -346,6 +363,7 @@ Item {
                 endless: root.game.endless
                 questionNumber: root.shownQuestionNumber
                 questionsPerLevel: root.game.questionsPerLevel
+                modeTag: root.modeTag
                 onPauseClicked: root.game.pause()
             }
 
@@ -367,6 +385,7 @@ Item {
                         spacing: sizes.panelGap
 
                         PlayHeart {
+                            visible: root.game.timed
                             Layout.alignment: Qt.AlignHCenter
                             size: sizes.heartSize
                             secondsLeft: root.game.secondsLeft
@@ -376,6 +395,7 @@ Item {
                         }
 
                         PlayFuse {
+                            visible: root.game.timed
                             Layout.fillWidth: true
                             Layout.preferredHeight: sizes.fuseHeight + (root.gainText !== "" ? sizes.gainReserve : 0)
                             metrics: sizes
@@ -388,6 +408,7 @@ Item {
                         }
 
                         PlayStats {
+                            scored: root.game.timed
                             Layout.fillWidth: true
                             metrics: sizes
                             plainPoints: true

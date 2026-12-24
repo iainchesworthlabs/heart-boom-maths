@@ -27,6 +27,22 @@ TEST_CASE("Every campaign level has words for what it asks", "[unit][level_text]
     }
 }
 
+TEST_CASE("Every level of the other worlds has words of its own", "[unit][level_text][worlds]")
+{
+    const Tuning& t = Tuning::defaults();
+    const auto words = [&t](World world, int level) { return level_blurb(t, level, true, world); };
+    CHECK(words(World::NUMBER_BONDS, 1) == "make 5 and 6");
+    CHECK(words(World::NUMBER_BONDS, 5) == "make 11 to 15");
+    CHECK(words(World::NUMBER_BONDS, 8) == "make 100, in 5s");
+    CHECK(words(World::NUMBER_BONDS, 10) == "make 100");
+    CHECK(words(World::TIMES_TABLES, 1) == "multiply by 2");
+    CHECK(words(World::TIMES_TABLES, 4) == "multiply by 2, 5 and 10");
+    CHECK(words(World::TIMES_TABLES, 12) == "find the missing number, all tables");
+    CHECK(words(World::SHARING, 10) == "share by 7 and 8");
+    CHECK(words(World::SHARING, 13) == "endless mode, with less time");
+    CHECK(level_blurb(t, 13, false, World::SHARING) == "endless mode");
+}
+
 TEST_CASE("Levels past the campaign read as endless", "[unit][level_text]")
 {
     const Tuning& t = Tuning::defaults();
@@ -39,6 +55,13 @@ TEST_CASE("The next-up line names the level and what it asks", "[unit][level_tex
     const Tuning& t = Tuning::defaults();
     CHECK(next_up_text(t, 6) == "Next: level 6, add 3 numbers");
     CHECK(next_up_text(t, 13) == "Next: level 13, endless mode, with less time and more difficult sums");
+}
+
+TEST_CASE("An endless level says nothing of time in a game with no timer", "[unit][level_text]")
+{
+    const Tuning& t = Tuning::defaults();
+    CHECK(level_blurb(t, 13, false) == "endless mode, with more difficult sums");
+    CHECK(next_up_text(t, 13, false) == "Next: level 13, endless mode, with more difficult sums");
 }
 
 TEST_CASE("A level number below 1 is read as level 1", "[unit][level_text]")
