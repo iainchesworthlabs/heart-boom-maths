@@ -282,6 +282,16 @@ std::expected<Replay, std::string> parse_replay(std::string_view text)
             }
             command.mode = *mode;
         }
+        if (const json::Value* member = item.find("world"); member != nullptr && *action == ReplayAction::START_GAME)
+        {
+            const std::string* text_world = member->get_string();
+            const std::optional<World> world = text_world != nullptr ? world_from_name(*text_world) : std::nullopt;
+            if (!world)
+            {
+                return fail(where + ".world: must be the name of a world");
+            }
+            command.world = *world;
+        }
         replay.commands.push_back(command);
     }
 
@@ -367,6 +377,10 @@ std::string write_replay(const Replay& replay)
         {
             out += ", \"mode\": \"" + std::string(play_mode_name(c.mode)) + "\"";
         }
+        if (c.action == ReplayAction::START_GAME && c.world != World::SUMS)
+        {
+            out += ", \"world\": \"" + std::string(world_name(c.world)) + "\"";
+        }
         out += " }";
     }
     out += replay.commands.empty() ? "]" : "\n  ]";
@@ -414,7 +428,7 @@ std::vector<Event> ReplayRunner::apply(const ReplayCommand& command)
     switch (command.action)
     {
     case ReplayAction::START_GAME:
-        m_Session.start_game(command.level, command.mode);
+        m_Session.start_game(command.level, command.mode, command.world);
         break;
     case ReplayAction::ANSWER:
         m_Session.answer(command.tile);

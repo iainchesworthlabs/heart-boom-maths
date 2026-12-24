@@ -72,7 +72,8 @@ add_executable(heart_boom_maths_core_tests
     test_start_level.cpp
     test_session_property.cpp
     test_tuning.cpp
-    test_version.cpp)
+    test_version.cpp
+    test_worlds.cpp)
 target_include_directories(heart_boom_maths_core_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 # What the test of the profiling marks expects of this build; the build's own choice is made by ICL_ENABLE_TRACY.
 target_compile_definitions(heart_boom_maths_core_tests PRIVATE HBM_TEST_EXPECT_TRACY=$<BOOL:${ICL_ENABLE_TRACY}>)
