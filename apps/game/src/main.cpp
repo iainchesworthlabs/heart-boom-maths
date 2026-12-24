@@ -122,6 +122,9 @@ int main(int argc, char* argv[])
     {
         wait_for_the_profiler(profiler, profile_decision);
     }
+    // The start-up is a section of the trace: from here to a loaded window.
+    heart_boom_maths::profile::SectionSpan startup;
+    startup.begin("startup");
     profiling::prepare_scene_graph_log(arguments);
     HBM_ZONE_FN();
     QGuiApplication app(argc, argv);
@@ -203,6 +206,7 @@ int main(int argc, char* argv[])
     {
         profiling::profile_window(*window);
     }
+    startup.end();
     if constexpr (profiling::ENABLED)
     {
         if (scripted_run && (window == nullptr || !profiling::start_profile_run(controller, *window, arguments)))

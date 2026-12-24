@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "services/game_center_score_service.hpp"
 
+#include "heart_boom_maths/profile.hpp"
+
 #include <memory>
 #include <utility>
 
@@ -24,6 +26,7 @@ void GameCenterScoreService::set_enabled(bool enabled)
     {
         return;
     }
+    HBM_ZONE("scores.set_enabled");
     m_State->enabled = enabled;
     // A new generation for every change of the switch, so a status that was already on its way when the switch moved is
     // not taken for an answer to the new position.
@@ -54,6 +57,7 @@ void GameCenterScoreService::submit(std::int64_t score)
     {
         return;
     }
+    HBM_ZONE("scores.submit");
     m_Backend->submit_score(score, m_LeaderboardId);
 }
 

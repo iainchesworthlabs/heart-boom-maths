@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "services/backed_haptics_service.hpp"
 
+#include "heart_boom_maths/profile.hpp"
+
 #include <algorithm>
 
 namespace heart_boom_maths::game
@@ -135,6 +137,7 @@ void BackedHapticsService::run_next_beat()
 
 void BackedHapticsService::fire(HapticId beat)
 {
+    HBM_ZONE("haptics.fire");
     m_Backend.fire(beat);
     m_LastFiredMs = now_ms();
 }

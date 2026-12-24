@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "render_profiler.hpp"
 
+#include "screen_marks.hpp"
+
 #include <rhi/qrhi.h>
 
 #include <QByteArray>
+#include <QOpenGLContext>
 #include <QQuickWindow>
 #include <QSGRendererInterface>
 #include <string_view>
@@ -76,8 +79,12 @@ RenderProfiler::RenderProfiler(QQuickWindow& window) : QObject(&window), m_Windo
 
 void profile_window(QQuickWindow& window)
 {
-    // Owned by the window, which is its parent.
+    // Each is owned by what it watches, which is its parent.
     new RenderProfiler(window); // NOLINT(cppcoreguidelines-owning-memory)
+    if (auto* shell = window.findChild<QObject*>(QStringLiteral("appShell")); shell != nullptr)
+    {
+        new ScreenMarks(*shell); // NOLINT(cppcoreguidelines-owning-memory)
+    }
 }
 
 void RenderProfiler::ensure_gpu_context()
@@ -102,6 +109,16 @@ void RenderProfiler::ensure_gpu_context()
         void* device = renderer->getResource(&m_Window, QSGRendererInterface::DeviceResource);
         void* device_context = renderer->getResource(&m_Window, QSGRendererInterface::DeviceContextResource);
         m_Gpu = create_d3d11_context(device, device_context);
+    }
+    else if (renderer->graphicsApi() == QSGRendererInterface::OpenGL)
+    {
+        auto* context =
+            static_cast<QOpenGLContext*>(renderer->getResource(&m_Window, QSGRendererInterface::OpenGLContextResource));
+        if (context != nullptr)
+        {
+            m_Gpu = create_opengl_context([context](const char* name) -> GlFunction
+                                          { return context->getProcAddress(name); });
+        }
     }
     if (m_Gpu == nullptr)
     {

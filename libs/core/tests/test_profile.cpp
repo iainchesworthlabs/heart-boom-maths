@@ -65,12 +65,20 @@ TEST_CASE("A replay gives the same events and hashes with the profiler started a
         profile::start(); // a second start does nothing
         CHECK(profile::start_count() == 1);
     }
+    // A section opens and closes in any state of the profiler, twice as well as once.
+    profile::SectionSpan section;
+    section.begin("replays");
+    section.begin("replays");
     const std::vector<ReplayResult> during = play_all();
+    section.end();
+    section.end();
     if (profile::COMPILED_IN)
     {
         profile::stop();
         CHECK_FALSE(profile::active());
     }
+    section.begin("after the profiler stopped");
+    section.end();
     const std::vector<ReplayResult> after = play_all();
 
     REQUIRE(before.size() == during.size());

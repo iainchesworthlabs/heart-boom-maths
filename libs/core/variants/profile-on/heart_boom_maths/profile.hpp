@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace heart_boom_maths::profile
 {
@@ -186,6 +187,45 @@ private:
     ___tracy_source_location_data m_Location{};
     TracyCZoneCtx m_Context{};
     bool m_Open = false;
+};
+
+/// An execution section: a named stretch of the run (the start-up, a stretch of play) that the viewer can filter a
+/// trace by. It has no C++ scope, because play starts in one command and stops in another. begin() does nothing while a
+/// section is open and end() does nothing twice; the destructor closes an open one.
+class SectionSpan
+{
+public:
+    SectionSpan() = default;
+    ~SectionSpan()
+    {
+        end();
+    }
+    SectionSpan(const SectionSpan&) = delete;
+    SectionSpan& operator=(const SectionSpan&) = delete;
+    SectionSpan(SectionSpan&&) = delete;
+    SectionSpan& operator=(SectionSpan&&) = delete;
+
+    void begin(const char* name)
+    {
+        if (m_Id == 0 && active())
+        {
+            // Through "%s", because Tracy takes a printf format. Tracy copies the text, and gives 0 when no viewer is
+            // connected: a section that starts then is not in the trace.
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
+            m_Id = tracy::Profiler::SectionEnter(0, "%s", name);
+        }
+    }
+
+    void end() noexcept
+    {
+        if (const std::uint32_t id = std::exchange(m_Id, 0U); id != 0 && active())
+        {
+            tracy::Profiler::SectionLeave(id);
+        }
+    }
+
+private:
+    std::uint32_t m_Id = 0;
 };
 
 } // namespace heart_boom_maths::profile

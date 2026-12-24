@@ -1,10 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "profiling.hpp"
 
+#include "services/build_info.hpp"
+
+#include <string>
 #include <thread>
 
 namespace heart_boom_maths::game::profiling
 {
+
+namespace
+{
+
+// What the trace measured, for its information window: a trace is often read long after the build has gone.
+std::string build_description()
+{
+    const BuildInfo build = BuildInfo::current();
+    return build.footer() + ", commit " + build.commit + ", branch " + build.branch + ", Qt " + build.qt_version;
+}
+
+} // namespace
 
 Session::Session(const StartupDecision& decision) noexcept
 {
@@ -15,6 +30,7 @@ Session::Session(const StartupDecision& decision) noexcept
     profile::start();
     m_Running = profile::active();
     HBM_THREAD_NAME("main");
+    HBM_INFO(build_description());
 }
 
 Session::~Session()

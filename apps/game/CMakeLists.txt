@@ -475,6 +475,9 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
     target_link_libraries(heart_boom_maths_ui_tests
         PRIVATE heart_boom_maths_app heart_boom_maths_appplugin Qt6::Test Catch2::Catch2 icl::warnings icl::coverage)
     target_include_directories(heart_boom_maths_ui_tests PRIVATE tests)
+    if(ICL_ENABLE_TRACY)
+        target_sources(heart_boom_maths_ui_tests PRIVATE tests/test_screen_marks.cpp)
+    endif()
     # The offscreen platform has no system fonts and warns about it; the test points it at the game's own fonts. The
     # program sets the offscreen platform and the software renderer itself (tests/ui_main.cpp), because a list of
     # variables cannot be passed through catch_discover_tests.

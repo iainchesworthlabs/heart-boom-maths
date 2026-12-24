@@ -339,6 +339,7 @@ void GameController::pause()
 
 void GameController::resume()
 {
+    HBM_ZONE("controller.resume");
     if (m_Session.view().state != SessionState::PAUSED)
     {
         return;
@@ -353,6 +354,7 @@ void GameController::resume()
 
 void GameController::quit()
 {
+    HBM_ZONE("controller.quit");
     m_Session.quit();
     process();
 }
@@ -367,6 +369,7 @@ void GameController::nextLevel()
 
 void GameController::keepGoing()
 {
+    HBM_ZONE("controller.keep_going");
     const bool was_card = is_card(m_Session.view().state);
     m_Session.keep_going();
     leave_card(was_card);
@@ -374,6 +377,7 @@ void GameController::keepGoing()
 
 void GameController::finish()
 {
+    HBM_ZONE("controller.finish");
     m_Session.finish();
     process();
 }
@@ -688,6 +692,7 @@ void GameController::on_application_state(bool active)
     m_Active = active;
     if (active)
     {
+        HBM_MESSAGE("app.came_back");
         m_Services.audio->resume();
         sync_driver(); // a paused run stays paused: the driver only runs while playing
         sync_haptics();
@@ -697,6 +702,7 @@ void GameController::on_application_state(bool active)
         request_cloud_sync();
         return;
     }
+    HBM_MESSAGE("app.put_away");
     // A grown-up's question does not wait for them to come back: whoever picks the device up next meets no open gate.
     cancelGate();
     if (m_Session.view().state == SessionState::PLAYING)
@@ -763,6 +769,15 @@ void GameController::refresh_view()
 
     if (v.state != old.state)
     {
+        // A stretch of play is a section of the trace. A pause, a card or the end of the game closes it.
+        if (v.state == SessionState::PLAYING)
+        {
+            m_PlaySection.begin("play");
+        }
+        else
+        {
+            m_PlaySection.end();
+        }
         emit stateChanged();
         emit playersChanged(); // canChangePlayers follows the state
         update_music();
