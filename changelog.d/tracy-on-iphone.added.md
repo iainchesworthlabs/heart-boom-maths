@@ -1,0 +1,1 @@
+**Developers can profile the game on iPhone and iPad.** A hidden Developer page starts the profiler Tracy and shows the address for the connection. Five taps on the version in About show the way in, and the parental gate is in front of it. The profiler is off until an adult turns it on there. The page also works on Windows, macOS and Linux.

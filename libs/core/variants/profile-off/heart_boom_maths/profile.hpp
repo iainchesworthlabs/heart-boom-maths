@@ -2,7 +2,7 @@
 #pragma once
 
 // The profiling marks, compiled out: CMake puts this directory on the include path when the build has no Tracy (the
-// default, and every sanitizer, coverage, fuzz, web, Android and iOS build). Every mark is empty, so the build has no
+// default, and every sanitizer, coverage, fuzz, web and Android build). Every mark is empty, so the build has no
 // Tracy code, no listener and no cost, and does not need Tracy installed. Its sibling in profile-on has the same names
 // over Tracy. The arguments of a mark are not evaluated: keep them free of side effects, and never make a mark the only
 // use of a variable.
@@ -25,9 +25,16 @@ inline constexpr bool COMPILED_IN = false;
     return 0;
 }
 
+/// Always false: there is no listener for a viewer to connect to.
+[[nodiscard]] constexpr bool connected() noexcept
+{
+    return false;
+}
+
 /// There is no profiler to start or stop, so a program written for both builds calls these and nothing happens.
 inline void start() noexcept {}
 inline void stop() noexcept {}
+inline void listen_again() noexcept {}
 
 /// A named stretch of the run in the build with Tracy, and nothing here.
 class SectionSpan

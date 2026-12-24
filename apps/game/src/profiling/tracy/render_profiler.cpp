@@ -58,8 +58,13 @@ std::vector<FrameSample> FrameLog::take()
     return std::exchange(m_Samples, {});
 }
 
-RenderProfiler::RenderProfiler(QQuickWindow& window) : QObject(&window), m_Window(window)
+RenderProfiler::RenderProfiler(QQuickWindow& window, Attach attach) : QObject(&window), m_Window(window)
 {
+    if (attach == Attach::LATER)
+    {
+        // The first picture was before this: there is no start-up time to report.
+        m_FirstFrameMs.store(0.0, std::memory_order_relaxed);
+    }
     m_Clock.start();
     // Direct, not queued: the signals fire on the scene graph's render thread when it has one, and a zone must
     // timestamp what it brackets, not a queued copy of it.
@@ -77,10 +82,10 @@ RenderProfiler::RenderProfiler(QQuickWindow& window) : QObject(&window), m_Windo
     connect(&window, &QQuickWindow::frameSwapped, this, &RenderProfiler::frame_swapped, direct);
 }
 
-void profile_window(QQuickWindow& window)
+void profile_window(QQuickWindow& window, Attach attach)
 {
     // Each is owned by what it watches, which is its parent.
-    new RenderProfiler(window); // NOLINT(cppcoreguidelines-owning-memory)
+    new RenderProfiler(window, attach); // NOLINT(cppcoreguidelines-owning-memory)
     if (auto* shell = window.findChild<QObject*>(QStringLiteral("appShell")); shell != nullptr)
     {
         new ScreenMarks(*shell); // NOLINT(cppcoreguidelines-owning-memory)

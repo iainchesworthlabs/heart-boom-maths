@@ -17,6 +17,7 @@ add_library(heart_boom_maths_app STATIC
     src/answer_feedback.cpp
     src/event_sounds.cpp
     src/game_controller.cpp
+    src/developer_model.cpp
     src/level_text.cpp
     src/parental_gate.cpp
     src/qml_types.hpp
@@ -171,6 +172,7 @@ set(HEART_BOOM_MATHS_QML_FILES
     qml/ComicCard.qml
     qml/ComicSwitch.qml
     qml/DashedBox.qml
+    qml/DeveloperScreen.qml
     qml/FeedbackTag.qml
     qml/FuseBar.qml
     qml/GameOverScreen.qml
@@ -391,9 +393,10 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
 
     # Profiling (docs/profiling.md). The run-time switch is plain code and is tested in every build; what only a build with
     # Tracy contains (the scripted run, the reader of the scene graph's log) is tested in that build.
-    target_sources(heart_boom_maths_game_tests PRIVATE tests/test_profile_switch.cpp)
+    target_sources(heart_boom_maths_game_tests PRIVATE tests/test_developer_model.cpp tests/test_profile_switch.cpp)
     if(ICL_ENABLE_TRACY)
-        target_sources(heart_boom_maths_game_tests PRIVATE tests/test_profile_run.cpp)
+        target_sources(heart_boom_maths_game_tests PRIVATE tests/test_network_addresses.cpp tests/test_profile_run.cpp)
+        target_link_libraries(heart_boom_maths_game_tests PRIVATE Qt6::Network)
     endif()
     if(Python3_Interpreter_FOUND)
         # A build without Tracy has no Tracy in it, in the program or in the core (whose only Tracy include is profile.hpp,
@@ -467,6 +470,7 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
         tests/test_answer_feedback.cpp
         tests/test_ui_cloud.cpp
         tests/test_ui_components.cpp
+        tests/test_ui_developer.cpp
         tests/test_ui_haptics.cpp
         tests/test_ui_journeys.cpp
         tests/test_ui_play.cpp

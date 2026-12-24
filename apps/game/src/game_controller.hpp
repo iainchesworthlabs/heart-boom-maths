@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "developer_model.hpp"
 #include "heart_boom_maths/profile.hpp"
 #include "heart_boom_maths/save_data.hpp"
 #include "heart_boom_maths/save_manager.hpp"
@@ -56,7 +57,8 @@ struct GameServices
     HapticsService* haptics = nullptr; // optional: a null service is the same as a device that cannot
     LinkOpener* links = nullptr;
     Clock* clock = nullptr;
-    CloudStore* cloud = nullptr; // optional: none is the same as a device that cannot sync (NullCloudStore)
+    CloudStore* cloud = nullptr;         // optional: none is the same as a device that cannot sync (NullCloudStore)
+    DeveloperModel* developer = nullptr; // optional: without one there is no way in to the Developer page
 };
 
 struct GameOptions
@@ -231,6 +233,9 @@ class GameController final : public QObject
     Q_PROPERTY(bool cloudSyncEnabled READ cloud_sync_enabled NOTIFY settingsChanged FINAL)
     Q_PROPERTY(bool cloudSyncAvailable READ cloud_sync_available NOTIFY settingsChanged FINAL)
 
+    // What the Developer page shows (developer_model.hpp), or null. The controller only guards the way in.
+    Q_PROPERTY(heart_boom_maths::game::DeveloperModel* developer READ developer CONSTANT FINAL)
+
     // The parental gate.
     Q_PROPERTY(bool gateActive READ gate_active NOTIFY gateChanged FINAL)
     Q_PROPERTY(GatePurpose gatePurpose READ gate_purpose NOTIFY gateChanged FINAL)
@@ -304,6 +309,7 @@ public:
         GameCenter,
         RemovePlayer,
         CloudSync,
+        Developer,
     };
     Q_ENUM(GatePurpose)
 
@@ -386,6 +392,10 @@ public:
     /// Turning iCloud sync off is immediate, and leaves the copy in the family's iCloud as it is. Turning it on opens
     /// the parental gate, and the switch is set only when the gate is passed. Ignored where the device cannot sync.
     Q_INVOKABLE void requestCloudSync(bool enabled);
+
+    /// Opens the parental gate for the Developer page. The shell opens the page at gatePassed(). Ignored without a
+    /// model.
+    Q_INVOKABLE void requestDeveloper();
 
     /// Opens the parental gate for a web address. Only an https address is accepted: returns false for anything else.
     /// The address opens (through LinkOpener) only when submitGate() gets the right number.
@@ -495,6 +505,7 @@ public:
     [[nodiscard]] bool haptics_available() const;
     [[nodiscard]] bool cloud_sync_enabled() const;
     [[nodiscard]] bool cloud_sync_available() const;
+    [[nodiscard]] DeveloperModel* developer() const;
     [[nodiscard]] bool gate_active() const;
     [[nodiscard]] GatePurpose gate_purpose() const;
     [[nodiscard]] QString gate_words() const;

@@ -9,7 +9,8 @@
 // The Tracy client is built for manual lifetime (vcpkg-overlay-ports/tracy): it does not exist until start() runs,
 // which the app layer does only when asked (apps/game/src/profiling/profile_switch.hpp). Until then every mark is one
 // relaxed load and a branch that is not taken: no thread, no socket, no allocation. With on-demand mode, once started,
-// nothing is collected until a viewer connects, and the listener is bound to the loopback interface (only-localhost).
+// nothing is collected until a viewer connects. The listener is bound to the loopback interface (only-localhost), but
+// on iOS it is not, because no viewer can run on the device.
 //
 // Nothing here reads or changes a game rule: a mark observes, the state of a session is integers and is not touched, so
 // a replay gives the same events and hashes with the profiler off, started, or not built in.
@@ -59,8 +60,8 @@ inline std::atomic<int> g_StartCount{0};   // NOLINT(cppcoreguidelines-avoid-non
     return active() && tracy::GetProfiler().IsConnected();
 }
 
-/// Starts the Tracy client: its worker thread, the loopback listener and the discovery broadcast. Call it once, before
-/// the threads that should be profiled start. Does nothing the second time.
+/// Starts the Tracy client: its worker thread and its listener, and on a desktop the discovery broadcast. Call it once.
+/// A zone that is open on any thread at that moment is not in the trace. Does nothing the second time.
 inline void start() noexcept
 {
     if (!detail::g_Running.load(std::memory_order_acquire) && detail::g_StartCount.load() == 0)
@@ -77,6 +78,16 @@ inline void stop() noexcept
     if (detail::g_Running.exchange(false, std::memory_order_acq_rel))
     {
         tracy::ShutdownProfiler();
+    }
+}
+
+/// Opens the listener again when no viewer is connected: iOS takes the port from a program that it suspends. The
+/// overlay port's own addition to Tracy (vcpkg-overlay-ports/tracy/listen-again.patch).
+inline void listen_again() noexcept
+{
+    if (active())
+    {
+        tracy::ListenAgain();
     }
 }
 

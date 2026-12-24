@@ -12,4 +12,8 @@ inline constexpr bool AUTOSTART = @HBM_PROFILE_AUTOSTART_VALUE@;
 /// cannot select the wrong directory unnoticed.
 inline constexpr bool TRACY_BUILT = @HBM_PROFILE_TRACY_VALUE@;
 
+/// Whether only a program on the same machine can connect to the profiler: true everywhere but in the iOS build. CMake
+/// reads it from the Tracy client that the build links.
+inline constexpr bool LOOPBACK_ONLY = @HBM_PROFILE_LOOPBACK_VALUE@;
+
 } // namespace heart_boom_maths::game::profiling

@@ -52,7 +52,7 @@ class RenderProfiler : public QObject
     Q_OBJECT
 
 public:
-    explicit RenderProfiler(QQuickWindow& window);
+    RenderProfiler(QQuickWindow& window, Attach attach);
 
     /// Milliseconds from the start of main() to the first presented frame, or below zero before there is one.
     [[nodiscard]] double first_frame_ms() const

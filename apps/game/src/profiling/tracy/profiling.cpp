@@ -23,7 +23,15 @@ std::string build_description()
 
 Session::Session(const StartupDecision& decision) noexcept
 {
-    if (!decision.enabled || profile::active())
+    if (decision.enabled)
+    {
+        start();
+    }
+}
+
+void Session::start() noexcept
+{
+    if (profile::active())
     {
         return;
     }

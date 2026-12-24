@@ -18,7 +18,7 @@ Heart Boom Maths must have the lowest age rating in each store. That is 4+ on th
 | Typed names stay on the family's own devices | Names are in the save file. Only if an adult turns iCloud sync on do they also go to that family's iCloud account, and nowhere else. They never reach the developer |
 | iCloud sync is off by default and behind the parental gate | A Settings switch on iPhone and iPad only. With it off, or on any other platform, the game touches no cloud API: nothing reads, writes or listens to the store. The one cloud API in the code base is `NSUbiquitousKeyValueStore`, in `src/platform/ios/cloud_platform.mm` |
 | No permissions beyond what a store lists for a game with no data | Haptics use `performHapticFeedback` on Android, which needs none (never `Vibrator.vibrate()` and its VIBRATE permission), the UIKit feedback generators on iOS and `navigator.vibrate` in a browser. They collect and send nothing. See [Haptics](haptics.md) |
-| No listening socket in a shipped build unless asked | The desktop release builds carry the Tracy client dormant: it starts only for `--profile` or `HBM_PROFILE=1`, and then listens on the loopback interface only. The web, Android and iOS builds have no Tracy, and CI checks that. See [Profiling](profiling.md) |
+| No listening socket in a shipped build unless asked | The desktop release builds and the iPhone and iPad app carry the Tracy client dormant. On a desktop it starts for `--profile`, `HBM_PROFILE=1` or the switch of the Developer page, and it listens on the loopback interface only. On iPhone and iPad only that switch starts it. An adult must first find the hidden page and pass the parental gate. Then a computer on the same network can connect and read times and details of the device. It cannot read names, and the app never starts a connection. The web and Android builds have no Tracy, and CI checks that. See [Profiling](profiling.md) |
 
 The iPhone and iPad app also goes in the App Store Kids Category ([below](#apple-kids-category)).
 
@@ -123,6 +123,8 @@ Each item is a task for M5 or M7, and the result goes in the PRD.
 - [ ] iCloud signed out, and iCloud Drive off while signed in: the row is not offered, nothing crashes, and signing back in resumes sync.
 - [ ] Find where a parent can delete the game's iCloud data in the iCloud settings, and write the exact path into the privacy policy.
 - [ ] On a desktop release package, with no flag and no `HBM_PROFILE`, nothing listens on port 8086 (`netstat`). The notices list `TracyClient.dll` or the Tracy library.
+- [ ] On an iPhone, install the game and do not open the Developer page. From a computer on the same network, a connection to port 8086 fails.
+- [ ] On an iPhone, turn the profiler on, off, and start the game again. The game shows no permission prompt, and the port is open only while the switch permits it.
 - [x] Parental gate form checked against Apple's current rules (10 December 2026, above).
 - [ ] Parental gate form checked against Google's current rules for children's apps.
 

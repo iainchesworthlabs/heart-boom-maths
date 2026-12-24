@@ -47,7 +47,8 @@
 
     <!-- No usage text for any permission: the game asks for none (no camera, microphone, location, photos, contacts,
          tracking or notifications). Add the text with the first permission it asks for; verify_game_app.sh refuses the keys
-         it lists until then. -->
+         it lists until then. The profiler needs none: Apple's TN3179 asks for local network access to send or to connect,
+         and the profiler only accepts a connection (vcpkg.json leaves its broadcast out). -->
 
     <!-- A launch screen in the property list: without one iOS runs the program in a legacy 320 x 480 window and scales it
          up. The colour is in Assets.xcassets (LaunchBackground). -->

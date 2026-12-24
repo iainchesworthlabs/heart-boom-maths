@@ -4,6 +4,7 @@
 // What the ui tests share: a controller on fake services that a test drives by hand, and a harness that loads a QML
 // component of the module into an offscreen window.
 
+#include "developer_model.hpp"
 #include "fakes.hpp"
 #include "game_controller.hpp"
 #include "heart_boom_maths/save_store.hpp"
@@ -25,6 +26,25 @@
 
 namespace hbm_test
 {
+
+/// A profiler that opens no port: what the Developer page asked of it, and what it answers.
+struct FakeProfiler
+{
+    int starts = 0;
+    bool connected = false;
+    QStringList addresses{QStringLiteral("192.0.2.7")};
+
+    [[nodiscard]] heart_boom_maths::game::ProfilerControl control()
+    {
+        return {.available = true,
+                .loopback_only = false,
+                .start = [this] { ++starts; },
+                .started = [this] { return starts > 0; },
+                .connected = [this] { return connected; },
+                .listen_again = [] {},
+                .addresses = [this] { return addresses; }};
+    }
+};
 
 /// A controller with every service recorded and a clock that moves only when told to.
 struct UiRig
@@ -63,6 +83,8 @@ struct UiRig
     heart_boom_maths::MemorySaveStore store;
     FakeCloudStore cloud;
     int gate_seeds_used = 0;
+    FakeProfiler profiler;
+    heart_boom_maths::game::DeveloperModel developer{profiler.control()};
     heart_boom_maths::game::GameController controller;
 };
 

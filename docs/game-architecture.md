@@ -373,7 +373,7 @@ The rules are plain C++ in `BackedHapticsService`, and each platform's `HapticBa
 
 This is one screen in the app layer. `GameController::requestLink(url)` opens the gate, and accepts only an https address. `submitGate(typed)` checks the number, and calls `LinkOpener::open` only when the number is correct.
 
-The gate also protects the Game Center switch, the iCloud sync switch and removing a player. The only links v1 needs are the privacy policy and the source repository, both on About. The code has only one call that opens a URL, and a CI check fails if there is another.
+The gate also protects the Developer page, the Game Center switch, the iCloud sync switch and removing a player. The only links v1 needs are the privacy policy and the source repository, both on About. The code has only one call that opens a URL, and a CI check fails if there is another.
 
 The form is a number written in words that the adult types back. It is checked against the current Apple and Google rules for children's apps before release.
 

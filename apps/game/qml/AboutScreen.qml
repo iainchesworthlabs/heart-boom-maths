@@ -7,6 +7,9 @@ import QtQuick.Layouts
 // notices open a text that scrolls over this screen, and Privacy policy and Source code ask the controller to open a web
 // address, which puts the parental gate in front of it. Nothing here opens an address itself.
 //
+// Five taps on the version show a fifth row, Developer, for the people who work on the game. The controller puts the
+// parental gate in front of that page too.
+//
 // A focus scope: the shell gives the screen the keyboard, and the scope passes it on to the frame (or to the text viewer
 // while one is open), so the Android back key reaches the screen that is on top.
 FocusScope {
@@ -16,6 +19,11 @@ FocusScope {
 
     // The text on show over this screen: "" for none, "licence" or "notices".
     property string viewer: ""
+
+    // The taps on the version so far, and how many show the Developer row. It is hidden again when About closes.
+    property int versionTaps: 0
+    readonly property int developerTaps: 5
+    readonly property bool developerShown: root.game.developer !== null && root.versionTaps >= root.developerTaps
 
     signal backClicked
 
@@ -59,6 +67,12 @@ FocusScope {
             contentHeight: column.implicitHeight + 8 * frame.unit
             boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
+            // The Developer row is the last one, below the window on a phone, so the list goes to it when it shows.
+            onContentHeightChanged: {
+                if (root.developerShown) {
+                    contentY = Math.max(0, contentHeight - height);
+                }
+            }
 
             // A window too short for every row scrolls, and this bar says there is more below. It sits on the Flickable
             // itself, not on its content, and is white with an ink outline so it shows over the cards' shadows too.
@@ -116,6 +130,10 @@ FocusScope {
                             color: Theme.ink
                             font.family: Theme.bodyFont
                             font.pixelSize: 18 * frame.unit
+
+                            TapHandler {
+                                onTapped: root.versionTaps += 1
+                            }
                         }
                         // Text only: a mail link would leave the game, and then it would need the parental gate.
                         Text {
@@ -303,6 +321,25 @@ FocusScope {
                     shadowOffset: 5
                     horizontalPadding: 12
                     onClicked: root.game.requestLink(root.game.repositoryUrl)
+                }
+
+                RowButton {
+                    objectName: "developerButton"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 56 * frame.unit
+                    visible: root.developerShown
+                    unit: frame.unit
+                    label: qsTr("Developer")
+                    hint: qsTr("ask an adult first")
+                    variant: "secondary"
+                    displayLabel: false
+                    pixelSize: 20 * frame.unit
+                    hintPixelSize: 16 * frame.unit
+                    borderWidth: Theme.outlineSmall
+                    radius: 16
+                    shadowOffset: 5
+                    horizontalPadding: 12
+                    onClicked: root.game.requestDeveloper()
                 }
             }
         }

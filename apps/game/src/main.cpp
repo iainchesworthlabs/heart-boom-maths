@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "developer_model.hpp"
 #include "game_controller.hpp"
 #include "heart_boom_maths/save_store.hpp"
 #include "heart_boom_maths/version.hpp"
@@ -71,17 +72,24 @@ int argument_value(std::span<const std::string_view> arguments, std::string_view
 
 void wait_for_the_profiler(const profiling::Session& profiler, const profiling::StartupDecision& decision)
 {
-    static_cast<void>(std::fputs("Tracy profiler started: connect a Tracy 0.15 profiler to 127.0.0.1:8086\n", stderr));
+    static_cast<void>(
+        std::fputs(profiling::LOOPBACK_ONLY
+                       ? "Tracy profiler started: connect a Tracy 0.15 profiler to 127.0.0.1:8086\n"
+                       : "Tracy profiler started: connect a Tracy 0.15 profiler to port 8086 of this device\n",
+                   stderr));
     if (!decision.wait)
     {
         return;
     }
     // A person is never left with a window that does not open: the wait ends on its own.
     constexpr std::chrono::seconds WAIT_LIMIT(30);
-    static_cast<void>(std::fputs("Waiting up to 30 s for a profiler to connect (--profile-wait)\n", stderr));
+    const std::chrono::seconds limit =
+        decision.source == profiling::SwitchSource::DEVELOPER_PAGE ? heart_boom_maths::game::LAUNCH_WAIT : WAIT_LIMIT;
+    const std::string waiting = "Waiting up to " + std::to_string(limit.count()) + " s for a profiler to connect\n";
+    static_cast<void>(std::fputs(waiting.c_str(), stderr));
     // Static in a build without Tracy and a member in one with it, so it is called on the session.
     // NOLINTNEXTLINE(readability-static-accessed-through-instance)
-    const bool connected = profiler.wait_for_profiler(WAIT_LIMIT);
+    const bool connected = profiler.wait_for_profiler(limit);
     static_cast<void>(
         std::fputs(connected ? "A profiler connected\n" : "No profiler connected: starting anyway\n", stderr));
 }
@@ -111,12 +119,30 @@ int main(int argc, char* argv[])
         scripted_run = has_argument(arguments, profiling::RUN_FLAG);
     }
 
+    // Static, so it can come before the application object: the folder of the save has the name in it, and the switches
+    // of the Developer page are read from there now.
+    QCoreApplication::setApplicationName(QStringLiteral("heart-boom-maths"));
+    // A test run and a scripted run follow their command line alone.
+    heart_boom_maths::game::DeveloperSettings developer_settings;
+    profiling::SavedSwitches saved_switches;
+    if constexpr (profiling::ENABLED)
+    {
+        if (!smoke_test && !scripted_run)
+        {
+            developer_settings = heart_boom_maths::game::DeveloperSettings::in_directory(
+                heart_boom_maths::game::FileSaveStore::default_directory());
+            saved_switches.profile = developer_settings.profiling();
+            saved_switches.wait = developer_settings.take_launch_wait();
+        }
+    }
+
     // The profiler, if one is asked for, is the first thing started and the last stopped, so that it outlives every
     // thread that can be inside a zone. A build without Tracy has nothing to start, and this does nothing.
     const QByteArray profile_environment = qgetenv(std::string(profiling::ENVIRONMENT_VARIABLE).c_str());
     const profiling::StartupDecision profile_decision = profiling::decide_startup(
-        profiling::AUTOSTART, profile_environment.isNull() ? nullptr : profile_environment.constData(), arguments);
-    const profiling::Session profiler(profile_decision);
+        profiling::AUTOSTART, profile_environment.isNull() ? nullptr : profile_environment.constData(), arguments,
+        saved_switches);
+    profiling::Session profiler(profile_decision);
     // NOLINTNEXTLINE(readability-static-accessed-through-instance): static only in a build without Tracy.
     if (profiler.running())
     {
@@ -128,7 +154,6 @@ int main(int argc, char* argv[])
     profiling::prepare_scene_graph_log(arguments);
     HBM_ZONE_FN();
     QGuiApplication app(argc, argv);
-    QGuiApplication::setApplicationName(QStringLiteral("heart-boom-maths"));
     QGuiApplication::setApplicationVersion(QString::fromUtf8(
         heart_boom_maths::VERSION_STRING.data(), static_cast<qsizetype>(heart_boom_maths::VERSION_STRING.size())));
 
@@ -170,6 +195,24 @@ int main(int argc, char* argv[])
     }
     SaveStore& store =
         smoke_test || scripted_run ? static_cast<SaveStore&>(memory_store) : static_cast<SaveStore&>(*app_store);
+    // The Developer page starts the profiler later than the launch does, when the window is there already.
+    QQuickWindow* window = nullptr;
+    const auto start_profiler = [&profiler, &window]
+    {
+        profiler.start();
+        if (window != nullptr)
+        {
+            profiling::profile_window(*window, profiling::Attach::LATER);
+        }
+    };
+    game::DeveloperModel developer({.available = profiling::ENABLED,
+                                    .loopback_only = profiling::LOOPBACK_ONLY,
+                                    .start = start_profiler,
+                                    .started = [] { return profile::active(); },
+                                    .connected = [] { return profile::connected(); },
+                                    .listen_again = [] { profile::listen_again(); },
+                                    .addresses = [] { return profiling::viewer_addresses(); }},
+                                   developer_settings);
     game::GameServices services;
     services.store = &store;
     services.quarantine = app_store.get();
@@ -179,11 +222,14 @@ int main(int argc, char* argv[])
     services.links = &links;
     services.clock = &clock;
     services.cloud = cloud.get();
+    services.developer = &developer;
     game::GameController controller(services, game::GameOptions::with_random_seed());
     // Leaving the Active state (background, lock screen, a window losing focus) pauses and saves.
     QObject::connect(
         &app, &QGuiApplication::applicationStateChanged, &controller, [&controller](Qt::ApplicationState state)
         { controller.on_application_state(Qt::ApplicationStates(state).testFlag(Qt::ApplicationActive)); });
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &developer,
+                     &game::DeveloperModel::on_application_state);
     // Qt's browser platform does not report a hidden tab as a change of application state, so the page's visibility
     // takes the same path. It does nothing off the web.
     game::platform::watch_page_visibility([&controller](bool visible) { controller.on_application_state(visible); });
@@ -200,11 +246,11 @@ int main(int argc, char* argv[])
     }
 
     const auto roots = engine.rootObjects();
-    auto* window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.first());
+    window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.first());
     // NOLINTNEXTLINE(readability-static-accessed-through-instance): static only in a build without Tracy.
     if ((profiler.running() || scripted_run) && window != nullptr)
     {
-        profiling::profile_window(*window);
+        profiling::profile_window(*window, profiling::Attach::AT_LAUNCH);
     }
     startup.end();
     if constexpr (profiling::ENABLED)

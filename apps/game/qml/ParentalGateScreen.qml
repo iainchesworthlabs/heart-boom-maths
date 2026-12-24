@@ -4,7 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 
 // The parental gate (board CP17): a number written in words, which a grown-up types back with the keypad (or a keyboard)
-// before a web address opens, Game Center or iCloud sync turns on or a player is removed. OPEN (TURN ON, REMOVE) stays grey until the number
+// before a web address opens, Game Center or iCloud sync turns on, a player is removed or the Developer page
+// opens. OPEN (TURN ON, REMOVE) stays grey until the number
 // typed is the number asked for. The controller owns the number and the check; this screen only shows the words and passes
 // the digits on.
 //
@@ -32,6 +33,9 @@ ScreenFrame {
         }
         if (root.forRemovingPlayer) {
             return qsTr("To remove %1, type this number:").arg(root.game.gatePlayerName);
+        }
+        if (root.game.gatePurpose === GameController.Developer) {
+            return qsTr("To open the developer page, type this number:");
         }
         if (root.game.gateUrl === root.game.privacyPolicyUrl) {
             return qsTr("To open the privacy policy, type this number:");

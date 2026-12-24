@@ -27,6 +27,7 @@
 #   * every sound file of apps/game/audio is in the executable, as a Qt resource: its name is found in the resource name
 #     table of the executable (Qt writes names as UTF-16, big-endian). The files themselves may be compressed there, so the
 #     size says nothing; a missing name means the game would start silent;
+#   * the Tracy profiler is in the executable, for the switch of the Developer page (docs/profiling.md);
 #   * the sizes of the bundle and of the executable are printed, and written to the job summary on CI.
 #
 # macOS only (plutil, otool, nm, codesign).
@@ -49,7 +50,7 @@ while [ $# -gt 0 ]; do
     --signed) signed=true; common_args+=("$1"); shift ;;
     --bundle-id|--executable|--version) common_args+=("$1" "${2:?}"); shift 2 ;;
     --store) common_args+=("$1"); shift ;;
-    -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "verify_game_app.sh: unknown argument '$1'" >&2; exit 2 ;;
     *) target="$1"; shift ;;
   esac
@@ -197,6 +198,11 @@ for wav in "$audio_dir"/*.wav; do
   audio_count=$((audio_count + 1))
 done
 echo "    audio: $audio_count sound files found in the executable as resources"
+
+# The name that Tracy's client gives its own thread, which no other code here contains.
+tracy="$(strings -a "$exe" | grep -c 'Tracy Profiler' || true)"
+[ "$tracy" -gt 0 ] || fail "the Tracy profiler is not in the executable, so the Developer page has nothing to switch on (or Tracy renamed its thread: update this check)"
+echo "    executable: has the Tracy profiler, which only the Developer page starts"
 
 # Notes only: what could reach the network, as the linker sees it.
 network_frameworks="$(grep -E '/(CFNetwork|Network|NetworkExtension|WebKit|SafariServices)\.framework/' <<<"$frameworks" | sed 's|.*/||' | tr '\n' ' ' || true)"

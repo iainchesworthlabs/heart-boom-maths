@@ -41,6 +41,7 @@ GameServices make_services(UiRig& rig)
     services.links = &rig.links;
     services.clock = &rig.clock;
     services.cloud = &rig.cloud;
+    services.developer = &rig.developer;
     return services;
 }
 

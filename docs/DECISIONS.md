@@ -49,7 +49,20 @@ The project owner permits Tracy in `libs/core`. The rule that the core includes 
 
 Profiling is on in debug builds.
 
-Desktop release builds (Windows, Linux, macOS) contain Tracy, but it is dormant, as the organisation standard permits. It listens on the loopback interface only, and collects nothing until a viewer connects. It starts only when a person asks for it at run time, with an environment variable or a command line option. So a person can profile a release without a new build. The iOS, Android and WebAssembly builds are built without Tracy, so the shipped mobile and web apps have no profiler listener at all. Sanitizer, coverage and fuzz builds leave it off.
+Desktop release builds (Windows, Linux, macOS) contain Tracy, but it is dormant, as the organisation standard permits. It listens on the loopback interface only, and collects nothing until a viewer connects. It starts only when a person asks for it at run time, with an environment variable or a command line option. So a person can profile a release without a new build.
+
+The Android and WebAssembly builds are built without Tracy, so they have no profiler listener at all. The iOS build was the same until version 1.0.1 (see the next decision). Sanitizer, coverage and fuzz builds leave it off.
+
+## Tracy in the iPhone and iPad app (24 Dec 2026)
+
+The project owner decided that the App Store app contains Tracy from version 1.0.1, as Snake does. This replaces the rule of 15 November for iOS. The app has it dormant, and the only way to start it is a switch on the Developer page. That page is hidden, and the parental gate is in front of it.
+
+Two things are different from Snake, because the app is Made for Kids:
+
+- The profiler never starts by default, not even in a TestFlight build.
+- The client does not announce itself on the network. Apple's [TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) asks for a permission and an entitlement to send a broadcast, and for neither to accept a connection. So the app has no local network prompt. A person types the address that the page shows.
+
+The privacy policy and the App Store text change with the release of 1.0.1, not before.
 
 ## Haptics (15 Nov 2026)
 

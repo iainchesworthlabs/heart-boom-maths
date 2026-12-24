@@ -5,11 +5,11 @@
     python3 tools/ci/check_presets_tracy.py [--root DIR]
     python3 tools/ci/check_presets_tracy.py --self-test
 
-The desktop release presets carry the Tracy client, dormant (docs/profiling.md). Tracy opens a listening socket when it is
-started, so the builds that ship as web pages and phone apps, and the sanitizer, coverage and fuzz builds, must not have it
-at all. For every configure preset in CMakePresets.json, with `inherits` resolved, this reports a preset that:
+The desktop release presets and the iOS game preset carry the Tracy client, dormant (docs/profiling.md). Tracy opens a
+listening socket when it is started, so the web and Android builds, and the sanitizer, coverage and fuzz builds, must not
+have it at all. For every configure preset in CMakePresets.json, with `inherits` resolved, this reports a preset that:
 
-  mobile-web   builds for WebAssembly, Android or iOS (by its toolchain, its system name or its name) and has
+  mobile-web   builds for WebAssembly or Android (by its toolchain, its system name or its name) and has
                ICL_ENABLE_TRACY on or the vcpkg feature `profiling` selected
   instrumented has a sanitizer (ICL_SANITIZERS), coverage (ICL_ENABLE_COVERAGE) or fuzzing (ICL_FUZZING) on and has
                ICL_ENABLE_TRACY on or the feature `profiling` selected
@@ -26,7 +26,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-MOBILE_WEB_NAMES = ("ios", "android", "wasm")
+MOBILE_WEB_NAMES = ("android", "wasm")
 OFF_VALUES = {"", "OFF", "FALSE", "0", "NO", "N", "IGNORE", "NOTFOUND"}
 
 
@@ -73,9 +73,8 @@ def find_problems(root: Path) -> list[str]:
             continue
         toolchain = info["toolchain"].lower()
         system = cache.get("CMAKE_SYSTEM_NAME", "").lower()
-        if name.startswith(MOBILE_WEB_NAMES) or "emscripten" in toolchain or "qt.toolchain" in toolchain \
-                or system in {"ios", "android"}:
-            problems.append(f"{name}: mobile-web: a WebAssembly, Android or iOS preset has Tracy on")
+        if name.startswith(MOBILE_WEB_NAMES) or "emscripten" in toolchain or system == "android":
+            problems.append(f"{name}: mobile-web: a WebAssembly or Android preset has Tracy on")
         if is_on(cache.get("ICL_SANITIZERS")) or is_on(cache.get("ICL_ENABLE_COVERAGE")) or is_on(cache.get("ICL_FUZZING")):
             problems.append(f"{name}: instrumented: a sanitizer, coverage or fuzzing preset has Tracy on")
     return problems
@@ -101,8 +100,7 @@ def self_test() -> int:
     on = {"ICL_ENABLE_TRACY": "ON", "VCPKG_MANIFEST_FEATURES": "profiling"}
     expect("a desktop release with Tracy", [base, {"name": "linux-release", "inherits": "base", "cacheVariables": on}])
     expect("a preset with no Tracy", [base, {"name": "ios-release", "inherits": "base", "cacheVariables": {}}])
-    expect("an iOS preset with Tracy", [base, {"name": "ios-release", "inherits": "base", "cacheVariables": on}],
-           "mobile-web")
+    expect("an iOS preset with Tracy", [base, {"name": "ios-release", "inherits": "base", "cacheVariables": on}])
     expect("Tracy inherited by an Android preset",
            [{"name": "t", "hidden": True, "cacheVariables": on}, {"name": "android-arm64", "inherits": "t"}], "mobile-web")
     expect("a WebAssembly preset by its toolchain",
@@ -135,10 +133,10 @@ def main(argv: list[str] | None = None) -> int:
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:
-        print(f"{len(problems)} problem(s): Tracy must not be in a mobile, web, sanitizer, coverage or fuzz preset.",
+        print(f"{len(problems)} problem(s): Tracy must not be in an Android, web, sanitizer, coverage or fuzz preset.",
               file=sys.stderr)
         return 1
-    print("No WebAssembly, Android, iOS, sanitizer, coverage or fuzz preset has Tracy.")
+    print("No WebAssembly, Android, sanitizer, coverage or fuzz preset has Tracy.")
     return 0
 
 

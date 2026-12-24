@@ -111,7 +111,7 @@ by name. Their names carry the caller's job name as a prefix.
 the bundle. It needs no secret. The signed build and the TestFlight upload are the `ios` job of `release.yml`
 (`docs/releasing.md`).
 
-`ios-game-build.yml` is the same type of workflow for the whole game. It installs the macOS and iOS Qt kits, configures the `ios-game-release` preset and builds unsigned. Then it checks the bundle with `apps/game/ios/verify_game_app.sh`: orientations, capabilities, frameworks, size, and the entitlements file that CMake writes. It keeps its logs for a week when it fails.
+`ios-game-build.yml` is the same type of workflow for the whole game. It installs vcpkg and the macOS and iOS Qt kits, configures the `ios-game-release` preset and builds unsigned. Then it checks the bundle with `apps/game/ios/verify_game_app.sh`: orientations, capabilities, frameworks, the profiler, size, and the entitlements file that CMake writes. It keeps its logs for a week when it fails.
 
 The `ios` job of `release.yml` reads the provisioning profile. It sets `HEART_BOOM_MATHS_IOS_GAME_CENTER` and `HEART_BOOM_MATHS_IOS_ICLOUD` to ON only when the profile has the applicable entitlement. The iCloud one must have the value `TEAMID.<bundle id>`. Then the job checks the signed IPA against those settings (`verify_game_app.sh --game-center ... --icloud ...`) and prints both in the job summary. See [iOS, Game Center and iCloud sync](ios.md).
 
