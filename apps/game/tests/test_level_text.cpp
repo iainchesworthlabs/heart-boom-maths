@@ -41,6 +41,13 @@ TEST_CASE("The next-up line names the level and what it asks", "[unit][level_tex
     CHECK(next_up_text(t, 13) == "Next: level 13, endless mode, with less time and more difficult sums");
 }
 
+TEST_CASE("An endless level says nothing of time in a game with no timer", "[unit][level_text]")
+{
+    const Tuning& t = Tuning::defaults();
+    CHECK(level_blurb(t, 13, false) == "endless mode, with more difficult sums");
+    CHECK(next_up_text(t, 13, false) == "Next: level 13, endless mode, with more difficult sums");
+}
+
 TEST_CASE("A level number below 1 is read as level 1", "[unit][level_text]")
 {
     const Tuning& t = Tuning::defaults();

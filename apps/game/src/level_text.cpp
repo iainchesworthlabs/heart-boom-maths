@@ -26,11 +26,12 @@ std::string operation_words(Operations operations)
 
 } // namespace
 
-std::string level_blurb(const Tuning& tuning, int level)
+std::string level_blurb(const Tuning& tuning, int level, bool timed)
 {
     if (level > tuning.campaign_levels)
     {
-        return "endless mode, with less time and more difficult sums";
+        return timed ? "endless mode, with less time and more difficult sums"
+                     : "endless mode, with more difficult sums";
     }
     const LevelSpec& spec = tuning.levels[static_cast<std::size_t>(std::max(level, 1)) - 1];
     switch (spec.shape)
@@ -47,9 +48,9 @@ std::string level_blurb(const Tuning& tuning, int level)
     return {};
 }
 
-std::string next_up_text(const Tuning& tuning, int next_level)
+std::string next_up_text(const Tuning& tuning, int next_level, bool timed)
 {
-    return "Next: level " + std::to_string(next_level) + ", " + level_blurb(tuning, next_level);
+    return "Next: level " + std::to_string(next_level) + ", " + level_blurb(tuning, next_level, timed);
 }
 
 } // namespace heart_boom_maths::game

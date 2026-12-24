@@ -55,7 +55,7 @@ class GameSession
 public:
     GameSession(const Tuning& tuning, std::uint64_t seed);
 
-    void start_game(int start_level = 1);
+    void start_game(int start_level = 1, PlayMode mode = PlayMode::CLASSIC);
     void tick();
     void answer(int tile_index);
     void use_hint();
@@ -197,6 +197,7 @@ Version 2 (decided 15 Nov 2026, see `SPEC.md`, Players and Sync) splits the docu
 | `players[].removed` | A removed player is kept as a mark, so a merge cannot bring the player back |
 | `players[].coins` | One entry per device that earned or spent for this player. The wallet is the sum of `earned` less the sum of `spent`, never below 0 |
 | `players[].best` | The player's best final score |
+| `players[].rush_best` | The player's best Rush score. Optional on reading, 0 when absent |
 | `players[].cleared` | The highest campaign level that the player completed, 0 for none. Optional on reading: when absent it is 12 for a player with the win mark and 0 for any other |
 
 A version 1 save migrates to one player, `first`, and keeps its run. Its coins become `earned` under the device, and its top 10 entries get numbers in rank order. A later field for a new feature is optional on reading, and takes its default when it is absent, as `haptics` did. So the version does not change for each one. In version 2 `game_center`, `haptics` and `cloud_sync` are optional on reading. `id`, `sound`, `music`, `current_player` and `next_seq` are required.
@@ -485,7 +486,7 @@ A replay is a seed, a tuning name and a list of commands with the tick each arri
 }
 ```
 
-A command's `tick` is the number of `tick()` calls made before it, and the runner makes them between commands. A `start_game` can have a `level`, the start level, when it is not 1. The optional fields are:
+A command's `tick` is the number of `tick()` calls made before it, and the runner makes them between commands. A `start_game` can have a `level`, the start level, when it is not 1. It can have a `mode`, `calm` or `rush`, when it is not the normal game. The optional fields are:
 
 - `wallet` and `won_once`: the first save values.
 - `end_tick`: the ticks continue to this number after the last command, so a run can end with the boom.

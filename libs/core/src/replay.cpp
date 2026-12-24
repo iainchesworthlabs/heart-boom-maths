@@ -97,6 +97,32 @@ const Tuning* replay_tuning(std::string_view name) noexcept
     return nullptr;
 }
 
+std::string_view play_mode_name(PlayMode mode) noexcept
+{
+    switch (mode)
+    {
+    case PlayMode::CLASSIC:
+        return "classic";
+    case PlayMode::CALM:
+        return "calm";
+    case PlayMode::RUSH:
+        return "rush";
+    }
+    return "";
+}
+
+std::optional<PlayMode> play_mode_from_name(std::string_view name) noexcept
+{
+    for (const PlayMode mode : {PlayMode::CLASSIC, PlayMode::CALM, PlayMode::RUSH})
+    {
+        if (name == play_mode_name(mode))
+        {
+            return mode;
+        }
+    }
+    return std::nullopt;
+}
+
 std::string hash_to_hex(std::uint64_t hash)
 {
     constexpr std::string_view DIGITS = "0123456789abcdef";
@@ -246,6 +272,16 @@ std::expected<Replay, std::string> parse_replay(std::string_view text)
             }
             command.level = static_cast<int>(*level);
         }
+        if (const json::Value* member = item.find("mode"); member != nullptr && *action == ReplayAction::START_GAME)
+        {
+            const std::string* text_mode = member->get_string();
+            const std::optional<PlayMode> mode = text_mode != nullptr ? play_mode_from_name(*text_mode) : std::nullopt;
+            if (!mode)
+            {
+                return fail(where + R"(.mode: must be "classic", "calm" or "rush")");
+            }
+            command.mode = *mode;
+        }
         replay.commands.push_back(command);
     }
 
@@ -327,6 +363,10 @@ std::string write_replay(const Replay& replay)
         {
             out += ", \"level\": " + std::to_string(c.level);
         }
+        if (c.action == ReplayAction::START_GAME && c.mode != PlayMode::CLASSIC)
+        {
+            out += ", \"mode\": \"" + std::string(play_mode_name(c.mode)) + "\"";
+        }
         out += " }";
     }
     out += replay.commands.empty() ? "]" : "\n  ]";
@@ -374,7 +414,7 @@ std::vector<Event> ReplayRunner::apply(const ReplayCommand& command)
     switch (command.action)
     {
     case ReplayAction::START_GAME:
-        m_Session.start_game(command.level);
+        m_Session.start_game(command.level, command.mode);
         break;
     case ReplayAction::ANSWER:
         m_Session.answer(command.tile);

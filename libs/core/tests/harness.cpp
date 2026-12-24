@@ -42,6 +42,7 @@ const char* const USAGE =
     "  heart_boom_maths_harness --script FILE|-  [--seed N]\n"
     "  heart_boom_maths_harness --auto POLICY    [--seed N] [--wallet N] [--won-once] [--think TICKS]\n"
     "                                            [--clear-level N] [--endless-to N]\n"
+    "                                            [--mode MODE] [--start-level N]\n"
     "  heart_boom_maths_harness --regenerate DIR | --check DIR\n"
     "\n"
     "  --script FILE|-     play the commands of a replay file (or of standard input)\n"
@@ -57,6 +58,8 @@ const char* const USAGE =
     "  --think TICKS       ticks a policy takes to answer; 20 ticks are one second (default 30)\n"
     "  --clear-level N     stop when level N has been cleared\n"
     "  --endless-to N      keep going past level 12 until level N starts, then pause and quit\n"
+    "  --mode MODE         classic (default), calm or rush\n"
+    "  --start-level N     the level the game starts at (default 1)\n"
     "  --record FILE       write the run as a replay file with fresh hashes\n"
     "  --note TEXT         the note written into a recorded replay\n"
     "  --quiet             print only the final line\n"
@@ -75,6 +78,8 @@ struct Options
     std::optional<std::uint64_t> seed;
     std::int64_t wallet = 0;
     bool won_once = false;
+    PlayMode mode = PlayMode::CLASSIC;
+    int start_level = 1;
     int think = DEFAULT_THINK_TICKS;
     int clear_level = 0;
     int endless_to = 0;
@@ -198,6 +203,20 @@ std::expected<Options, std::string> parse_args(const std::vector<std::string>& a
         {
             problem = number(arg, o.clear_level);
         }
+        else if (arg == "--start-level")
+        {
+            problem = number(arg, o.start_level);
+        }
+        else if (arg == "--mode")
+        {
+            const auto text = value(arg);
+            const auto mode = text ? play_mode_from_name(*text) : std::nullopt;
+            if (!mode)
+            {
+                return fail("--mode needs classic, calm or rush");
+            }
+            o.mode = *mode;
+        }
         else if (arg == "--endless-to")
         {
             problem = number(arg, o.endless_to);
@@ -275,6 +294,14 @@ std::string recipe_of(const Options& o)
     if (o.endless_to != 0)
     {
         text += " --endless-to " + std::to_string(o.endless_to);
+    }
+    if (o.mode != PlayMode::CLASSIC)
+    {
+        text += " --mode " + std::string(play_mode_name(o.mode));
+    }
+    if (o.start_level != 1)
+    {
+        text += " --start-level " + std::to_string(o.start_level);
     }
     text += " --auto " + *o.policy;
     if (*o.policy == "random")
@@ -503,7 +530,13 @@ public:
 
     void command(ReplayAction action, int tile = -1)
     {
-        const ReplayCommand c{m_Runner.tick_count(), action, tile};
+        command(ReplayCommand{.action = action, .tile = tile});
+    }
+
+    /// The command as given, at the tick the run has reached.
+    void command(ReplayCommand c)
+    {
+        c.tick = m_Runner.tick_count();
         m_Recording.commands.push_back(c);
         m_Printer(&c, m_Runner.apply(c), m_Runner);
     }
@@ -691,7 +724,7 @@ std::expected<Played, std::string> play_auto(const Options& o, std::ostream& out
         switch (v.state)
         {
         case SessionState::IDLE:
-            play.command(ReplayAction::START_GAME);
+            play.command(ReplayCommand{.level = o.start_level, .mode = o.mode});
             break;
         case SessionState::GAME_OVER:
             return Played{play.recording(), play.result()};
@@ -741,7 +774,7 @@ std::expected<Played, std::string> play_script(const Replay& script, const Optio
     for (const ReplayCommand& c : start.commands)
     {
         play.tick_to(c.tick);
-        play.command(c.action, c.tile);
+        play.command(c);
     }
     play.tick_to(start.end_tick);
     Played played{play.recording(), play.result()};

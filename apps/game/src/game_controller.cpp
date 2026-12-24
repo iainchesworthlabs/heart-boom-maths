@@ -161,7 +161,7 @@ GameController::~GameController()
 
 // ---- Commands ----------------------------------------------------------------------------------------------------
 
-void GameController::startGame(int level)
+void GameController::startGame(int level, Mode mode)
 {
     HBM_ZONE("controller.start_game");
     const SessionState before = m_Session.view().state;
@@ -175,7 +175,7 @@ void GameController::startGame(int level)
         qCWarning(lc_game) << "A game cannot start at level" << level;
         return;
     }
-    m_Session.start_game(level);
+    m_Session.start_game(level, static_cast<PlayMode>(mode));
     arm_tile_guard();
     m_ScoreSubmitted = false;
     m_NameRank = 0;
@@ -197,6 +197,12 @@ void GameController::startGame(int level)
     }
     process();
     persist();
+}
+
+void GameController::playAgain()
+{
+    const SessionView& v = m_Session.view();
+    startGame(v.start_level, static_cast<Mode>(v.mode));
 }
 
 bool GameController::continueGame()
@@ -699,8 +705,9 @@ void GameController::refresh_view()
     m_Before = old;
     m_Shown = v;
 
-    const bool level_changed = v.level != old.level || v.endless != old.endless ||
-                               v.questions_per_level != old.questions_per_level || v.ticks_total != old.ticks_total ||
+    const bool level_changed = v.mode != old.mode || v.start_level != old.start_level || v.level != old.level ||
+                               v.endless != old.endless || v.questions_per_level != old.questions_per_level ||
+                               v.ticks_total != old.ticks_total ||
                                v.seconds_per_right_answer != old.seconds_per_right_answer ||
                                v.seconds_per_wrong_answer != old.seconds_per_wrong_answer;
 
@@ -836,7 +843,7 @@ void GameController::handle_event(const Event& event)
             {QStringLiteral("levelPoints"), m_LevelCountsKnown ? m_LevelAnswerPoints + event.points : 0},
             {QStringLiteral("levelCoins"), m_LevelCountsKnown ? m_LevelAnswerCoins + event.coins : 0},
             {QStringLiteral("complete"), m_LevelCountsKnown},
-            {QStringLiteral("nextUp"), to_qstring(next_up_text(*m_Tuning, event.level + 1))},
+            {QStringLiteral("nextUp"), to_qstring(next_up_text(*m_Tuning, event.level + 1, timed()))},
         };
         if (Player* player = current_player(m_Save); player != nullptr)
         {
@@ -903,13 +910,24 @@ void GameController::finish_game(const Event& event)
     // Every finished game counts towards the player's best, whether or not it earns a place in the top 10. NEW BEST!
     // means it beat the best from before this game, and a score of 0 never does.
     Player* player = current_player(m_Save);
-    m_NewBest = player != nullptr && m_FinalScore > 0 && m_FinalScore > player->best;
-    if (player != nullptr)
+    // Rush has a best of its own and Calm has no score, so neither touches the best, the top 10 or the leaderboard of
+    // the normal game.
+    const PlayMode mode = m_Session.view().mode;
+    const bool ranked = mode == PlayMode::CLASSIC;
+    m_NewBest = false;
+    if (player != nullptr && mode == PlayMode::RUSH)
     {
+        m_NewBest = m_FinalScore > player->rush_best;
+        record_rush_best(*player, m_FinalScore);
+    }
+    else if (player != nullptr && ranked)
+    {
+        m_NewBest = m_FinalScore > 0 && m_FinalScore > player->best;
         record_best(*player, m_FinalScore);
     }
 
-    const std::optional<int> rank = rank_for_score(m_Save.shared.top10, m_FinalScore, *m_Tuning);
+    const std::optional<int> rank =
+        ranked ? rank_for_score(m_Save.shared.top10, m_FinalScore, *m_Tuning) : std::nullopt;
     m_NameRank = rank.value_or(0);
     m_HighlightRank = 0;
     int saved_rank = 0;
@@ -929,7 +947,10 @@ void GameController::finish_game(const Event& event)
     if (!m_ScoreSubmitted)
     {
         m_ScoreSubmitted = true;
-        m_Services.scores->submit(m_FinalScore);
+        if (ranked)
+        {
+            m_Services.scores->submit(m_FinalScore);
+        }
     }
     // Saved without a sync here: the rank the screens are told below must be the rank in the list as it is now. The
     // sync is the last thing this does.
@@ -1371,6 +1392,21 @@ GameController::State GameController::state() const
     return to_state(m_Session.view().state);
 }
 
+GameController::Mode GameController::mode() const
+{
+    return static_cast<Mode>(m_Session.view().mode);
+}
+
+bool GameController::timed() const
+{
+    return m_Session.view().timed;
+}
+
+int GameController::start_level() const
+{
+    return m_Session.view().start_level;
+}
+
 int GameController::level() const
 {
     return m_Session.view().level;
@@ -1602,6 +1638,12 @@ qint64 GameController::best_score() const noexcept
     return player != nullptr ? player->best : 0;
 }
 
+qint64 GameController::rush_best() const noexcept
+{
+    const Player* player = current_player(m_Save);
+    return player != nullptr ? player->rush_best : 0;
+}
+
 int GameController::highlight_rank() const
 {
     return m_HighlightRank;
@@ -1629,6 +1671,7 @@ QVariantMap GameController::saved_run() const
     return {
         {QStringLiteral("level"), v.level},
         {QStringLiteral("secondsLeft"), v.seconds_left},
+        {QStringLiteral("mode"), QVariant::fromValue(static_cast<Mode>(v.mode))},
     };
 }
 

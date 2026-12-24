@@ -58,6 +58,7 @@ add_executable(heart_boom_maths_core_tests
     test_core_property.cpp
     test_endless.cpp
     test_json.cpp
+    test_play_modes.cpp
     test_profile.cpp
     test_question_generator.cpp
     test_replay.cpp

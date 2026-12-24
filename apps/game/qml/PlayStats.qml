@@ -19,6 +19,8 @@ ColumnLayout {
     property int wallet: 0
     property int walletDelta: 0
     property bool plainPoints: false
+    // False in Calm, which has no points and no multiplier: the wallet is then alone.
+    property bool scored: true
 
     readonly property bool falling: multiplierBefore > multiplier
 
@@ -29,6 +31,7 @@ ColumnLayout {
 
     // The points.
     Item {
+        visible: root.scored
         Layout.fillWidth: true
         Layout.preferredHeight: pointsRow.implicitHeight + (root.plainPoints ? 0 : 12 + 2 * root.metrics.pointsBorder)
         Accessible.role: Accessible.StaticText
@@ -78,6 +81,7 @@ ColumnLayout {
             id: multiplierBadge
 
             objectName: "multiplierBadge"
+            visible: root.scored
             Layout.fillWidth: true
             Layout.preferredWidth: root.falling ? 1.5 : 1
             Layout.preferredHeight: root.metrics.badgeFont + 8 + 2 * root.metrics.badgeBorder

@@ -353,6 +353,12 @@ Item {
                 if (root.continueFailed) {
                     return qsTr("The game cannot open that saved game. You can start a new game.");
                 }
+                if (root.hasCaption && root.saved.mode === GameController.Calm) {
+                    return qsTr("Saved game: level %1, Calm").arg(root.saved.level);
+                }
+                if (root.hasCaption && root.saved.mode === GameController.Rush) {
+                    return qsTr("Saved game: Rush, %1 left").arg(Theme.formatTime(root.saved.secondsLeft));
+                }
                 if (root.hasCaption) {
                     return qsTr("Saved game: level %1, time %2").arg(root.saved.level).arg(Theme.formatTime(root.saved.secondsLeft));
                 }

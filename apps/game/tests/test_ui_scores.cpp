@@ -1066,3 +1066,107 @@ TEST_CASE("Screenshots of the result and score screens for the hand check agains
         }
     }
 }
+
+TEST_CASE("A Calm game shows no timer and no points on any of its screens", "[ui][scores][play][modes]")
+{
+    const SizeCase window = GENERATE(SizeCase{"phone", PHONE}, SizeCase{"desktop", DESKTOP});
+    CAPTURE(window.name);
+    Shell s(window.size);
+    s.c().startGame(1, GameController::Mode::Calm);
+    s.h.settle();
+    for (const char* name : {"heartBomb", "fuseBar", "pointsValue", "multiplierBadge", "alertBanner"})
+    {
+        INFO(name);
+        CHECK_FALSE(s.visible(name));
+    }
+    CHECK(s.visible("coinWallet"));
+    CHECK(s.text_of("modeBadge") == "CALM");
+    CHECK(s.text_of("questionCount") == "1 / 10");
+    s.check_inside({"pauseButton", "modeBadge", "questionCount", "coinWallet", "questionCard", "answerGrid"});
+
+    s.rig.answer_wrong();
+    s.h.settle();
+    CHECK(s.visible("wrongTag"));
+    CHECK_FALSE(s.visible("timeFlash"));
+    s.wait_out_holds();
+
+    s.c().pause();
+    s.h.settle();
+    CHECK_FALSE(s.visible("pauseHeart"));
+    CHECK_FALSE(s.visible("pausePoints"));
+    CHECK(s.text_of("pauseNote") == "The game waits until you tap RESUME");
+    s.c().resume();
+
+    for (int i = 0; i < 9; ++i)
+    {
+        s.rig.answer_right();
+    }
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "levelClear");
+    CHECK(s.label_of("answersRow") == "9 of 10 correct");
+    CHECK(s.value_of("answersRow").isEmpty());
+    CHECK_FALSE(s.visible("timeRow"));
+    CHECK_FALSE(s.visible("levelPointsRow"));
+    CHECK(s.visible("coinsCard"));
+
+    s.tap("nextLevelButton");
+    s.c().pause();
+    s.c().quit();
+    s.h.settle();
+    REQUIRE(s.screen() == "gameOver");
+    CHECK_FALSE(s.visible("scoreRow"));
+    CHECK_FALSE(s.visible("bestScoreRow"));
+    CHECK(s.value_of("levelReachedRow") == "2");
+    CHECK(s.visible("coinsEarnedRow"));
+}
+
+TEST_CASE("A Calm win promises no bonus and no bomb", "[ui][scores][win][modes]")
+{
+    SaveData data;
+    data.shared.players[0].cleared = 12;
+    Shell s(PHONE, serialise(data).value());
+    s.c().startGame(12, GameController::Mode::Calm);
+    s.clear_level();
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "won");
+    CHECK_FALSE(s.visible("bonusCard"));
+    CHECK_FALSE(s.text_of("endlessNote").contains("bomb"));
+    s.tap("keepGoingButton");
+    s.wait_out_holds();
+    CHECK(s.c().level() == 13);
+    CHECK(s.visible("endlessBadge"));
+    CHECK_FALSE(s.visible("modeBadge"));
+}
+
+TEST_CASE("A Rush game counts its sums and ends on its own best score", "[ui][scores][play][modes]")
+{
+    SaveData data;
+    data.shared.players[0].cleared = 4;
+    Shell s(PHONE, serialise(data).value());
+    s.c().startGame(4, GameController::Mode::Rush);
+    s.h.settle();
+    CHECK(s.text_of("modeBadge") == "RUSH");
+    CHECK(s.text_of("questionCount") == "SUM 1");
+    CHECK(s.visible("heartBomb"));
+    CHECK(s.visible("fuseBar"));
+    for (int i = 0; i < 12; ++i)
+    {
+        s.rig.answer_right();
+    }
+    s.wait_out_holds();
+    CHECK(s.text_of("questionCount") == "SUM 13");
+    s.c().pause();
+    s.h.settle();
+    CHECK(s.text_of("pauseQuestion") == "13");
+    s.c().resume();
+    s.rig.play_for_ms(61000);
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "gameOver");
+    CHECK(s.label_of("bestScoreRow") == "BEST RUSH");
+    CHECK(s.value_of("bestScoreRow") == s.value_of("scoreRow"));
+    CHECK(s.visible("newBestBadge"));
+    CHECK(s.text_of("playAgainNote") == "PLAY AGAIN starts at level 4");
+    s.tap("playAgainButton");
+    CHECK(s.c().mode() == GameController::Mode::Rush);
+    CHECK(s.c().level() == 4);
+}

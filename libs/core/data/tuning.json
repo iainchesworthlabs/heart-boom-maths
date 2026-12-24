@@ -27,6 +27,7 @@
   "perfect_level_coins": 5,
   "win_bonus_coins": 1000,
   "skipped_level_points": 300,
+  "rush_seconds": 60,
   "hint_cost_coins": 2,
   "hint_tiles_removed": 2,
   "top10_size": 10,

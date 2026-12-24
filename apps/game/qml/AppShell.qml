@@ -434,7 +434,7 @@ Item {
                 return root.game.hasSavedRun ? qsTr("NEW GAME") : qsTr("PLAY");
             }
             onBackRequested: root.back()
-            onPlayRequested: root.game.startGame()
+            onPlayRequested: root.game.state === GameController.GameOver && root.overlay !== "title" ? root.game.playAgain() : root.game.startGame()
         }
     }
 }
