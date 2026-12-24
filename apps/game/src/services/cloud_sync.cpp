@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "services/cloud_sync.hpp"
 
+#include "heart_boom_maths/profile.hpp"
 #include "heart_boom_maths/save_codec.hpp"
 #include "heart_boom_maths/save_merge.hpp"
 
 #include <optional>
+#include <string>
 #include <utility>
 
 namespace heart_boom_maths::game
@@ -16,6 +18,19 @@ namespace
 constexpr CloudSyncResult refused(std::string_view reason) noexcept
 {
     return {.outcome = CloudSyncOutcome::REFUSED, .write_failed = false, .reason = reason};
+}
+
+// The two calls into the system's store, which can take a time of their own that the merge must not be blamed for.
+std::optional<std::string> read_copy(CloudStore& cloud)
+{
+    HBM_ZONE("cloud.read");
+    return cloud.read();
+}
+
+bool write_copy(CloudStore& cloud, const std::string& text)
+{
+    HBM_ZONE("cloud.write");
+    return cloud.write(text);
 }
 
 /// The cloud takes this device's shared part as it is, because it held nothing or nothing this build can read.
@@ -30,7 +45,7 @@ CloudSyncResult replace_cloud_copy(CloudStore& cloud, const SharedData& shared, 
     {
         return refused("the players and scores are too large to send");
     }
-    if (!cloud.write(*text))
+    if (!write_copy(cloud, *text))
     {
         return {.outcome = CloudSyncOutcome::NOTHING_TO_DO, .write_failed = true, .reason = {}};
     }
@@ -56,7 +71,7 @@ CloudSyncResult sync_with_cloud(CloudStore& cloud, SaveData& local,
                                 const std::function<std::string(const SharedData&)>& new_player_id,
                                 const Tuning& tuning)
 {
-    const std::optional<std::string> stored = cloud.read();
+    const std::optional<std::string> stored = read_copy(cloud);
     if (!stored.has_value())
     {
         return replace_cloud_copy(cloud, local.shared, tuning);
@@ -113,7 +128,7 @@ CloudSyncResult sync_with_cloud(CloudStore& cloud, SaveData& local,
     bool write_failed = false;
     if (cloud_changed)
     {
-        write_failed = !cloud.write(*text);
+        write_failed = !write_copy(cloud, *text);
     }
     return {.outcome = outcome_of(local_changed, cloud_changed && !write_failed),
             .write_failed = write_failed,

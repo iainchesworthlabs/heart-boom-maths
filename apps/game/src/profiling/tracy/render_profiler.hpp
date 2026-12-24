@@ -41,8 +41,9 @@ private:
 
 /// Brackets the phases of every frame of one QQuickWindow with Tracy zones: the synchronisation of the GUI thread with
 /// the scene graph, the RHI frame, the scene graph's render and its main render pass, plus a frame mark and a plot of
-/// the time between presentations. Where the graphics backend is Direct3D 11 a GPU zone is drawn around the pass; on
-/// any backend that has timestamps the GPU's time for the last completed frame is plotted as "GPU frame time (ms)".
+/// the time between presentations. Where the graphics backend is Direct3D 11 or OpenGL a GPU zone is drawn around the
+/// pass; on any backend that has timestamps the GPU's time for the last completed frame is plotted as "GPU frame time
+/// (ms)".
 ///
 /// The handlers are connected directly, so they run on the scene graph's render thread, where a GPU context must live.
 /// Installed from main() by profile_window(), only while the profiler runs.

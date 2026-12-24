@@ -105,8 +105,8 @@ $TOOLS/tracy-csvexport -u -p game.tracy > plots.csv   # zone events, then the pl
 The capture ends when the program exits. Interactively, run the `tracy-profiler` GUI (0.15.x) and press Connect.
 
 In the GUI: the frame set `UI` is the presentation cadence (one frame per presented picture). Threads `main`
-(the GUI thread) and the scene graph's render thread carry the zones. Plots are listed below. Messages mark the phases of
-a scripted run and the graphics backend.
+(the GUI thread) and the scene graph's render thread carry the zones. Plots are listed below. Messages mark the screens and the phases of a scripted run. Sections filter the timeline to the start-up or to play.
+The information window has the version, the revision, the branch and the graphics backend.
 
 ## What is instrumented
 
@@ -117,12 +117,12 @@ interface: rename one deliberately.
 |---|---|
 | core: session | `session.start_game`, `.begin_level`, `.deal_question`, `.tick`, `.answer`, `.use_hint`, `.next_level`, `.snapshot`, `.restore`, `.state_hash` |
 | core: question generator | `generator.begin_level` (the deck build), `generator.next` (the deal), `generator.snapshot` |
-| core: data | `json.parse`, `json.write`, `save.parse`, `save.serialise`, `save_manager.load`, `save_manager.save`, `replay.parse`, `replay.write`, `replay.run` |
-| controller | `controller.construct`, `.start_game`, `.continue_game`, `.answer`, `.use_hint`, `.pause`, `.next_level`, `.save_name`, `.submit_gate`, `.on_application_state`, `.advance_time`, `.process`, `.refresh_view`, `.handle_event`, `.remember_answer`, `.finish_game`, `.sync_driver`, `.update_music`, `.persist`, `.remember_run`, `.apply_settings` |
+| core: data | `json.parse`, `json.write`, `save.parse`, `save.serialise`, `save.parse_shared`, `save.serialise_shared`, `save.merge`, `save_manager.load`, `save_manager.save`, `replay.parse`, `replay.write`, `replay.run` |
+| controller | `controller.construct`, `.start_game`, `.continue_game`, `.answer`, `.use_hint`, `.pause`, `.resume`, `.quit`, `.next_level`, `.keep_going`, `.finish`. `.save_name`, `.select_player`, `.add_player`, `.rename_player`, `.submit_gate`, `.on_application_state`, `.advance_time`. `.process`, `.refresh_view`, `.handle_event`, `.remember_answer`, `.finish_game`, `.sync_driver`, `.update_music`, `.persist`, `.save_now`, `.remember_run`, `.cloud_sync`, `.apply_settings` |
 | tick driver, feedback, gate | `tick_driver.ticks_due`, `feedback.on_correct`, `.on_wrong`, `.on_game_over`, `.hold`, `.clear`, `.read_answered`, `gate.make_challenge`, `gate.answer_matches` |
-| services | `save_store.load`, `.store`, `.set_damaged_aside`. `audio.play_effect`, `.play_music`, `.set_enabled`, `.refresh_music`, `.load_players`, `.backend_play_effect`. `notices.read`. `build_info.current` |
+| services | `save_store.load`, `.store`, `.set_damaged_aside`. `audio.play_effect`, `.play_music`, `.set_enabled`, `.refresh_music`, `.load_players`, `.backend_play_effect`. `cloud.read`, `.write`. `scores.set_enabled`, `.submit`. `haptics.fire`. `notices.read`. `build_info.current` |
 | start-up | `main`, `startup.load_qml` |
-| scene graph (render thread) | `render.sync` is the blocked GUI thread while the scene graph copies the QML scene. `render.rhi_frame` is the whole RHI frame: start, record, submit and present. `render.frame` is the scene graph's render. `render.pass` is the record of the main pass. `render.gpu` is the work of the GPU for the pass, on Direct3D 11 only |
+| scene graph (render thread) | `render.sync` is the blocked GUI thread while the scene graph copies the QML scene. `render.rhi_frame` is the whole RHI frame: start, record, submit and present. `render.frame` is the scene graph's render. `render.pass` is the record of the main pass. `render.gpu` is the work of the GPU for the pass, on Direct3D 11 and OpenGL |
 
 The plots are:
 
@@ -132,14 +132,20 @@ The plots are:
 - `profile.phase`: the phase of a scripted run.
 - With `--profile-sg-stats`: `qsg.nodes`, `qsg.batches`, `qsg.frame_ms`, `qsg.sync_ms`, `qsg.render_ms`, `qsg.swap_ms` and `qsg.renderer_*_ms`.
 
-The messages are `session.alert_entered`, `graphics backend: ...`, the phases of a scripted run and `render.gpu_zone_unavailable`. The frame set is `UI`.
+The messages are:
+
+- `screen.<name>`: the screen or the page that shows, with its name in `AppShell.qml`.
+- `app.put_away` and `app.came_back`.
+- `session.alert_entered`, `graphics backend: ...`, the phases of a scripted run and `render.gpu_zone_unavailable`.
+
+The frame set is `UI`. The section `startup` is from the start of `main` to the loaded window. The section `play` is a level that runs, until a pause, a card or the end. A section that starts before the viewer connects is not in the trace, so use `--profile-wait` for `startup`.
 
 ### The scene graph, CPU and GPU
 
 `RenderProfiler` (`apps/game/src/profiling/tracy/render_profiler.cpp`) connects to the window's signals. They are `beforeSynchronizing` to `afterSynchronizing`, `beforeFrameBegin` to `afterFrameEnd`, `beforeRendering` to `afterRendering`, `beforeRenderPassRecording` to `afterRenderPassRecording`, and `frameSwapped`. It draws the zones above on the render thread, because a GPU context must be there. It is installed only while the profiler runs, or for a scripted run.
 
-- **GPU zone.** On Direct3D 11, Qt's default on Windows, Tracy's D3D11 context uses the device and the immediate context of Qt (`QSGRendererInterface`). The timestamps go around the main render pass, between `beginExternalCommands()` and `endExternalCommands()`. Those calls first replay the commands that Qt recorded, so the timestamps are in order. Other backends get no GPU zone, only the plot. The Tracy D3D12, Metal, OpenGL and Vulkan contexts need command lists or descriptors that Qt does not give, or code for each API. They are not built, and the trace says
-  `render.gpu_zone_unavailable`.
+- **GPU zone.** On Direct3D 11, Qt's default on Windows, Tracy's D3D11 context uses the device and the immediate context of Qt (`QSGRendererInterface`). On OpenGL, Qt's default on Linux, Tracy's OpenGL context uses the functions of the window's `QOpenGLContext`. The timestamps go around the main render pass, between `beginExternalCommands()` and `endExternalCommands()`. Those calls first replay the commands that Qt recorded, so the timestamps are in order.
+- **No GPU zone.** Metal and Direct3D 12 get only the plot, because Tracy needs a pass descriptor or a command list that Qt does not give. Vulkan is not the default on any desktop, and Tracy's context for it needs one more dependency, so it is not built. A driver with no timestamps gets no zone. The trace then says `render.gpu_zone_unavailable`.
 - **GPU frame time plot.** The plot "GPU frame time (ms)" shows `QRhiCommandBuffer::lastCompletedGpuTime()` (Qt 6.6 and later). The RHI must have timestamps, and the profiling code asks for them with `QSG_RHI_PROFILE=1`. D3D11, Metal, Vulkan and OpenGL with timer queries support `QRhi::Timestamps`. The RHI's header is semi-public, so a build with Tracy links Qt's
   `GuiPrivate` target.
 - **Batches and nodes.** Qt exposes no API for these. `--profile-sg-stats` turns on the scene graph's own log (`QSG_RENDERER_DEBUG=render` and `qt.scenegraph.time.*`) and reads it (`scene_graph_log.cpp`). It gives the nodes, the batches and the phases of each frame, as plots and as counts in the summary. The format is Qt's and can change. The log also costs frame time, so take it in a separate run.
@@ -153,11 +159,12 @@ It needs a build with Tracy (the profile, release or debug presets) and does not
 
 Each phase gets a part of the seconds in proportion to its weight. The phases are:
 
-- The title.
+- The title, and the new game page.
 - A level on a phone window (390 by 844).
 - The alert. Wrong answers remove time until the alert is on, and then the script stops the answers.
 - A level on a tablet window (820 by 1180) and on a desktop window (1280 by 800).
 - Endless play at a fast pace, to about level 26.
+- A rush in Times tables, and then the look again page with the sums that it missed.
 - The top 10 on the phone and the tablet.
 
 The game has two size classes (`Theme.compactMaxWidth` is 600), so the tablet and the desktop are two shapes of the same class. For each phase, the summary has:
@@ -188,7 +195,7 @@ A started client with no viewer costs memory and the thread. Use `--no-profile` 
 
 ## The first profile
 
-These are the results of one capture of the game, on one machine that also ran other builds. So read the orders of magnitude and the ratios, not the last digit.
+These are the results of one capture of the game before version 1.0, on one machine that also ran other builds. The scripted run did not have the new game page, the rush or the look again page then. So read the orders of magnitude and the ratios, not the last digit.
 
 - Machine: AMD Ryzen 9 5950X, 96 GB, NVIDIA GeForce RTX 4090, Windows 11 Pro for Workstations 10.0.26200. The screen is one Acer X34 P (3440 by 1440). Qt reports a 10 ms refresh period, and Qt's animation driver runs at 60 Hz (16.7 ms).
 - Renderer: Direct3D 11 through Qt's RHI, the threaded render loop.
@@ -283,6 +290,8 @@ Include `heart_boom_maths/profile.hpp` (the core's, which the app layer uses too
 | `HBM_FRAME_MARK("name")` | a frame boundary of a named set |
 | `HBM_THREAD_NAME("name")` | names the calling thread, once per thread |
 | `HBM_INFO(view)` | text for the trace's information window |
+
+`profile::ZoneSpan` is a zone and `profile::SectionSpan` is a section that start in one function and stop in another.
 
 Rules:
 

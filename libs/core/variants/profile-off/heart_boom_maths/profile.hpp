@@ -29,6 +29,17 @@ inline constexpr bool COMPILED_IN = false;
 inline void start() noexcept {}
 inline void stop() noexcept {}
 
+/// A named stretch of the run in the build with Tracy, and nothing here.
+class SectionSpan
+{
+public:
+    // Called on an object, as its sibling must be.
+    // NOLINTBEGIN(readability-convert-member-functions-to-static)
+    void begin(const char* /*name*/) noexcept {}
+    void end() noexcept {}
+    // NOLINTEND(readability-convert-member-functions-to-static)
+};
+
 } // namespace heart_boom_maths::profile
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)

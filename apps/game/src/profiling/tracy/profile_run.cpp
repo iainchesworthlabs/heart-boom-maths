@@ -44,7 +44,10 @@ enum class Script
     PLAY,
     ALERT,
     ENDLESS,
+    RUSH,
     TOP10,
+    NEW_GAME,
+    LOOK_AGAIN,
 };
 
 } // namespace
@@ -174,10 +177,17 @@ ProfileRun::ProfileRun(GameController& controller, QQuickWindow& window, RenderP
     const QSize tablet(820, 1180);
     const QSize desktop(1280, 800);
     m_Phases = {
-        {"title-phone", Script::TITLE, phone, 4},    {"play-phone", Script::PLAY, phone, 12},
-        {"alert-phone", Script::ALERT, phone, 6},    {"play-tablet", Script::PLAY, tablet, 12},
-        {"play-desktop", Script::PLAY, desktop, 12}, {"endless-desktop", Script::ENDLESS, desktop, 40},
-        {"top10-phone", Script::TOP10, phone, 3},    {"top10-tablet", Script::TOP10, tablet, 3},
+        {"title-phone", Script::TITLE, phone, 4},
+        {"new-game-phone", Script::NEW_GAME, phone, 3},
+        {"play-phone", Script::PLAY, phone, 12},
+        {"alert-phone", Script::ALERT, phone, 6},
+        {"play-tablet", Script::PLAY, tablet, 12},
+        {"play-desktop", Script::PLAY, desktop, 12},
+        {"endless-desktop", Script::ENDLESS, desktop, 40},
+        {"rush-phone", Script::RUSH, phone, 10},
+        {"look-again-phone", Script::LOOK_AGAIN, phone, 3}, // the sums that the rush before it missed
+        {"top10-phone", Script::TOP10, phone, 3},
+        {"top10-tablet", Script::TOP10, tablet, 3},
     };
     int total_weight = 0;
     for (const Phase& phase : m_Phases)
@@ -244,7 +254,13 @@ void ProfileRun::begin_phase(std::size_t index)
     {
     case Script::TITLE:
     case Script::TOP10:
+    case Script::NEW_GAME:
+    case Script::LOOK_AGAIN:
         leave_game_for_title();
+        break;
+    case Script::RUSH:
+        leave_game_for_title();
+        start_game(phase);
         break;
     case Script::ALERT:
         // The alert comes from a level already running: the earlier phase left one going, and a new game covers the
@@ -287,11 +303,28 @@ void ProfileRun::save_a_name()
     }
 }
 
-void ProfileRun::show_top10()
+void ProfileRun::start_game(const Phase& phase)
 {
+    if (phase.script == Script::RUSH)
+    {
+        // Another world, and the mode that has no level cards.
+        m_Controller.startGame(1, GameController::Mode::Rush, GameController::World::TimesTables);
+        return;
+    }
+    m_Controller.startGame();
+}
+
+void ProfileRun::open_page(const char* show)
+{
+    // Once in a phase, on its first step.
+    if (m_Counter != 0)
+    {
+        return;
+    }
+    m_Counter = 1;
     if (auto* shell = m_Window.findChild<QObject*>(QStringLiteral("appShell")); shell != nullptr)
     {
-        QMetaObject::invokeMethod(shell, "showTop10");
+        QMetaObject::invokeMethod(shell, show);
     }
 }
 
@@ -320,12 +353,12 @@ void ProfileRun::play_script(const Phase& phase, std::int64_t phase_ms)
         save_a_name();
         if (phase_ms >= m_NextActionMs)
         {
-            m_Controller.startGame();
+            start_game(phase);
             m_NextActionMs = phase_ms + CARD_DWELL_MS;
         }
         return;
     case GameController::State::Idle:
-        m_Controller.startGame();
+        start_game(phase);
         return;
     case GameController::State::Playing:
         break;
@@ -383,15 +416,18 @@ void ProfileRun::step()
     case Script::TITLE:
         break;
     case Script::TOP10:
-        if (m_Counter == 0)
-        {
-            show_top10();
-            m_Counter = 1;
-        }
+        open_page("showTop10");
+        break;
+    case Script::NEW_GAME:
+        open_page("showNewGame");
+        break;
+    case Script::LOOK_AGAIN:
+        open_page("showLookAgain");
         break;
     case Script::PLAY:
     case Script::ALERT:
     case Script::ENDLESS:
+    case Script::RUSH:
         play_script(phase, phase_ms);
         break;
     }

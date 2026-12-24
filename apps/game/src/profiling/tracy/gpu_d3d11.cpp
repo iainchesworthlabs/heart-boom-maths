@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Direct3D 11 GPU context for the Tracy build on Windows. CMake compiles it in place of gpu_none.cpp.
+// Direct3D 11 GPU context for the Tracy build on Windows. CMake compiles it in place of gpu_d3d11_none.cpp.
 //
 // The device and its immediate context come from the window's QSGRendererInterface as void*, so this file needs no Qt.
 // It is created and driven on the scene graph's render thread: begin_zone() puts a timestamp before the pass's draw

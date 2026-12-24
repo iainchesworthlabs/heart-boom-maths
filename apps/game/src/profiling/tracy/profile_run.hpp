@@ -83,9 +83,10 @@ struct PhaseFrame
 [[nodiscard]] double percentile(std::vector<double> values, double percent);
 
 /// Plays scripted games through the real controller and the real window for a fixed time, so that a trace shows what
-/// the game does when it is played: the title, a level on a phone, a tablet and a desktop window, the alert, endless
-/// play and the top 10. Each phase is named in the trace by a message and a plot, and its frame statistics go in the
-/// summary. It quits the program when it is done. A profiling build only: no other build contains it.
+/// the game does when it is played: the title, the new game page, a level on a phone, a tablet and a desktop
+/// window, the alert, endless play, a rush, the look again page and the top 10. Each phase is named in the trace by a
+/// message and a plot, and its frame statistics go in the summary. It quits the program when it is done. A profiling
+/// build only: no other build contains it.
 class ProfileRun : public QObject
 {
     Q_OBJECT
@@ -108,7 +109,8 @@ private:
     void play_script(const Phase& phase, std::int64_t phase_ms);
     void leave_game_for_title();
     void save_a_name();
-    void show_top10();
+    void start_game(const Phase& phase);
+    void open_page(const char* show); // the name of a function of AppShell.qml
     [[nodiscard]] int visible_items() const;
     [[nodiscard]] double refresh_period_ms() const;
 

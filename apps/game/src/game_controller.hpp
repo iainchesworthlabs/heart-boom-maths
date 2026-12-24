@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "heart_boom_maths/profile.hpp"
 #include "heart_boom_maths/save_data.hpp"
 #include "heart_boom_maths/save_manager.hpp"
 #include "heart_boom_maths/save_store.hpp"
@@ -626,6 +627,7 @@ private:
     QVariantMap m_Answered;
     bool m_TickingPlaying = false;
     MusicId m_Music = MusicId::NONE;
+    profile::SectionSpan m_PlaySection; // open while a level plays, in a build with Tracy
 
     QVariantMap m_LevelClear;
     // Added up from the answer events of the level on screen, for the level-clear card. Unknown (false) after CONTINUE
