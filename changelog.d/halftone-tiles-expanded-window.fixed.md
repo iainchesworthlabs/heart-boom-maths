@@ -1,1 +1,0 @@
-**There is no black flash between screens on a phone, and the page fills the iPhone's screen.** The halftone dots are now a small repeated picture, so the yellow page is there from the first frame. The iOS window now goes under the cut-out and the home indicator. The content stays inside the safe area.

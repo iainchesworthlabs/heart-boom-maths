@@ -1,1 +1,0 @@
-**The game documentation and data are in the repository.** The docs have the rules, architecture, decisions, milestones and compliance notes. `libs/core` and `apps/game` have the release tuning values, the PRD tables and the Bangers and Lilita One fonts.

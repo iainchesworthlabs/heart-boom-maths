@@ -1,1 +1,0 @@
-**The project skeleton replaces the template's sample code.** `apps/game` is a Qt 6 Quick stub that builds when there is a Qt kit. The sample code is removed, and there is a new `wasm-release` preset. CI checks that `libs/core` includes only the standard library. It also checks that the game opens a URL in one place at most.

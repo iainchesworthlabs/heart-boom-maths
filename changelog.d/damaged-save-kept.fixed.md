@@ -1,1 +1,0 @@
-**The game does not overwrite a damaged save that it cannot move.** Before, if the move to `save.json.bad` failed, the next save replaced the file. It now runs on defaults for that session and saves nothing, as it does for a save from a newer version.

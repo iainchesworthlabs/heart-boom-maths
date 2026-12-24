@@ -1,1 +1,0 @@
-**The game session is built.** `GameSession` plays all the rules in integers: the timer, the alert zone, scores, the multiplier, coins, hints and the end of a level. It also has the level 12 win and its single bonus, endless levels and game over. A snapshot and restore refuses bad data.

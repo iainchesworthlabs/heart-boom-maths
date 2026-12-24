@@ -1,1 +1,0 @@
-**The 7 has a crossbar, so it does not look like a 1.** The game uses two modified copies of its fonts (HBM Display and HBM Body), with new names as the font licence requires. The change applies to every number in the game.

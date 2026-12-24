@@ -1,1 +1,0 @@
-**Heart Boom Maths has a website, with the game in it.** The site is `https://iainchesworthlabs.com/heart-boom-maths/`. It has the privacy policy, a support page and the web version of the game. The game's download is now compressed, about 9 MB in place of 27 MB. The Privacy policy button on the About screen opens the new address.

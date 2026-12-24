@@ -1,1 +1,0 @@
-**iPhone and iPad have sound.** An AVFoundation backend plays the same effects and music beds as the other platforms, because Qt Multimedia cannot link into the static iOS build. The game follows the silent switch and does not stop the player's own music. It continues correctly after a phone call or Siri. The iOS bundle check now also requires AVFoundation and every sound file.

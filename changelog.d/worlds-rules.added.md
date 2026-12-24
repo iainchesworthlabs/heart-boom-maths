@@ -1,1 +1,0 @@
-**The rules of three new worlds: Number Bonds, Times Tables and Sharing.** Each has 12 levels and an endless mode, the three modes, its own completed levels, best scores and top 10. A saved run from an earlier test build cannot be continued. The golden replays are regenerated with the same scores.

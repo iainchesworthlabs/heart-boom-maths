@@ -1,1 +1,0 @@
-**The game makes sound.** Each effect (chime, buzz, rising tone, ticking, pop, fanfare, whoosh) and two music beds play through Qt Multimedia. They obey the two Settings switches and stop when the app leaves the foreground. In a browser they start on the first tap. The sound files are placeholders that a script makes. A machine with no sound device stays silent.

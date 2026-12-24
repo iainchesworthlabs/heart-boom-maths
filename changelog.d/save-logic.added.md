@@ -1,1 +1,0 @@
-**The core can read and write the save file.** It has a small JSON reader and writer for integers, with hard limits, and the save schema with validation and migrations. It also has the top 10 rank rules and a store interface. The save manager never overwrites a newer file, or a damaged file that it cannot move.
