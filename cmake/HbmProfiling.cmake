@@ -16,23 +16,43 @@
 #
 # HEART_BOOM_MATHS_PROFILE_AUTOSTART says whether a build that is told nothing starts the profiler when the game starts.
 # The profile presets turn it on, because they exist to take a trace; every other build leaves it off, and then only
-# --profile or HBM_PROFILE=1 starts it (docs/profiling.md). WebAssembly and iOS cannot host Tracy's
-# listener: configure them with ICL_ENABLE_TRACY off, as the presets do.
+# --profile, HBM_PROFILE=1 or the switch of the Developer page starts it (docs/profiling.md). WebAssembly and Android have no
+# Tracy: configure them with ICL_ENABLE_TRACY off, as the presets do.
 # ---------------------------------------------------------------------------
 
 include_guard(GLOBAL)
 
 option(HEART_BOOM_MATHS_PROFILE_AUTOSTART "Start the profiler when the game starts, with no flag (the profile presets)" OFF)
 
-# Tracy opens a listening socket. The web, Android and iOS builds ship as pages and phone apps with no listener, so asking
-# for Tracy on them is an error at configure time, not a build that has one. (A desktop build may carry it, dormant.)
+# Tracy opens a listening socket. The web and Android builds have no profiler, so asking for Tracy on them is an error at
+# configure time, not a build that has one. (A desktop or iOS build carries it, dormant.)
 function(hbm_assert_tracy_platform)
-    if(ICL_ENABLE_TRACY AND (EMSCRIPTEN OR ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "iOS"))
-        message(FATAL_ERROR "ICL_ENABLE_TRACY is on for a WebAssembly, Android or iOS build: Tracy opens a socket and "
+    if(ICL_ENABLE_TRACY AND (EMSCRIPTEN OR ANDROID))
+        message(FATAL_ERROR "ICL_ENABLE_TRACY is on for a WebAssembly or Android build: Tracy opens a socket and "
             "those builds have none. Configure them with ICL_ENABLE_TRACY=OFF (the presets do).")
     endif()
 endfunction()
 hbm_assert_tracy_platform()
+
+# Who can connect to the profiler is a fact of the client library that vcpkg built, so it is read from the library. Only the
+# iOS client listens on the network, because no viewer can run on the device, and it must not announce itself there: a
+# broadcast needs a permission and an entitlement of Apple's, and an accepted connection needs neither.
+function(hbm_read_tracy_reach out)
+    get_target_property(definitions Tracy::TracyClient INTERFACE_COMPILE_DEFINITIONS)
+    if("TRACY_ONLY_LOCALHOST" IN_LIST definitions)
+        set(${out} "true" PARENT_SCOPE)
+        return()
+    endif()
+    if(NOT IOS)
+        message(FATAL_ERROR "The Tracy client was built without TRACY_ONLY_LOCALHOST, so the network could reach the profiler. "
+            "Use the port in vcpkg-overlay-ports/tracy with its only-localhost feature.")
+    endif()
+    if(NOT "TRACY_NO_BROADCAST" IN_LIST definitions)
+        message(FATAL_ERROR "The Tracy client of an iOS build must have TRACY_NO_BROADCAST. Use the port in "
+            "vcpkg-overlay-ports/tracy with its no-broadcast feature.")
+    endif()
+    set(${out} "false" PARENT_SCOPE)
+endfunction()
 
 function(hbm_add_profiling target)
     set(profiling_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/profiling")
@@ -47,8 +67,10 @@ function(hbm_add_profiling target)
 
     if(impl STREQUAL "tracy")
         set(HBM_PROFILE_TRACY_VALUE "true")
+        hbm_read_tracy_reach(HBM_PROFILE_LOOPBACK_VALUE)
     else()
         set(HBM_PROFILE_TRACY_VALUE "false")
+        set(HBM_PROFILE_LOOPBACK_VALUE "true")
     endif()
     if(HEART_BOOM_MATHS_PROFILE_AUTOSTART AND impl STREQUAL "tracy")
         set(HBM_PROFILE_AUTOSTART_VALUE "true")
@@ -63,6 +85,7 @@ function(hbm_add_profiling target)
 
     if(impl STREQUAL "tracy")
         target_sources(${target} PRIVATE
+            "${profiling_dir}/tracy/network_addresses.cpp"
             "${profiling_dir}/tracy/profile_run.cpp"
             "${profiling_dir}/tracy/profiling.cpp"
             "${profiling_dir}/tracy/render_profiler.cpp"
@@ -87,9 +110,9 @@ function(hbm_add_profiling target)
                 "GL_TIMESTAMP=0x8E28;GL_QUERY_COUNTER_BITS=0x8864;GL_QUERY_RESULT=0x8866;GL_QUERY_RESULT_AVAILABLE=0x8867;GL_NO_ERROR=0;GL_FALSE=0;GL_EXTENSIONS=0x1F03;GL_VERSION_3_0=1")
         endif()
         # icl::tracy brings Tracy's client and the definitions every file that includes profiling.hpp needs. The RHI's
-        # timestamps (the GPU frame time plot) are read through Qt's semi-public RHI header, so only a profiling build
-        # depends on Qt's private Gui interface.
-        find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
-        target_link_libraries(${target} PUBLIC icl::tracy PRIVATE Qt6::GuiPrivate)
+        # timestamps (the GPU frame time plot) are read through Qt's semi-public RHI header, so only a build with
+        # Tracy depends on Qt's private Gui interface. Qt Network gives the addresses of the device and nothing else.
+        find_package(Qt6 REQUIRED COMPONENTS GuiPrivate Network)
+        target_link_libraries(${target} PUBLIC icl::tracy PRIVATE Qt6::GuiPrivate Qt6::Network)
     endif()
 endfunction()

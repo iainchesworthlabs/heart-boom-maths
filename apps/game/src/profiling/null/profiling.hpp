@@ -8,6 +8,7 @@
 #include "heart_boom_maths/profile.hpp"
 #include "profiling/profile_switch.hpp"
 
+#include <QStringList>
 #include <chrono>
 #include <span>
 #include <string_view>
@@ -24,10 +25,22 @@ namespace heart_boom_maths::game::profiling
 
 inline constexpr bool ENABLED = profile::COMPILED_IN;
 
+/// Whether a window is profiled from the start of the program, or from a later moment (the switch of the Developer
+/// page).
+enum class Attach
+{
+    AT_LAUNCH,
+    LATER,
+};
+
 class Session
 {
 public:
     explicit Session(const StartupDecision& /*decision*/) noexcept {}
+
+    // Called on an object, as its sibling must be.
+    // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+    void start() noexcept {}
 
     [[nodiscard]] static constexpr bool running() noexcept
     {
@@ -44,7 +57,12 @@ inline void note_main_started() noexcept {}
 
 inline void prepare_scene_graph_log(std::span<const std::string_view> /*arguments*/) noexcept {}
 
-inline void profile_window(QQuickWindow& /*window*/) noexcept {}
+inline void profile_window(QQuickWindow& /*window*/, Attach /*attach*/) noexcept {}
+
+[[nodiscard]] inline QStringList viewer_addresses()
+{
+    return {};
+}
 
 [[nodiscard]] inline bool start_profile_run(GameController& /*controller*/, QQuickWindow& /*window*/,
                                             std::span<const std::string_view> /*arguments*/) noexcept

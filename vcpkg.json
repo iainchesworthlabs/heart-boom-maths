@@ -8,13 +8,18 @@
   ],
   "features": {
     "profiling": {
-      "description": "The Tracy profiler client, built for manual lifetime and loopback-only listening by the overlay port in vcpkg-overlay-ports/tracy: it starts only when the game is asked to profile",
+      "description": "The Tracy profiler client, built for manual lifetime by the overlay port in vcpkg-overlay-ports/tracy, loopback-only on a desktop and with no broadcast on iOS: it starts only when the game is asked to profile",
       "dependencies": [
         {
           "name": "tracy",
           "version>=": "0.15.0",
           "default-features": false,
-          "features": [ "manual-lifetime", "on-demand", "only-localhost" ]
+          "features": [
+            "manual-lifetime",
+            "on-demand",
+            { "name": "only-localhost", "platform": "!ios" },
+            { "name": "no-broadcast", "platform": "ios" }
+          ]
         }
       ]
     },

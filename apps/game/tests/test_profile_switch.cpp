@@ -45,6 +45,24 @@ TEST_CASE("The command line starts the profiler or stops it, and the last flag w
     CHECK(wait.wait);
 }
 
+TEST_CASE("The Developer page starts the profiler where the launch says nothing", "[unit][profiling]")
+{
+    const auto with = [](SavedSwitches saved, const char* environment, const std::vector<std::string_view>& arguments)
+    { return decide_startup(false, environment, arguments, saved); };
+    const StartupDecision on = with({.profile = true}, nullptr, {});
+    CHECK(on.enabled);
+    CHECK(on.source == SwitchSource::DEVELOPER_PAGE);
+    CHECK_FALSE(on.wait);
+
+    // The wait is for a launch that would not start the profiler too.
+    CHECK(with({.wait = true}, nullptr, {}).enabled);
+    CHECK(with({.wait = true}, nullptr, {}).wait);
+
+    CHECK_FALSE(with({.profile = true, .wait = true}, "0", {}).enabled);
+    CHECK_FALSE(with({.profile = true}, nullptr, {"--no-profile"}).enabled);
+    CHECK_FALSE(with({}, nullptr, {}).enabled);
+}
+
 TEST_CASE("A scripted run does not start the profiler by itself", "[unit][profiling]")
 {
     CHECK_FALSE(decide(false, nullptr, {"--profile-run", "90"}).enabled);

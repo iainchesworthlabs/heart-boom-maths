@@ -86,11 +86,14 @@
     "manual-lifetime": {
       "description": "Start the profiler with tracy::StartupProfiler() instead of at program start (nothing listens until the run-time switch asks)"
     },
+    "no-broadcast": {
+      "description": "Do not announce the client on the network (iOS, where a broadcast needs a permission and an entitlement)"
+    },
     "on-demand": {
       "description": "Enable on-demand profiling"
     },
     "only-localhost": {
-      "description": "Listen on the loopback interface only (a profiling build never opens the profiler to the network)"
+      "description": "Listen on the loopback interface only (a desktop build never opens the profiler to the network)"
     },
     "verbose": {
       "description": "Enables verbose logging",

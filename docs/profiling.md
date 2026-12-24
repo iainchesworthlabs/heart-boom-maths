@@ -2,41 +2,43 @@
 
 The game has marks for the profiler [Tracy](https://github.com/wolfpld/tracy). They are in the rules library (`libs/core`), the app layer, the save, the sound and the scene graph's frame. So a trace shows the time from a command to the picture on the screen. The numbers measured on one machine are at the end of this page.
 
-The Tracy client is **built into the desktop builds, dormant**. It starts only when a person asks for it when the
-program starts. The web, Android and iOS builds, and the sanitizer, coverage and fuzz builds, have no Tracy at all.
+The Tracy client is **built into the desktop builds and the iPhone and iPad app, dormant**. It starts only when a person
+asks for it. The web and Android builds, and the sanitizer, coverage and fuzz builds, have no Tracy at all.
 
 | Build | Tracy is | It starts |
 |---|---|---|
-| `windows-msvc-release`, `linux-release`, `macos-release` | built in, dormant | only for `--profile` or `HBM_PROFILE=1` |
-| `linux-debug` (and any Debug build with `ICL_ENABLE_TRACY=ON`) | built in, dormant | only for `--profile` or `HBM_PROFILE=1` |
+| `windows-msvc-release`, `linux-release`, `macos-release` | built in, dormant | only for `--profile`, `HBM_PROFILE=1` or the Developer page |
+| `linux-debug` (and any Debug build with `ICL_ENABLE_TRACY=ON`) | built in, dormant | the same |
+| `ios-game-release`, and so the App Store app | built in, dormant | only for the switch of the Developer page |
 | `windows-msvc-profile`, `linux-profile` | built in | at launch. `--no-profile` stops it |
 | `windows-msvc-asan`, `linux-asan-ubsan`, `linux-tsan`, `linux-coverage`, fuzz | not built | never |
-| `wasm-release`, `android-*`, `ios-*` | not built | never. The configure stops if it is asked for |
+| `wasm-release`, `android-*`, and `ios-release` (the stub) | not built | never. The configure stops if it is asked for on the web or Android |
 
 A Debug build follows the same switch as a release. So there is one way to start the profiler everywhere, and a debug test run opens no socket. (The profile presets exist to take a trace, so they start by
 default.)
 
 ## What is listening, when, and how to be sure it is not
 
-A running Tracy client opens one TCP port (8086, `TRACY_PORT` in the environment changes it) and answers UDP
-discovery broadcasts. Three settings of the client library, made by the overlay port in `vcpkg-overlay-ports/tracy`,
+A running Tracy client opens one TCP port (8086, `TRACY_PORT` in the environment changes it), and on a desktop it
+sends discovery broadcasts. Three settings of the client library, made by the overlay port in `vcpkg-overlay-ports/tracy`,
 decide when and to whom:
 
-- **Manual lifetime** (`TRACY_MANUAL_LIFETIME`): By default, Tracy starts its worker thread and opens its socket in a static initialiser, before `main`. It does that in every process that links it. Here the client does not exist until the program calls `tracy::StartupProfiler()`. That call is only in `profile::start()`, and `main()` calls it only for the switch below. Without the switch, a process has no Tracy thread, no socket, no broadcast and no allocation.
-- **Only localhost** (`TRACY_ONLY_LOCALHOST`): the listener and the broadcast are bound to the loopback interface
+- **Manual lifetime** (`TRACY_MANUAL_LIFETIME`): By default, Tracy starts its worker thread and opens its socket in a static initialiser, before `main`. It does that in every process that links it. Here the client does not exist until the program calls `tracy::StartupProfiler()`. That call is only in `profile::start()`, and only the switches below call it. Without the switch, a process has no Tracy thread, no socket, no broadcast and no allocation.
+- **Only localhost** (`TRACY_ONLY_LOCALHOST`), but not on [iPhone and iPad](#iphone-and-ipad): the listener and the broadcast are bound to the loopback interface
   (127.0.0.1). The machine's network address does not answer. To profile from another machine, tunnel the port
   (`ssh -L 8086:127.0.0.1:8086 host`).
 - **On demand** (`TRACY_ON_DEMAND`): once started, nothing is collected until a viewer connects.
 
 Until `main()` starts the client, every mark of the game is one relaxed atomic load and a branch that is not taken.
 
-The switch is read once, at launch, by `main()`, in this order (`apps/game/src/profiling/profile_switch.hpp`):
+`main()` reads the switch at launch, in this order (`apps/game/src/profiling/profile_switch.hpp`):
 
 1. The command line. `--profile` starts it and `--no-profile` does not. `--profile-wait` starts it and waits (at most 30 s) for a viewer before the window opens. Then the start-up is in the trace. The last switch wins.
 2. The environment variable `HBM_PROFILE`, in capital or small letters. `1`, `true`, `on` or `yes` starts it. `wait` starts it and waits. `0`, `false`, `off` or `no` does not start it. The program ignores all other values, so an incorrect value never opens or closes a profiler.
-3. the build's default: off, except in the profile presets.
+3. The switches of the [Developer page](#the-developer-page), when one is on.
+4. The build's default: off, except in the profile presets.
 
-Nothing else starts it. When it starts, the program prints one line to the error stream:
+The Developer page can also start it later, while the game runs. Nothing else starts it. When it starts, the program prints one line to the error stream:
 `Tracy profiler started: connect a Tracy 0.15 profiler to 127.0.0.1:8086`.
 
 **To make sure that there is no listener** in a build that has Tracy, look for the line above. It must not be there. While the game runs, `netstat -an | findstr 8086` (Windows) or `ss -ltn | grep 8086` (Linux) must show nothing. The test suite checks the same for the built program:
@@ -46,10 +48,35 @@ Nothing else starts it. When it starts, the program prints one line to the error
 - `game.profiler_dormant`, `game.profiler_declined`, `game.profiler_asked_by_flag` and `game.profiler_asked_by_environment`
   check the same by what the program prints, including that the command line beats the environment.
 - `game.tracy_binary` and `game.tracy_in_core` check that the program and the rules library carry Tracy only when the build has it (`tools/ci/check_binary_tracy.py`).
-- `tracy.refused_for_EMSCRIPTEN`, `tracy.refused_for_ANDROID` and `tracy.refused_for_CMAKE_SYSTEM_NAME` run the configure check (`tools/ci/tracy_platform_check.cmake`) as a WebAssembly, an Android and an iOS build does. The check refuses Tracy there. It accepts Tracy only for a desktop or when off.
-- `tools/ci/check_presets_tracy.py` (a project rule in CI) checks that no web, Android, iOS, sanitizer, coverage or fuzz preset has Tracy on. The configure of such a build stops if `ICL_ENABLE_TRACY` is on (`cmake/HbmProfiling.cmake`).
+- `tracy.refused_for_EMSCRIPTEN` and `tracy.refused_for_ANDROID` run the configure check (`tools/ci/tracy_platform_check.cmake`) as a WebAssembly and an Android build does. The check refuses Tracy there.
+- The configure of a desktop build stops if its Tracy client is not loopback-only (`cmake/HbmProfiling.cmake`).
+- `tools/ci/check_presets_tracy.py` (a project rule in CI) checks that no web, Android, sanitizer, coverage or fuzz preset has Tracy on. The configure of such a build stops if `ICL_ENABLE_TRACY` is on (`cmake/HbmProfiling.cmake`).
 
 The `[profile]` tests of the core check that a replay gives the same events and hashes with the profiler never started, started and stopped. A mark only observes.
+
+## The Developer page
+
+Five taps on the version in About show the row Developer, and the parental gate is in front of its page. The page has two switches, which `developer.ini` keeps beside the save:
+
+- **Profiler** starts Tracy now and at each start of the game. Tracy cannot stop while the threads of the game use it, so off is for the next start.
+- **Wait for Tracy** starts Tracy at the next start only, and waits at most 10 seconds for a viewer. Then the start-up is in the trace.
+
+The page also shows the status and the address to type in the viewer. A build with no Tracy says so. The model is `apps/game/src/developer_model.hpp`. A smoke test and a scripted run do not read the switches.
+
+A profiler that starts from the page has no `startup` section and no `startup.first_frame_ms`. It has no GPU frame time either, because Qt must be asked for the timestamps before the window opens.
+
+## iPhone and iPad
+
+The App Store app has the client. No viewer can run on the device, so there the listener accepts a connection from the local network. The client does not announce itself (`TRACY_NO_BROADCAST`). Apple asks for a permission to send or to connect, but not to accept a connection. So there is no prompt and no usage text ([TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)).
+
+1. Put the device and the computer on the same network.
+2. Open the Developer page and turn **Profiler** on. The page shows the address of the device.
+3. In Tracy 0.15 on the computer, type that address and press Connect. The device is not in Tracy's list of clients.
+4. Turn the switch off at the end, and close the game.
+
+iOS takes the port from an app that it suspends. When the game comes back, it opens the port again with `tracy::ListenAgain()`, an addition of the overlay port (`listen-again.patch`, from Cubeulator).
+
+A person on the same network can connect while the profiler is on. That person can read times, the names of the marks and details of the device. The marks have no names of players.
 
 ## Profiling a release
 
@@ -67,9 +94,9 @@ Use a viewer of the **same version** as the client (0.15.x). The wire protocol c
 
 ## Building
 
-`ICL_ENABLE_TRACY` is on in the desktop release and debug presets (they set the vcpkg feature `profiling` too) and off
+`ICL_ENABLE_TRACY` is on in the desktop release and debug presets and in `ios-game-release` (they set the vcpkg feature `profiling` too) and off
 everywhere else. The feature supplies the Tracy client from `vcpkg-overlay-ports/tracy`, an overlay of the registry's
-port that adds the two compile-time options the registry's lacks (`manual-lifetime`, `only-localhost`). A new Tracy
+port. The overlay adds three compile-time options (`manual-lifetime`, `only-localhost`, `no-broadcast`) and one patch. A new Tracy
 version means re-copying the registry's port at the new baseline and re-applying those lines.
 
 With it off, every mark is empty and Tracy need not be installed.

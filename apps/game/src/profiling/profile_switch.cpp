@@ -25,11 +25,15 @@ bool is_one_of(std::string_view text, std::span<const std::string_view> words) n
 
 } // namespace
 
-StartupDecision decide_startup(bool default_on, const char* environment,
-                               std::span<const std::string_view> arguments) noexcept
+StartupDecision decide_startup(bool default_on, const char* environment, std::span<const std::string_view> arguments,
+                               SavedSwitches saved) noexcept
 {
     StartupDecision decision;
     decision.enabled = default_on;
+    if (saved.profile || saved.wait)
+    {
+        decision = {true, SwitchSource::DEVELOPER_PAGE, saved.wait};
+    }
 
     if (environment != nullptr)
     {

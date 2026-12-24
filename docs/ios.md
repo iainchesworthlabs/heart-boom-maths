@@ -27,10 +27,10 @@ apps/game/ios/verify_game_app.sh build/ios-game-release/Release-iphoneos/heart-b
     --entitlements build/ios-game-release/heart-boom-maths.entitlements
 ```
 
-No vcpkg is involved: the manifest has no dependency for iOS (Catch2 is for the tests, which are not built there). The
+vcpkg builds one library for iOS, the Tracy client ([Profiling](profiling.md#iphone-and-ipad)). So the preset needs `VCPKG_ROOT`. Its toolchain file is vcpkg's, which loads Qt's. The
 preset turns code signing off, so no Apple account is needed.
 
-`ios-game-build.yml` does the same on a `macos-26` runner. It has the two `setup-qt` steps, the configure and the build. Then it runs `apps/game/ios/verify_game_app.sh` on the `.app`. It reports the size of the bundle and the executable in the job summary. When it fails, it keeps the configure and build logs for a week. It is not a required check ([CI](ci.md)).
+`ios-game-build.yml` does the same on a `macos-26` runner. It has the `setup-vcpkg` step, the two `setup-qt` steps, the configure and the build. Then it runs `apps/game/ios/verify_game_app.sh` on the `.app`. It reports the size of the bundle and the executable in the job summary. When it fails, it keeps the configure and build logs for a week. It is not a required check ([CI](ci.md)).
 
 Run it by hand with `gh workflow run ios-game-build.yml --ref <branch>`.
 
@@ -40,7 +40,7 @@ The `ios` job of `release.yml` builds, signs and sends the **game**. The stub of
 
 1. `import-ios-signing` puts the Apple Distribution certificate in a keychain made for the job. It puts the App Store provisioning profile where Xcode looks for it. It checks the identifier, and that the profile lists no device.
 2. **Read the provisioning profile.** The job decodes the profile (`security cms -D`) and prints its name, application identifier, team and expiry. It also prints the number of devices and the names of the entitlements, but never a secret. It stops with a message if the application identifier is not `TEAMID.com.iainchesworthlabs.heartboommaths`. It also stops if the profile expires in less than 14 days.
-3. The two Qt kits are installed exactly as in `ios-game-build.yml` (no Qt Multimedia, no vcpkg).
+3. vcpkg and the two Qt kits are installed exactly as in `ios-game-build.yml` (no Qt Multimedia).
 4. `cmake --preset ios-game-release` gets the signing variables on the command line. They are the team, the profile name, the build number (the run number), and the Game Center and iCloud switches. Then `apps/game/ios/ios.cmake` signs only the application target, manually, with `Apple Distribution`. The preset's unsigned defaults stay for every other target.
 5. `export-ios-ipa` archives the scheme `heart_boom_maths_game` and exports an App Store IPA.
 6. `apps/game/ios/verify_game_app.sh --signed --store` opens the IPA as a device does. Then Apple validates it (`altool --validate-app`). A tag, or a manual run with `upload_testflight`, uploads it. Any other run stops after
@@ -308,6 +308,8 @@ Read on 15 Nov 2026. A script builds Apple's documentation site. So for the page
 | The signed IPA: the signature, an App Store profile for the identifier, and Apple's own validation. The Game Center and iCloud entitlements, in the state that the profile permits | A `macos-26` runner, with the signing secrets | The `ios` job of `release.yml`. Only the runner can show it: nothing of Xcode runs on a Windows or Linux machine |
 | The game makes sound on a device, goes quiet with the silent switch, and recovers after a phone call, Siri and a Screen Time lock | **Not done**: needs a device | Owner |
 | The game starts on a device, plays, and pauses and saves when it leaves the foreground | **Not done**: needs a device | Owner |
+| The Developer page: its switches, the gate in front of it and the port after the background | Every desktop, in CI | `game.*` tests in `tests/test_developer_model.cpp` and `ui.*` tests in `tests/test_ui_developer.cpp`, over a fake profiler |
+| A trace from a device, and no local network prompt | **Not done**: needs a device | Owner |
 | Game Center sign-in, a real submission, a child account, Screen Time | **Not done**: needs a device and the leaderboard | Owner (below) |
 | iCloud sync between two devices, a child's account, signed out, iCloud Drive off, the traffic capture | **Not done**: needs two devices and an Apple Account | Owner (below) |
 
@@ -336,6 +338,7 @@ The signed release job and `ios-game-build.yml` passed on 10 December 2026. Afte
 
 - Qt's own handling of the launch screen when the target has its own `Info.plist.in`. The property list gives `UILaunchScreen` itself.
 - The static plugin import of `qmlimportscanner`.
+- The toolchain of vcpkg, which loads the one of Qt, and the build of the Tracy client for `arm64-ios`.
 - The Objective-C++ of the shims. In `cloud_platform.mm`, look at the block that captures a `std::shared_ptr`, the `id<NSObject>` member under ARC and the `HBM_ICLOUD_ENTITLED` definition.
 - The entitlements file that CMake writes. Xcode must expand its `$(TeamIdentifierPrefix)$(CFBundleIdentifier)`.
 - The profile test of the release job. It expects the value `TEAMID.*` or `TEAMID.com.iainchesworthlabs.heartboommaths`.

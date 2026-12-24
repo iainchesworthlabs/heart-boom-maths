@@ -137,7 +137,7 @@ jobs:
         run: |
           python3 tools/ci/check_web_site.py --self-test
           python3 tools/ci/check_web_site.py
-      - name: Tracy is in no web, Android, iOS, sanitizer or coverage preset
+      - name: Tracy is in no web, Android, sanitizer or coverage preset
         run: |
           python3 tools/ci/check_presets_tracy.py --self-test
           python3 tools/ci/check_presets_tracy.py

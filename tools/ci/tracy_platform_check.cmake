@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Run by ctest (tracy.*): shows that the configure refuses Tracy for a WebAssembly, Android or iOS build, and accepts it
-# for a desktop one.
+# Run by ctest (tracy.*): shows that the configure refuses Tracy for a WebAssembly or Android build, and accepts it
+# for a desktop or iOS one.
 #
 #   cmake -DSOURCE_DIR=<repo> -DICL_ENABLE_TRACY=ON -DEMSCRIPTEN=1 -P tracy_platform_check.cmake
 #

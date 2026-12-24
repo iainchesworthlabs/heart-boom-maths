@@ -614,6 +614,14 @@ void GameController::requestCloudSync(bool enabled)
     }
 }
 
+void GameController::requestDeveloper()
+{
+    if (m_Services.developer != nullptr)
+    {
+        begin_gate(GatePurpose::Developer);
+    }
+}
+
 bool GameController::requestLink(const QString& url)
 {
     if (!url.startsWith(QLatin1String(REQUIRED_LINK_PREFIX), Qt::CaseInsensitive))
@@ -1959,6 +1967,11 @@ bool GameController::cloud_sync_enabled() const
 bool GameController::cloud_sync_available() const
 {
     return m_Cloud->available();
+}
+
+DeveloperModel* GameController::developer() const
+{
+    return m_Services.developer;
 }
 
 bool GameController::gate_active() const

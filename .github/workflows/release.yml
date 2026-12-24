@@ -167,6 +167,7 @@ jobs:
       EXECUTABLE: heart-boom-maths
       # The target of apps/game, whose scheme CMake makes (CMAKE_XCODE_GENERATE_SCHEME is ON in the preset).
       SCHEME: heart_boom_maths_game
+      VCPKG_DISABLE_METRICS: "1"
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -248,13 +249,19 @@ jobs:
             echo "icloud-verify=$icloud_verify"
           } >> "$GITHUB_OUTPUT"
 
+      # The Tracy client is the one library that vcpkg builds for the game on iOS (docs/profiling.md).
+      - name: Set up vcpkg
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        with:
+          cache-key-suffix: ios-profiling
+
       - name: Set up CMake
         uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
       # Qt for iOS is cross-compiled, as in ios-game-build.yml: the iOS kit holds the libraries that are linked, and the
       # macOS desktop kit of the same version holds the tools that run on the build machine (moc, rcc, qmlcachegen,
       # qmlimportscanner), which the iOS toolchain file finds through QT_HOST_PATH. Qt Multimedia is not installed: sound on
-      # iOS is AVFoundation (docs/audio.md). No vcpkg: the game has no dependency on iOS.
+      # iOS is AVFoundation (docs/audio.md).
       - name: Set up Qt (the desktop kit, for the host tools)
         uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       - name: Remember the desktop kit

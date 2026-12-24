@@ -19,6 +19,9 @@ on:
       - "cmake/**"
       - "CMakeLists.txt"
       - "CMakePresets.json"
+      - "vcpkg.json"
+      - "vcpkg-configuration.json"
+      - "vcpkg-overlay-ports/**"
       - ".github/toolchain-versions.json"
       - ".github/workflows/ios-game-build.yml"
   push:
@@ -29,6 +32,9 @@ on:
       - "cmake/**"
       - "CMakeLists.txt"
       - "CMakePresets.json"
+      - "vcpkg.json"
+      - "vcpkg-configuration.json"
+      - "vcpkg-overlay-ports/**"
       - ".github/toolchain-versions.json"
       - ".github/workflows/ios-game-build.yml"
   workflow_dispatch:
@@ -42,6 +48,7 @@ concurrency:
 permissions: {}
 
 env:
+  VCPKG_DISABLE_METRICS: "1"
   # The bundle identifier of CMakeLists.txt (HEART_BOOM_MATHS_APPLICATION_ID), which the check of the bundle compares.
   BUNDLE_ID: com.iainchesworthlabs.heartboommaths
 
@@ -57,6 +64,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # The Tracy client is the one library that vcpkg builds for the game on iOS (docs/profiling.md).
+      - name: Set up vcpkg
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        with:
+          cache-key-suffix: ios-profiling
 
       - name: Set up CMake
         uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
@@ -164,3 +177,8 @@ jobs:
           ls -la "$app"
           apps/game/ios/verify_game_app.sh "$app" --bundle-id "$BUNDLE_ID" --executable heart-boom-maths \
             --entitlements build/ios-game-release/heart-boom-maths.entitlements
+
+      - name: Save the vcpkg cache
+        if: always()
+        continue-on-error: true
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46

@@ -108,7 +108,7 @@ node build/wasm-core/libs/core/heart_boom_maths_harness.js --check libs/core/tes
 
 The harness is built without the tests when `HEART_BOOM_MATHS_BUILD_HARNESS=ON` and `HEART_BOOM_MATHS_BUILD_TESTS=OFF`.
 
-Sanitizers, coverage and fuzzing exclude Tracy, and so do the web, Android and iOS builds. The configure step stops with a
+Sanitizers, coverage and fuzzing exclude Tracy, and so do the web and Android builds. The configure step stops with a
 message when two are enabled. Tracy and its switch are in [Profiling](profiling.md).
 
 ### iOS
@@ -121,10 +121,12 @@ The release workflow makes a signed build with three cache variables (`docs/rele
 
 `cmake --preset ios-game-release` builds the game itself. It is a cross-build with two Qt kits of the pinned version:
 
-- The iOS kit, without the module `qtmultimedia`. The environment variable `HEART_BOOM_MATHS_QT_IOS_ROOT` is its root, and its `qt.toolchain.cmake` is the preset's toolchain file.
+- The iOS kit, without the module `qtmultimedia`. The environment variable `HEART_BOOM_MATHS_QT_IOS_ROOT` is its root. vcpkg's toolchain file loads its `qt.toolchain.cmake`.
 - The macOS desktop kit in `ICL_QT_ROOT`. Qt uses it for its host tools (`QT_HOST_PATH`).
 
-The build does not use vcpkg, builds no tests and does not build `apps/ios`. The bundle is described in
+`VCPKG_ROOT` is a vcpkg checkout, as for `ios-release`. vcpkg builds only the Tracy client.
+
+The build has no tests and does not build `apps/ios`. The bundle is described in
 `apps/game/ios/` (`Info.plist.in`, the entitlements, the asset catalogue) and checked with
 `apps/game/ios/verify_game_app.sh <app> --bundle-id <id> --executable heart-boom-maths --entitlements build/ios-game-release/heart-boom-maths.entitlements`.
 `HEART_BOOM_MATHS_IOS_BUILD_NUMBER`, `HEART_BOOM_MATHS_IOS_SIGNING_TEAM` and `HEART_BOOM_MATHS_IOS_SIGNING_PROFILE` work as for `ios-release`.

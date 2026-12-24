@@ -9,6 +9,7 @@
 #include "heart_boom_maths/profile.hpp"
 #include "profiling/profile_switch.hpp"
 
+#include <QStringList>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -58,6 +59,14 @@ inline void note_main_started() noexcept
     return static_cast<double>(now - started) / 1e6;
 }
 
+/// Whether a window is profiled from the start of the program, or from a later moment (the switch of the Developer
+/// page).
+enum class Attach
+{
+    AT_LAUNCH,
+    LATER,
+};
+
 /// Holds the profiler for the life of the process: starts Tracy if the decision is to, and at the end stops the client.
 /// Declare it first in main(), so it goes last, after every worker thread has finished. A build nobody asks to profile
 /// constructs one that does nothing, and Tracy's client never exists.
@@ -66,6 +75,9 @@ class Session
 public:
     explicit Session(const StartupDecision& decision) noexcept;
     ~Session();
+
+    /// Starts Tracy if it does not run: the decision at launch, or the switch of the Developer page.
+    void start() noexcept;
 
     Session(const Session&) = delete;
     Session& operator=(const Session&) = delete;
@@ -93,7 +105,10 @@ void prepare_scene_graph_log(std::span<const std::string_view> arguments);
 
 /// Hangs Tracy zones on the scene graph of `window`: the phases of every frame, a frame mark and the frame time, and,
 /// where the graphics backend allows it, the GPU's side. Call it once for a window, only while the profiler runs.
-void profile_window(QQuickWindow& window);
+void profile_window(QQuickWindow& window, Attach attach);
+
+/// The addresses to type in a viewer: the loopback address, or on iOS those of the device on its network.
+[[nodiscard]] QStringList viewer_addresses();
 
 /// Starts the scripted run if the command line asks for one (--profile-run <seconds>, --profile-summary <file>): games
 /// are played through the controller and the window for a fixed time, the program quits when they are done, and the

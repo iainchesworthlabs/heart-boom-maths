@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "developer_model.hpp"
 #include "game_controller.hpp"
 
 #include <QtQml/qqmlregistration.h>
@@ -17,6 +18,15 @@ struct GameControllerForeign
     QML_FOREIGN(GameController)
     QML_NAMED_ELEMENT(GameController)
     QML_UNCREATABLE("The application creates the controller and hands it to the main window.")
+};
+
+/// The same for the model of the Developer page, which the controller hands out.
+struct DeveloperModelForeign
+{
+    Q_GADGET
+    QML_FOREIGN(DeveloperModel)
+    QML_NAMED_ELEMENT(DeveloperModel)
+    QML_UNCREATABLE("The application creates the model and gives it to the controller.")
 };
 
 } // namespace heart_boom_maths::game

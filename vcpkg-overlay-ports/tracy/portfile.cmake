@@ -1,10 +1,13 @@
 # OVERLAY of the vcpkg registry port ports/tracy (0.15.0)
-# with two extra features, mapped to Tracy's own CMake options and nothing else:
+# with three extra features and one patch of ours. The features are mapped to Tracy's own CMake options and nothing else:
 #   manual-lifetime  TRACY_MANUAL_LIFETIME   the profiler starts when the application
 #                                            calls tracy::StartupProfiler(), not at
 #                                            program start (docs/profiling.md, "Turning it on")
 #   only-localhost   TRACY_ONLY_LOCALHOST    the listener binds the loopback interface
-# Both are compile-time switches of the CLIENT LIBRARY, which is why they cannot be
+#   no-broadcast     TRACY_NO_BROADCAST      the client does not announce itself on the network
+# The patch, listen-again.patch, adds tracy::ListenAgain(), which opens the port again after iOS
+# has suspended the application and taken it.
+# The features are compile-time switches of the CLIENT LIBRARY, which is why they cannot be
 # chosen from this project's own CMake. Everything else is the registry port's text;
 # when the vcpkg baseline moves, re-copy it and re-apply these lines.
 vcpkg_from_github(
@@ -19,6 +22,7 @@ vcpkg_from_github(
         fix-vendor-versions.patch
         fix-manual-pandoc.patch # upstream downloads pandoc into the user cache at configure time; the port provides it via TRACY_PANDOC
         downgrade-capstone-5.patch # tracy wants capstone-6-alpha but vcpkg ships the most recent production capstone, 5.0.9 as of 2026-09-07
+        listen-again.patch # ours, see above
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -26,6 +30,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         manual-lifetime TRACY_MANUAL_LIFETIME
         on-demand TRACY_ON_DEMAND
         only-localhost TRACY_ONLY_LOCALHOST
+        no-broadcast TRACY_NO_BROADCAST
         fibers	  TRACY_FIBERS
         verbose   TRACY_VERBOSE
     INVERTED_FEATURES

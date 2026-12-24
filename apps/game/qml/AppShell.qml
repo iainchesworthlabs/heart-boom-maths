@@ -55,8 +55,8 @@ Item {
 
     signal streakStepped
 
-    // The pages opened over the screen, the last one on top: "newGame", "lookAgain", "settings", "about", "top10", "players" or
-    // "playerName".
+    // The pages opened over the screen, the last one on top: "newGame", "lookAgain", "settings", "about", "top10", "players",
+    // "playerName" or "developer" (from About, behind the parental gate).
     property var pages: []
     // The player the "playerName" page is for, and whether the player has just been added.
     property string namingPlayer: ""
@@ -302,6 +302,8 @@ Item {
                 return playersPage;
             case "playerName":
                 return playerNamePage;
+            case "developer":
+                return developerPage;
             default:
                 return null;
             }
@@ -360,6 +362,16 @@ Item {
         }
     }
 
+    Component {
+        id: developerPage
+
+        DeveloperScreen {
+            objectName: "developerScreen"
+            developer: root.game.developer
+            onBackClicked: root.back()
+        }
+    }
+
     // The name screen of a player: a new one (SAVE names it, SKIP leaves it unnamed) or one being renamed (SAVE or CANCEL).
     Component {
         id: playerNamePage
@@ -392,6 +404,12 @@ Item {
     // The page underneath gets the keyboard back when the gate closes.
     Connections {
         target: root.game
+
+        function onGatePassed(purpose) {
+            if (purpose === GameController.Developer) {
+                root.pages = root.pages.concat(["developer"]);
+            }
+        }
 
         function onGateChanged() {
             if (!root.game.gateActive) {

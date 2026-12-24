@@ -6,7 +6,7 @@ These are the terms on this page:
 
 - The **state** is the core session's state as the controller shows it: Idle, Playing, Paused, LevelClear, Won or GameOver.
 - The **screen** is what `AppShell.qml` shows for the state.
-- A **page** is not part of the state. It is on top of the screen. The pages are Settings, About, Top 10, PLAYERS and the name screen of a player.
+- A **page** is not part of the state. It is on top of the screen. The pages are Settings, About, Developer, Top 10, PLAYERS and the name screen of a player.
 - The **parental gate** is also not part of the state. It is on top of everything while the controller has one open.
 
 ## Open decisions
@@ -55,7 +55,8 @@ Every state of the core has exactly one screen, and every screen can be left by 
 | About (page) | from Settings | the back arrow (to Settings). The licence and notices texts open over it and close with their own back arrow |
 | PLAYERS (page) | from the player card on the title | the back arrow. A player's card (makes that player current). NAME or RENAME (the player's name screen). ADD PLAYER (the name screen of the new player). REMOVE (the gate) |
 | Player name (page) | from PLAYERS | SAVE (gives the name). SKIP for a new player, or CANCEL for a rename. Escape and the back key do the same as SKIP or CANCEL. Each goes back to PLAYERS |
-| Parental gate | the controller has one open: About's two links, the Game Center switch, the iCloud sync switch, REMOVE on PLAYERS | CANCEL, the back arrow, or the right number |
+| Developer (page) | from About: five taps on the version show its row, and the parental gate is in front of it | the back arrow (to About) |
+| Parental gate | the controller has one open: About's two links, the Developer row, the Game Center switch, the iCloud sync switch, REMOVE on PLAYERS | CANCEL, the back arrow, or the right number |
 
 ## State and transition table
 
