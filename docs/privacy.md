@@ -26,8 +26,8 @@ This policy applies from 10 December 2026.
 
 The game saves one small file on your device. With this file, a player can continue later. The file contains:
 
-- The players, with the name, coins, win bonus and best score of each player.
-- The top 10 scores, each with a name of 12 characters or fewer.
+- The players, with the name, coins, win bonus, best scores and completed levels of each player.
+- The top 10 scores of each world, each with a name of 12 characters or fewer.
 - The settings for sound effects, music, haptics, Game Center and iCloud sync.
 - The player who plays now.
 - One paused game, which **CONTINUE** can start again one time.
@@ -59,7 +59,7 @@ The link then opens in the web browser of your device. The privacy policy of tha
 
 Game Center is on iPhone and iPad only. The game can send a score to Apple Game Center. This function is off when you install the game. To turn it on in **Settings**, an adult must pass the parental gate. While it is off, the game does not contact Game Center.
 
-When it is on, the game sends one number: the final score of a game. Game Center puts it on a leaderboard with the name **Best score**, which shows the highest score of each player. The game does not read your Game Center name, picture or friends. It does not send the names in the top 10 of the game.
+When it is on, the game sends one number: the final score of a normal game in the world Sums. Game Center puts it on a leaderboard with the name **Best score**, which shows the highest score of each player. The game does not read your Game Center name, picture or friends. It does not send the names in the top 10 of the game.
 
 Other players can see your Game Center nickname and your score on the leaderboard. Apple, your Game Center settings and the parental controls of your device control who can see them. Refer to [Apple's information about Game Center and privacy](https://www.apple.com/legal/privacy/data/en/game-center/).
 
@@ -73,8 +73,8 @@ iCloud sync is on iPhone and iPad only. It keeps the players and the top 10 the 
 
 When it is on, the game puts one small block of text in the iCloud storage of your Apple Account. The text contains:
 
-- The players, with the name, coins, win bonus and best score of each player, and the data of removed players.
-- The top 10, with names and scores.
+- The players, with the name, coins, win bonus, best scores and completed levels of each player, and the data of removed players.
+- The top 10 of each world, with names and scores.
 - The random numbers that join the data from two devices.
 
 The text does not contain your settings, the paused game or the player who plays now.

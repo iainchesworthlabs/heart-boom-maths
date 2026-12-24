@@ -17,11 +17,16 @@ This page helps you with Heart Boom Maths, and tells you how to report a problem
 ## How to play
 
 1. On the title screen, tap **PLAY** or **NEW GAME**.
-2. Read the sum.
-3. Tap the correct answer.
-4. Answer 10 sums to complete the level.
+2. Select a world, a mode and a level. Then tap **START**.
+3. Read the sum.
+4. Tap the correct answer.
+5. Answer 10 sums to complete the level.
 
-A correct answer adds time to the timer. A wrong answer removes 3 seconds. If the time gets to zero, the game is over.
+The game has three modes:
+
+- **BOMB**: a correct answer adds time to the timer, and a wrong answer removes 3 seconds. If the time gets to zero, the game is over.
+- **CALM**: there is no timer and there are no points. You get coins.
+- **RUSH**: you have one timer of 60 seconds, and correct answers do not add time. A wrong answer removes 3 seconds. Answer as many sums as you can.
 
 ## Questions and answers
 
@@ -46,7 +51,19 @@ The game pauses when you leave it, for example when you open another app. The ti
 
 **CONTINUE** shows on the title screen when the current player has a paused game. To select a different player, tap the player card at the top of the title screen.
 
-The device saves one paused game only. If a different player pauses a game, that game replaces it. If you tap **NEW GAME**, the game deletes your paused game.
+The device saves one paused game only. If a different player pauses a game, that game replaces it. If you start a new game, the game deletes your paused game.
+
+### I cannot select a level
+
+You can start at level 1, or at a level that the current player completed in that world. Each player and each world has its own completed levels.
+
+### Where are the sums that I missed?
+
+If you missed a sum, **LOOK AGAIN** shows when the level or the game ends. It shows the last three missed sums, each with its answer and a picture.
+
+### My game is not in the top 10
+
+Each world has its own top 10. To see the next world, tap the name of the world on the **TOP 10** screen. Games in **CALM** and **RUSH** do not go into the top 10.
 
 ### The hint button does not work
 
@@ -77,7 +94,7 @@ Game Center is on iPhone and iPad only, and it is off until an adult turns it on
 1. On the title screen, tap the gear button.
 2. Turn on **Game Center**. An adult must pass the parental gate.
 3. If your device asks you, sign in to Game Center.
-4. Play a game until it is over.
+4. Play a game with **SUMS** and **BOMB** until it is over. The game does not send scores from other worlds and modes.
 5. Open the Apple Games app and find Heart Boom Maths.
 6. Open the leaderboard with the name **Best score**.
 

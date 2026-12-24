@@ -73,25 +73,63 @@ Solve 10 sums to complete the level. You get 10 points for each second that you 
 
 ### Top 10 scores
 
-The game keeps a list of the top 10 scores. A maximum of 4 players can use 1 device. Who can get the best score?
+The game keeps a top 10 list for each world. A maximum of 4 players can use 1 device. Who can get the best score?
 
 ### Win 1,000 coins
 
-Complete all 12 levels to win the game. Your first win gives you 1,000 coins.
+Complete all 12 levels of the world Sums in Bomb mode. Your first win gives you 1,000 coins.
+
+### Calm mode
+
+Play with no timer, no bomb and no points. You get 1 coin for each correct answer.
+
+### Rush mode
+
+You have one timer of 60 seconds, and correct answers do not add time. How many sums can you solve?
 
 ### Endless mode
 
-After level 12, you can play endless mode. The levels become shorter and more difficult until the heart bomb pops.
+After level 12 of each world, you can play endless mode. The levels become shorter and more difficult until the heart bomb pops.
 
 ### Hints
 
 A hint removes 2 wrong answers. It uses 2 coins. You get coins when you play, and you cannot buy them.
 
+## The worlds
+
+### Play in four worlds
+
+Each world has 12 levels, and all the worlds are open from the start. When you complete a level, you can start a new game at that level.
+
+### Sums
+
+8 + 5
+
+Add and subtract.
+
+### Number Bonds
+
+6 + ? = 10
+
+Find the missing part of a total.
+
+### Times Tables
+
+6 × 7
+
+Multiply with the tables from 2 to 12.
+
+### Sharing
+
+12 ÷ 3
+
+Divide by the numbers from 2 to 12.
+
 ## The levels
 
 ### The sums become more difficult
 
-Level 1 adds numbers up to 5. Level 12 adds and subtracts numbers up to 1,000. Some levels have a missing number, or sums with 3 or 4 numbers.
+These are some of the levels in the world Sums. Some levels have a missing number, or sums with 3 or 4 numbers.
 
 ### Level 1
 
@@ -141,7 +179,7 @@ The wrong answers are usually near the correct answer. For example, a wrong answ
 
 ### Help after a wrong answer
 
-If your child taps a wrong answer, the screen shows "THE ANSWER IS" with the correct answer. Then the game shows the next sum.
+If your child taps a wrong answer, the screen shows "THE ANSWER IS" with the correct answer. Then the game shows the next sum. After the level, LOOK AGAIN shows the last 3 missed sums, each with a picture.
 
 ### Easy to stop
 
@@ -163,7 +201,7 @@ Each sound also has a picture on the screen. Colour is never the only signal.
 
 <!-- Show this part only if the released iPhone and iPad app has the iCloud sync switch (docs/store/app-store.md). -->
 
-An adult can turn on iCloud sync on an iPhone or iPad. Then all devices that use your Apple Account show the same players and top 10. It is off until an adult turns it on.
+An adult can turn on iCloud sync on an iPhone or iPad. Then all devices that use your Apple Account show the same players and top 10 lists. It is off until an adult turns it on.
 
 ## Where to play
 
@@ -191,7 +229,7 @@ Yes, the game is free. It has no ads and no purchases. It is also open source so
 
 ### My child is 5. Is the game too difficult?
 
-Level 1 has only addition, with numbers up to 5. Each correct answer gives your child more time. The timer is always on, so we recommend that you play the first game together.
+Level 1 has only addition, with numbers up to 5. Each correct answer gives your child more time. If the timer is too much for your child, select Calm mode, which has no timer. We recommend that you play the first game together.
 
 ### What does my child see when the time gets to zero?
 
@@ -199,7 +237,7 @@ The cartoon heart bomb pops into a star burst. The screen shows 2 small hearts a
 
 ### Does the game have times tables?
 
-No, the game has only addition and subtraction.
+Yes, the world Times Tables has the tables from 2 to 12. The world Sharing has division with the same numbers.
 
 ### Does the game have sound?
 
@@ -211,9 +249,9 @@ Yes, your browser saves the game on your device. A private window deletes the sa
 
 ## Last call
 
-### Can you complete all 12 levels?
+### Which world do you want to play first?
 
-Start with level 1 now!
+Select a world and start now!
 
 ## Footer line
 

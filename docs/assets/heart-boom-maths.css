@@ -65,6 +65,9 @@
 .hbm-ladder { display: grid; gap: var(--icl-space-5); grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
 @media (min-width: 34rem) { .hbm-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 52rem) { .hbm-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The four worlds are above the levels: one, two or four columns. */
+@media (min-width: 52rem) { .hbm-worlds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.hbm-worlds { margin-bottom: var(--icl-space-7); }
 .hbm-ladder li { text-align: center; }
 @media (max-width: 33.99rem) { .hbm-ladder { gap: var(--icl-space-4); } .hbm-ladder li { padding-block: var(--icl-space-3); } }
 .hbm-ladder h3 { margin: 0; font-size: var(--icl-step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--icl-fg-muted); }
