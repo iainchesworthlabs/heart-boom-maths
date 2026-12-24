@@ -102,9 +102,9 @@ The project owner chose "Worlds and new modes" for 1.0:
 - New: Rush mode, one fuse with no fixed number of questions.
 - After 1.0: Dress up, diamonds and animal friends (4 to 7), and two-player (12).
 
-The game pays the points for skipped levels when the start level is complete, not at the start. If it paid them at the start, a game that starts at level 12 and stops at once enters the top 10 with 3,300 points. The level tables of the three new worlds and the rules of Rush are proposals until the owner and the designer review them.
+The game pays the points for skipped levels when the start level is complete, not at the start. If it paid them at the start, a game that starts at level 12 and stops at once enters the top 10 with 3,300 points. The owner accepted the feature set on 24 Dec 2026, with the level tables of the three new worlds and the rules of Rush. The review by the designer is still open.
 
-Small choices made while building, for the owner and the designer to review:
+Small choices made while building, which the designer can still review:
 
 | Part | Built as |
 |---|---|
@@ -113,6 +113,7 @@ Small choices made while building, for the owner and the designer to review:
 | Best score on the title | The best of all worlds. Each world keeps its own top 10 |
 | Game Center | Only a normal game of Sums is sent, because the scores of the worlds do not compare |
 | 1,000-coin win bonus | Paid once, for a normal game of Sums |
+| Closed on a card | The run is saved when the app leaves the foreground on the level-clear card or the win screen, and CONTINUE opens that card (`user-journeys.md`, D1). The owner accepted this on 24 Dec 2026 |
 | LOOK AGAIN | A button on the two cards that opens a page with at most three sums, because the cards have no room for the pictures |
 
 ### Gaps in the players rules (15 Nov 2026)
