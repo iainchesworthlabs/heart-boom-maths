@@ -175,10 +175,24 @@ jobs:
         [
           {"name": "linux-gcc-debug", "runner": ${{ needs.plan.outputs.linux_runner }}, "compiler": "gcc", "preset": "linux-debug", "qt": true, "qt_modules": "qtmultimedia", "vcpkg_features": "profiling"},
           {"name": "linux-clang-tsan", "runner": ${{ needs.plan.outputs.linux_runner }}, "compiler": "clang", "preset": "linux-tsan", "qt": true, "qt_modules": "qtmultimedia"},
-          {"name": "macos-release", "runner": ["macos-26"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia"},
-          {"name": "macos-xcode27-release", "runner": ["xcode-27"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia", "experimental": true},
           {"name": "windows-msvc-release", "runner": ${{ needs.plan.outputs.windows_runner }}, "preset": "windows-msvc-release", "qt": true, "qt_modules": "qtmultimedia", "config": "Release", "msvc": true},
           {"name": "windows-msvc-asan", "runner": ${{ needs.plan.outputs.windows_runner }}, "preset": "windows-msvc-asan", "qt": true, "qt_modules": "qtmultimedia", "config": "Debug", "msvc": true}
+        ]
+
+  # Not on a push to develop: the merge queue has just built the same commit on the same images, and a second pair of jobs
+  # would hold the few hosted Mac runners that the next pull request in the queue is waiting for.
+  build-macos:
+    name: Build (macOS)
+    needs: plan
+    if: needs.plan.outputs.build == 'true' && github.event_name != 'pull_request' && github.event_name != 'push'
+    permissions:
+      contents: read
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+    with:
+      legs: >-
+        [
+          {"name": "macos-release", "runner": ["macos-26"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia"},
+          {"name": "macos-xcode27-release", "runner": ["xcode-27"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia", "experimental": true}
         ]
 
   coverage:
@@ -258,7 +272,7 @@ jobs:
   ci-status:
     name: CI Status
     if: always()
-    needs: [policy, plan, project-rules, build-fast, build-full, coverage, zizmor, dependency-scan]
+    needs: [policy, plan, project-rules, build-fast, build-full, build-macos, coverage, zizmor, dependency-scan]
     # Always hosted: this is the job that must report when a self-hosted fleet is down.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -274,5 +288,6 @@ jobs:
               "build-fast": ${{ needs.plan.outputs.build == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }},
               "coverage": ${{ needs.plan.outputs.build == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }},
               "build-full": ${{ needs.plan.outputs.build == 'true' && github.event_name != 'pull_request' }},
+              "build-macos": ${{ needs.plan.outputs.build == 'true' && github.event_name != 'pull_request' && github.event_name != 'push' }},
               "dependency-scan": ${{ github.event_name != 'push' }}
             }
