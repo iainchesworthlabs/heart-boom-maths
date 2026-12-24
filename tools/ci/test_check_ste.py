@@ -68,8 +68,9 @@ class Writing(Case):
     def test_plain_copy_passes(self) -> None:
         self.assertEqual(check_ste.check(self.root), ([], []))
 
-    def test_a_page_that_is_not_listed_is_not_read(self) -> None:
-        self.page("other.md", "It's not public, so it could say anything.\n")
+    def test_a_file_that_is_not_checked_is_not_read(self) -> None:
+        for name in check_ste.NOT_CHECKED:
+            (self.root / name).write_text("It's a quotation, so it could say anything.\n", encoding="utf-8")
         self.assertEqual(self.problems(), "")
 
     def test_sentence_length_is_25_words(self) -> None:
@@ -80,6 +81,9 @@ class Writing(Case):
         self.assertEqual(self.problems("1. " + WORDS_20 + "\n"), "")
         self.assertIn("a step of 21 words", self.problems("1. " + WORDS_21 + "\n"))
         self.assertEqual(self.problems("- " + WORDS_21 + "\n"), "")
+
+    def test_a_sentence_can_start_with_the_name_of_an_apple_product(self) -> None:
+        self.assertEqual(self.problems(f"{WORDS_25} iCloud keeps the scores.\n"), "")
 
     def test_each_sentence_of_a_paragraph_counts_on_its_own(self) -> None:
         self.assertEqual(self.problems(WORDS_25 + " " + WORDS_25 + "\n"), "")
@@ -175,15 +179,38 @@ class Writing(Case):
         self.assertEqual(check_ste.check(self.root, ["support.md"]), ([], []))
 
 
+class Documents(Case):
+    def problems(self, name: str, text: str) -> str:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return "\n".join(check_ste.check(self.root)[0])
+
+    def test_the_project_documents_are_read(self) -> None:
+        for name in ("README.md", "docs/other.md", "docs/adr/0001-a.md", "changelog.d/a.fixed.md"):
+            with self.subTest(name=name):
+                self.assertIn(f"{name}:1: a sentence of 26 words", self.problems(name, WORDS_26 + "\n"))
+
+    def test_a_document_can_use_the_words_that_only_the_copy_cannot(self) -> None:
+        text = "The designer selected the Kids Category.\n"
+        self.assertEqual(self.problems("docs/other.md", text), "")
+        self.assertIn("'kids'", self.problems("docs/support.md", text))
+
+    def test_a_document_keeps_the_other_words_of_the_list(self) -> None:
+        self.assertIn("use 'adult'", self.problems("docs/other.md", "Ask a grown-up.\n"))
+
+
 class Store(Case):
     def problems(self, **fields: str) -> str:
         self.fields.update({name.replace("_", "-"): body for name, body in fields.items()})
         self.write_store()
         return "\n".join(check_ste.check(self.root)[0])
 
-    def test_the_notes_around_the_fields_are_not_read(self) -> None:
-        self.write_store(before=f"It's a note that could say {WORDS_26}\n\n")
+    def test_the_notes_around_the_fields_are_read_as_a_document(self) -> None:
+        self.write_store(before="The app goes in the Kids Category.\n\n")
         self.assertEqual(check_ste.check(self.root), ([], []))
+        self.write_store(before=WORDS_26 + "\n\n")
+        self.assertIn("app-store.md:1: a sentence of 26 words", "\n".join(check_ste.check(self.root)[0]))
 
     def test_the_text_of_a_field_is_read_with_its_line(self) -> None:
         self.page(check_ste.STORE_PAGE, field("description", "Tap it.\n\nIt's fun."))

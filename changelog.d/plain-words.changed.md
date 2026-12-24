@@ -1,1 +1,1 @@
-**The words in the game are simpler.** The game uses short, plain labels, with one word for each thing. For example, ASK AN ADULT replaces ASK A GROWN-UP, and PLAYERS replaces WHO'S PLAYING. After a wrong answer, the game says THE ANSWER IS and the number.
+**The words in the game are simpler.** The game uses short, plain labels, with one word for each thing. For example, the parental gate says ASK AN ADULT, and the list of players is PLAYERS. After a wrong answer, the game says THE ANSWER IS and the number.

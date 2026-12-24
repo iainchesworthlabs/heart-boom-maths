@@ -1,21 +1,21 @@
 # Children's privacy, screen time and store rules
 
-Source: PRD sections "Platform services and age rating" and "Screen time limits and children's privacy", from public platform and store pages read on 14 Nov 2026. This is a summary for developers and not legal advice. Platform rules change, so re-read the linked pages before each store submission.
+Source: PRD sections "Platform services and age rating" and "Screen time limits and children's privacy". They come from public platform and store pages, read on 14 Nov 2026. This is a summary for developers and not legal advice. Platform rules change, so re-read the linked pages before each store submission.
 
 ## What v1 must stay
 
-Heart Boom Maths targets the lowest age rating in each store: 4+ on the App Store, and the matching lowest rating on Google Play (PEGI 3, ESRB Everyone) from the questionnaire. These constraints keep it there, and each one is a code or release rule:
+Heart Boom Maths must have the lowest age rating in each store. That is 4+ on the App Store. On Google Play, it is the lowest rating that the questionnaire gives (PEGI 3, ESRB Everyone). These constraints keep it there, and each one is a code or release rule:
 
 | Constraint | Consequence in the code |
 |---|---|
 | Cartoon content only | The bomb pops into a star burst. No frightening art or sound |
 | No ads, no purchases | Coins are earned in play and have no money value. No store code |
-| No chat, no accounts | No network code for either, and no sign-in or server of the game's own. iCloud sync (below) uses the iCloud account the person already has on the device |
-| No third-party analytics or crash reporting | No such dependency may be added. CI and the release traffic capture check this |
+| No chat, no accounts | There is no network code for them, no sign-in and no server. iCloud sync (below) uses the iCloud account that is already on the device |
+| No third-party analytics or crash reporting | Do not add such a dependency. CI and the release traffic capture check this |
 | No location | No location permission |
 | No notifications | Never request notification permission |
 | No links out except behind a parental gate | One call opens a URL (`LinkOpener::open`), reached only through the gate. CI fails if another appears |
-| Typed names stay on the family's own devices | Names are in the save file. Only if a grown-up turns iCloud sync on do they also go to that family's iCloud account, and nowhere else. They never reach the developer |
+| Typed names stay on the family's own devices | Names are in the save file. Only if an adult turns iCloud sync on do they also go to that family's iCloud account, and nowhere else. They never reach the developer |
 | iCloud sync is off by default and behind the parental gate | A Settings switch on iPhone and iPad only. With it off, or on any other platform, the game touches no cloud API: nothing reads, writes or listens to the store. The one cloud API in the code base is `NSUbiquitousKeyValueStore`, in `src/platform/ios/cloud_platform.mm` |
 | No permissions beyond what a store lists for a game with no data | Haptics use `performHapticFeedback` on Android, which needs none (never `Vibrator.vibrate()` and its VIBRATE permission), the UIKit feedback generators on iOS and `navigator.vibrate` in a browser. They collect and send nothing. See [Haptics](haptics.md) |
 | No listening socket in a shipped build unless asked | The desktop release builds carry the Tracy client dormant: it starts only for `--profile` or `HBM_PROFILE=1`, and then listens on the loopback interface only. The web, Android and iOS builds have no Tracy, and CI checks that. See [Profiling](profiling.md) |
@@ -39,18 +39,20 @@ Checked that day against the [App Review Guidelines](https://developer.apple.com
 | 2.3.8 | "For kids" and "for children" only in the Kids Category | The listing says it is for children | Meets |
 | 2.3.6 | Honest age rating, and Made for Kids needs 4+ or 9+ | 4+ expected | Meets |
 | 4.5.3, 4.5.5 | Do not exploit or show Game Center player data | The game reads none | Meets |
-| Game Center, iCloud | No guideline forbids either in the Kids Category | Both optional, off by default and gated | No rule against them found. Apple does not say in so many words that they are allowed |
+| Game Center, iCloud | No guideline forbids either in the Kids Category | Both optional, off by default and gated | No rule against them found. Apple does not say directly that they are permitted |
 | App Store Connect help | A Kids Category app is not offered on visionOS | | Owner turns Apple Vision Pro off |
 
-Where App Review could object:
+App Review can object to these items:
 
 - **The gate and a child who reads well.** A 7 or 8 year old who reads numbers in words can pass it, and this is a maths game. It matches Apple's own example, but Apple's words are "adult-level". A harder task changes a screen and the spec, so the owner decides.
-- **Game Center and a child's information.** The score goes to Apple under the player's Game Center account, and other players can see the nickname. Apple's kids page says not to send personally identifiable information to third parties unless a parent explicitly consents, and does not say that this covers Game Center. The gate is not consent under privacy law (5.1.4(b)). If App Review objects, remove score submission (`NullScoreService` on every platform) and keep the local top 10.
+- **Game Center and a child's information.** The score goes to Apple under the player's Game Center account, and other players can see the nickname. Apple's kids page has a rule about personally identifiable information. An app must not send it to third parties unless a parent explicitly consents. The page does not say that this rule covers Game Center. The gate is not consent under privacy law (5.1.4(b)). If App Review objects, remove score submission (`NullScoreService` on every platform) and keep the local top 10.
 - **GameKit's own screens.** With the switch on and nobody signed in, Apple's sign-in sheet can appear at a later start with no gate. GameKit also shows its own welcome banner. Whether either leads out of the game is not tested on a device.
 
 ## Data
 
-The game sends nothing to the developer. There are two optional data paths, both Apple devices only, both off by default and behind the parental gate: the Game Center score, which carries one number, and iCloud sync, which keeps the players and the top 10 in the family's own iCloud account. A Game Center score goes to a leaderboard that other players can see, and App Store Connect shows the developer its top 100 scores with player names.
+The game sends nothing to the developer. There are two optional data paths. Both are on Apple devices only, off by default and behind the parental gate. The first is the Game Center score, which is one number. The second is iCloud sync, which keeps the players and the top 10 in the family's own iCloud account.
+
+A Game Center score goes to a leaderboard that other players can see. App Store Connect shows the developer the top 100 scores of that leaderboard, with player names.
 
 | Topic | Platform behaviour for children | Heart Boom Maths |
 |---|---|---|
@@ -66,12 +68,12 @@ Game Center on Apple devices is a Settings switch, off by default, behind the pa
 
 | Topic | Heart Boom Maths |
 |---|---|
-| What is stored | One piece of text under one key of the iCloud key-value store: the players (names, coins, win mark, best score) and the top 10 (names and scores). Not the Settings switches, the saved run or which player is current |
+| What is stored | One piece of text under one key of the iCloud key-value store. It has the players (names, coins, win mark, best score) and the top 10 (names and scores). Not the Settings switches, the saved run or which player is current |
 | Whose iCloud | The Apple Account signed in on the device, and only that one. The game has no account, sign-in or server of its own. Apple's iCloud moves the key between the devices on that account |
 | Who can read it | The family's devices. Nothing is sent to the developer, and the developer has no way to read an iCloud account |
 | When it is used | Only while the Settings switch is on. A default install never reads, writes or listens to the store. Turning it on needs the parental gate. Turning it off needs none and leaves the copy in iCloud as it is |
-| Children | The names are the nicknames typed into the game (A to Z, 12 letters). Apple's page on the key-value store says it keeps values on disk unencrypted and advises against sensitive data; the game keeps nicknames and scores, no password, address or identifier. How the store behaves on a child's Apple Account in Family Sharing is not confirmed (below) |
-| Apple's privacy answers | Data kept in the person's own iCloud that the developer cannot reach is, on Apple's definition of "collect" (data transmitted off the device where you or your partners can access it), not collected. Apple's page does not name iCloud, so the owner confirms the App Privacy answers in App Store Connect (docs/ios.md) |
+| Children | The names are the nicknames typed into the game (A to Z, 12 letters). Apple's page on the key-value store says it keeps values on disk unencrypted and advises against sensitive data. The game keeps nicknames and scores, no password, address or identifier. How the store behaves on a child's Apple Account in Family Sharing is not confirmed (below) |
+| Apple's privacy answers | Apple's definition of "collect" is data that goes off the device to a place where the developer or its partners can access it. The developer cannot reach data in the person's own iCloud, so by that definition it is not collected. Apple's page does not name iCloud, so the owner confirms the App Privacy answers in App Store Connect (docs/ios.md) |
 | Privacy manifest | `NSUbiquitousKeyValueStore` is not on Apple's list of required-reason APIs, so the manifest does not change (docs/ios.md) |
 
 ## Rules by region
@@ -94,28 +96,33 @@ Parents set limits in the operating system. The game cannot see or change them. 
 | macOS | Screen Time through Family Sharing |
 | Windows, Linux, browser | Not researched yet |
 
-Rules for every platform (full list in `SPEC.md`): pause on any loss of focus or move to the background, save when pausing, resume to the pause screen with RESUME and QUIT, keep one saved run that resumes once, and never detect, warn about or work around system limits.
+Rules for every platform (full list in `SPEC.md`):
+
+- Pause when the game loses focus or moves to the background, and save at the pause.
+- Come back to the pause screen with RESUME and QUIT.
+- Keep one saved run, which can resume one time.
+- Never detect, warn about or go around the limits of the system.
 
 ## Check before release
 
 Each item is a task for M5 or M7, and the result goes in the PRD.
 
 - [ ] iPhone with a child Apple Account: set an app limit, let it run out, and confirm the game pauses, saves and resumes.
-- [ ] Same iPhone with Game Center multiplayer and adding friends set to Don't Allow: confirm score submission still behaves.
+- [ ] The same iPhone, with Game Center multiplayer and friend requests blocked: confirm that the score submission still works.
 - [ ] Android with Family Link: test a daily limit, an app limit and bedtime, and confirm the game pauses and saves each time.
 - [ ] Find out how a child's account appears on a global leaderboard before score submission is turned on.
 - [ ] With the Game Center switch on: tap GameKit's welcome banner, and start the game signed out of Game Center. Record whether either leads out of the game without the gate.
 - [ ] Research Windows and Linux parental controls, and test the pause on focus loss.
-- [x] Write the privacy policy: no data collected, no accounts, no ads. Link it from both stores and from About, behind the parental gate. (Written and live; the Google Play link is added when the listing is made.)
+- [x] Write the privacy policy: no data collected, no accounts, no ads. Link it from both stores and from About, behind the parental gate. (Written and live, the Google Play link is added when the listing is made.)
 - [ ] Read the Children's Online Privacy Code once registered and confirm the game's scope.
-- [ ] Traffic capture on a device: the app makes no network requests of its own (Game Center and iCloud sync switches off), and only the Game Center call with Game Center on.
-- [ ] Traffic capture on a device with iCloud sync on: the game process makes no connection of its own; the only traffic is the system's own iCloud traffic to Apple, and nothing goes to any other host.
+- [ ] Traffic capture on a device. With the Game Center and iCloud sync switches off, the app makes no network requests of its own. With Game Center on, it makes only the Game Center call.
+- [ ] Traffic capture on a device with iCloud sync on: the game process makes no connection of its own. The only traffic is the system's own iCloud traffic to Apple, and nothing goes to any other host.
 - [ ] A fresh install with iCloud sync off: nothing reads, writes or listens to the store (no iCloud sign-in or permission prompt, no traffic).
-- [ ] Two devices on one Apple Account with sync on: a player added on each, coins earned on each, a rename, a removal and top 10 entries on each end up the same on both, and the coins are the sum of what each earned (none lost, none booked as spent).
+- [ ] Two devices on one Apple Account with sync on. On each device, add a player, earn coins, rename a player, remove a player and add top 10 entries. Both devices then show the same data. The coins are the sum of the coins earned on each device, with none lost and none recorded as spent.
 - [ ] A child's Apple Account in Family Sharing: is the switch offered, does the key sync, what does the parent see in the iCloud settings. Record the result here and in `ios.md`.
 - [ ] iCloud signed out, and iCloud Drive off while signed in: the row is not offered, nothing crashes, and signing back in resumes sync.
 - [ ] Find where a parent can delete the game's iCloud data in the iCloud settings, and write the exact path into the privacy policy.
-- [ ] On a desktop release package: with no flag and no `HBM_PROFILE`, nothing listens on port 8086 (`netstat`), and `TracyClient.dll` or the Tracy library is listed in the notices.
+- [ ] On a desktop release package, with no flag and no `HBM_PROFILE`, nothing listens on port 8086 (`netstat`). The notices list `TracyClient.dll` or the Tracy library.
 - [x] Parental gate form checked against Apple's current rules (10 December 2026, above).
 - [ ] Parental gate form checked against Google's current rules for children's apps.
 

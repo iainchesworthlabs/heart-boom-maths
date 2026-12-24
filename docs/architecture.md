@@ -27,7 +27,7 @@ docs/adr/             decision records for choices that are not game rules
 
 Platform differences live in `apps/game/src/platform/<os>/` with the same file names in each directory.
 `icl_platform_sources(target)` adds the directory that matches the target system. The core has none: it does not
-touch the operating system. Source files contain no `#if` on the platform or compiler; the preprocessor check
+touch the operating system. Source files contain no `#if` on the platform or compiler. The preprocessor check
 fails the pull request if one appears. Other directives are counted per file against
 `tools/preprocessor-baseline.json`, which can go down but not up.
 
@@ -35,7 +35,7 @@ fails the pull request if one appears. Other directives are counted per file aga
 
 | Rule | Check |
 |---|---|
-| `libs/core` includes the C++ standard library and nothing else, and no Qt; Tracy only through `heart_boom_maths/profile.hpp`, which is empty unless profiling is built in | `tools/ci/check_core_includes.py` |
+| `libs/core` includes the C++ standard library and nothing else, and no Qt. Tracy only through `heart_boom_maths/profile.hpp`, which is empty unless profiling is built in | `tools/ci/check_core_includes.py` |
 | One call opens a URL, behind the parental gate | `tools/ci/check_link_open.py` |
 
 Both run in the `Project rules` job and in `python3 tools/ci/precheck.py`. Each has a `--self-test`.

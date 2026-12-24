@@ -42,7 +42,7 @@ PROJECT_CHECKS = [
     ("single link-open call", "check_link_open.py"),
     ("web page is closed", "check_web_site.py"),
     ("no Tracy in mobile, web and instrumented presets", "check_presets_tracy.py"),
-    ("public copy keeps the writing rules", "check_ste.py"),
+    ("public copy and documents keep the writing rules", "check_ste.py"),
 ]
 
 

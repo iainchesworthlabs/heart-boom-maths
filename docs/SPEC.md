@@ -6,7 +6,7 @@ All timing and reward values are playtest defaults. They live in one `Tuning` st
 
 ## What the game is
 
-A mental-arithmetic game for ages 5 to 12. Each question is an adding or taking-away number sentence with four answer tiles. The player answers 10 questions per level against a bomb timer. The bomb is a heart, and when it goes off it pops into a star burst. The rules come from the game's designer unless the PRD marks them as a proposal.
+A mental-arithmetic game for ages 5 to 12. Each question is an addition or subtraction sum with four answer tiles. The player answers 10 questions per level against a bomb timer. The bomb is a heart, and at zero it pops into a star burst. The rules come from the game's designer unless the PRD marks them as a proposal.
 
 v1 is tap only. The core accepts an answer as a tile index, so Say and Write modes can be added later without a rule change.
 
@@ -14,22 +14,22 @@ v1 is tap only. The core accepts an answer as a tile index, so Say and Write mod
 
 1. A level starts with a clear play area and a full timer (60 s up to level 12).
 2. A question appears, for example `8 + ? = 13`. Four answer tiles appear, exactly one correct.
-3. A correct answer scores points at the current multiplier, earns 1 coin, and adds time (7 s up to level 12), never taking the timer above the level's time.
+3. A correct answer scores points at the current multiplier and earns 1 coin. It also adds time (7 s up to level 12), but the timer never goes above the level's time.
 4. A wrong answer scores nothing, removes 3 s, and lowers the multiplier step by one. The correct tile is shown for 1 s.
 5. A wrong answer counts as one of the 10 questions. After 10 answers the level is complete.
 6. At 10 s remaining the alert state starts. The alert gives no extra time. A correct answer can lift the timer back out of it.
-7. At zero the bomb goes off and the game is over. The timer never shows a negative value, and a wrong answer that takes it to zero or below ends the game at once.
+7. At zero the bomb pops and the game is over. The timer never shows a negative value. A wrong answer that takes it to zero or below ends the game at once.
 8. On level complete, whole seconds left convert to points and the next level starts with a fresh timer.
 9. Clearing level 12 wins the game, pays 1,000 coins once, and offers endless mode (level 13 onward).
 
-A new game starts at level 1, or at a level that the player has cleared (see Start level). Coins are kept when the bomb goes off.
+A new game starts at level 1, or at a level that the player completed before (see Start level). Coins are kept when the bomb pops.
 
 ### Start level
 
 Decided on 15 Nov 2026 (`DECISIONS.md`, "After v1", decision 8) and moved into 1.0 on 24 Dec 2026.
 
-- A game may start at level 1 or at any level from 1 to 12 that the player has cleared. Each player has their own cleared level.
-- Each skipped level earns 300 points. They are paid when the start level is cleared, so a game that starts high and stops at once scores nothing.
+- A game can start at level 1 or at any level from 1 to 12 that the player completed before. Each player has their own completed levels.
+- Each skipped level earns 300 points. The game pays them when the start level is complete, so a game that starts high and stops at once scores nothing.
 - The start level belongs to the game, so a saved run keeps it.
 
 ## Levels 1 to 12
@@ -77,11 +77,11 @@ From level 25 a right answer adds only what a wrong one removes, so every game e
 
 - Every operand is between 1 and the level's largest number. Every intermediate result and the answer is between 0 and the largest number. (The PRD allowed 0 as an operand. Decision 4 makes the minimum 1.)
 - Wrong tiles are near misses: answer ±1, ±2, ±10, or a digit swap. They are distinct, in range, and different from the answer.
-- The number of wrong tiles below the answer (none, one, two or three) is chosen with equal chance from the numbers the range allows, and the rest are above it. So the answer is as likely to be the smallest or the largest tile as a middle one. A side with too few near misses in range is topped up with the nearest unused numbers on that side.
+- The number of wrong tiles below the answer is none, one, two or three. The generator selects it with equal chance from the numbers that the range allows, and the other wrong tiles are above the answer. So the answer is as likely to be the smallest or the largest tile as a middle one. A side with too few near misses in range is topped up with the nearest unused numbers on that side.
 - The correct tile's position is random. No question repeats within a level.
 - Generation is seeded, so any level can be replayed exactly.
 - Every possible question of a kind (a + b, a − b, a + ? = c and so on) has the same chance of being dealt. On a level that mixes kinds the choice between kinds is even, and endless keeps its own split.
-- Build operands from the result backwards so no retry loop is needed: choose the result with a chance in proportion to the number of ways to split it, then choose one of those ways with equal chance.
+- Build operands from the result backwards, so that no retry loop is necessary. First select the result, with a chance in proportion to the number of ways to split it. Then select one of those ways with equal chance.
 - For a level with 50 or fewer possible questions, list them all, shuffle and deal 10. Level 1 has exactly 10 and level 2 has 15.
 
 ## Points and coins
@@ -97,7 +97,7 @@ From level 25 a right answer adds only what a wrong one removes, so every game e
 | Win (clear level 12), once | none | 1,000 |
 | Hint | none | costs 2 |
 
-Coins are saved in a wallet on the device, kept when the bomb goes off, and spent only on hints. There are no purchases and coins have no money value. Diamonds are parked.
+Coins are saved in a wallet on the device, kept when the bomb pops, and spent only on hints. There are no purchases and coins have no money value. Diamonds are parked.
 
 ### Multiplier
 
@@ -110,7 +110,7 @@ The session keeps two numbers: the run (correct answers in a row) and the step (
 
 ### Hints
 
-A hint costs 2 coins and removes two of the three wrong tiles, leaving the right answer and one wrong tile. The session generator chooses which. One hint per question. The button is disabled when the wallet holds fewer than 2 coins.
+A hint costs 2 coins and removes two of the three wrong tiles, leaving the right answer and one wrong tile. The session generator selects which. One hint per question. The button is disabled when the wallet holds fewer than 2 coins.
 
 ## Leaderboard
 
@@ -120,22 +120,22 @@ The device keeps a top 10 of final scores. A final score is the total for one ga
 - A score qualifies if the list has fewer than 10 entries or the score beats the 10th. A score of 0 never qualifies. On equal scores the older entry ranks first.
 - Name entry: a name screen shows the rank and score, a text field, SAVE and SKIP. A name is up to 12 characters, A to Z and space, shown in capitals. SAVE needs at least one character. SKIP drops the entry.
 - The Top 10 screen shows rank, name and score, with a new entry highlighted. It opens from Title and from Game over.
-- The list and the names stay on the device unless a grown-up turns sync on (see Sync between a family's devices). They never reach the developer or anyone outside the family's own iCloud account.
+- The list and the names stay on the device unless an adult turns sync on (see Sync between a family's devices). They never reach the developer or anyone outside the family's own iCloud account.
 - With players (see Players), an entry takes the current player's name, and the name screen appears only for a player who has no name yet.
 
 ## Players
 
 Decided on 15 Nov 2026 (`DECISIONS.md`, "After v1"). The PRD follows.
 
-- The save holds up to four players (`max_players`). A player has a name, a wallet, the win-bonus mark and a best score. A name follows the top 10 name rules and may be empty until it is first typed.
+- The save holds up to four players (`max_players`). A player has a name, a wallet, the win-bonus mark and a best score. A name follows the top 10 name rules and can be empty until it is first typed.
 - One player is the current player. A game is played as that player: its coins, the win bonus and its best score belong to that player. The best score on the title and the game-over card is the current player's.
 - A first run has one player with no name. A save from before players existed becomes that one player, with its coins and win-bonus mark.
-- The title shows who is playing. PLAYERS lists the players, picks one and adds one. Anyone may add a player while there is room. Removing a player needs the parental gate.
-- The top 10 is one list shared by all players. An entry takes the player's name. A player with no name gets the name screen once: SAVE names the player and saves the entry, SKIP drops the entry and leaves the player unnamed.
+- The title shows the current player. The PLAYERS screen lists the players, selects one and adds one. Anyone can add a player while there is room. An adult must pass the parental gate to remove a player.
+- The top 10 is one list shared by all players. An entry takes the player's name. A player with no name gets the name screen once. SAVE names the player and saves the entry. SKIP drops the entry and leaves the player with no name.
 - The saved run belongs to the player who paused it. CONTINUE is offered only while that player is the current one.
 - When a run resumes, its wallet is the player's wallet as it is now, not as it was at the pause.
 - Players are switched from the title only, never during a game.
-- A player with no name shows as PLAYER 1, PLAYER 2 and so on, by place in the list. A player can be named or renamed from PLAYERS at any time, on the name screen.
+- A player with no name shows as PLAYER 1, PLAYER 2 and so on, by place in the list. A player can be named or renamed from the PLAYERS screen at any time, on the name screen.
 - NEW BEST! on the game-over card means the score beat the current player's own best. Every finished game counts towards a player's best, whether or not it enters the top 10.
 - A device keeps one saved run. Another player's saved run stays until the device has to save a run for the player now playing, which replaces it. Removing a player drops that player's saved run.
 
@@ -163,7 +163,7 @@ The merge reads no clock. Merging in either order gives the same result, and mer
 
 | How | What happens |
 |---|---|
-| Bomb goes off | Game over. Score can enter the top 10. |
+| Bomb pops | Game over. Score can enter the top 10. |
 | QUIT on the pause screen | Treated as a game over. Score can enter the top 10. Coins stay. |
 | FINISH on the win screen | Same as QUIT (board CP8). |
 | ENDLESS MODE on the win screen | Continues into level 13. |
@@ -173,7 +173,7 @@ The merge reads no clock. Merging in either order gives the same result, and mer
 The same rules apply on every platform.
 
 - When the app loses focus or goes to the background, it pauses at once and the bomb timer stops. A screen-time limit, a lock screen, a call, an app switch and a desktop window losing focus all count. In a browser, a hidden tab counts.
-- Pausing writes the wallet, settings, top 10 and the current run (level, points, run and step, ticks left, current question and tile order, questions already asked this level, hint flag, random generator state).
+- A pause writes the wallet, the settings, the top 10 and the current run. The run has the level, points, run and step, ticks left, and the current question and tile order. It also has the questions already asked in this level, the hint flag and the state of the random generator.
 - On return the game shows the pause screen with RESUME and QUIT. The clock stays stopped until RESUME.
 - The title screen shows CONTINUE beside NEW GAME when a run is saved. A saved run resumes once, and is deleted as soon as it loads.
 - The game does not read, detect or try to extend system limits. It has no ask-for-more-time button.
@@ -210,19 +210,23 @@ Settings opens from a gear button on Title and in the pause menu. Values are sav
 | Game Center | Off | Apple devices only. Needs the parental gate to turn on |
 | iCloud sync | Off | Apple devices only. Needs the parental gate to turn on. See Sync between a family's devices |
 
-About shows version and build number, short commit hash, branch or tag and build date ("dev" for local builds), the game's own licence (GPL-3.0-or-later), third-party notices generated at build time, the font licences for Bangers and Lilita One, and a privacy statement with a link to the privacy policy. Every link that leaves the app opens behind the parental gate, where an adult types back a number written in words.
+About shows the version and build number, the short commit hash, the branch or tag, and the build date ("dev" for local builds). It shows the game's own licence (GPL-3.0-or-later), the third-party notices from the build, and the font licences for Bangers and Lilita One. It also has a link to the privacy policy. Every link that leaves the app opens behind the parental gate, where an adult types back a number written in words.
 
 ## Platforms and layout
 
 v1 runs on iPhone, iPad, Android, WebAssembly in a browser, and native macOS, Windows and Linux. Phones are portrait only. The game core is identical everywhere. Each platform supplies screen, input, sound, storage and score service. The ESP32-P4 handheld is v2.
 
-- Four answer tiles in a 2 × 2 grid at the bottom of a phone, in the bottom third of the screen, each at least 96 pt high. iPad scales the same layout up.
+- Four answer tiles in a 2 × 2 grid, in the bottom third of a phone screen. Each tile is at least 96 pt high. iPad scales the same layout up.
 - On desktop and in a browser the stats move to a left panel and the four tiles sit in one row.
 - Two size classes: compact (phone portrait) and regular (tablet and desktop). Boards CP9 and CP10 show regular.
 
 ## Parked or out of v1
 
-Diamonds, the party cat, the bonus animal, Say and Write input, an online leaderboard, accounts, ads, purchases, notifications, Play Games Services on Android, and the ESP32-P4 handheld.
+- Diamonds, the party cat and the bonus animal.
+- Say and Write input.
+- An online leaderboard, accounts, ads, purchases and notifications.
+- Play Games Services on Android.
+- The ESP32-P4 handheld.
 
 ## Open questions from the PRD
 
