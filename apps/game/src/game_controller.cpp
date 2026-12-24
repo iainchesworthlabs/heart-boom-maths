@@ -841,6 +841,8 @@ void GameController::handle_event(const Event& event)
         m_LevelAnswerCoins = 0;
         m_LevelStreakCoins = 0;
         m_LevelCountsKnown = true;
+        m_MissedSums.clear();
+        emit missedSumsChanged();
         emit levelStarted(event.level);
         break;
     case EventKind::QUESTION_SHOWN:
@@ -931,6 +933,19 @@ void GameController::remember_answer(const Event& event, bool correct)
         {QStringLiteral("correct"), correct},
     };
     emit answeredChanged();
+
+    if (!correct)
+    {
+        QStringList whole = parts_for(q);
+        whole.replaceInStrings(QStringLiteral("?"), QString::number(q.answer));
+        m_MissedSums.removeAll(whole); // Rush can deal a sum again
+        m_MissedSums.append(whole);
+        if (m_MissedSums.size() > LOOK_AGAIN_SUMS)
+        {
+            m_MissedSums.removeFirst();
+        }
+        emit missedSumsChanged();
+    }
 }
 
 void GameController::finish_game(const Event& event)
@@ -1558,6 +1573,11 @@ int GameController::hint_cost() const
 QVariantMap GameController::answered() const
 {
     return m_Answered;
+}
+
+QVariantList GameController::missed_sums() const
+{
+    return m_MissedSums;
 }
 
 int GameController::ticks_left() const

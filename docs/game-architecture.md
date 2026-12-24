@@ -400,6 +400,7 @@ Deviations from the sketches above, all small:
 
 - The screens are one static QML module, `HeartBoomMaths`, inside the `heart_boom_maths_app` library, so the program and the `ui` tests load the same QML. QML gets the controller as a typed `required property GameController game` on the main window. It is an initial property, not a context property, so `qmllint` and the QML compiler can check every binding. See `docs/ui-components.md`.
 - The controller gets `ticksPerSecond`, `alertTicks` and `answered`. `alertTicks` is the alert zone, a different part of the fuse in endless levels. `answered` is the question at the time of the tap. The core deals the next question immediately. So the play screen draws `answered` for the second that `AnswerFeedback` holds a correct or wrong look. That never pauses or delays the core, and the screen ignores taps during the hold.
+- `missedSums` holds the missed sums of the level on screen, at most three, as lists of parts with the answer in place. The controller fills it from the answer events. It is for the screen only: it is not saved and not hashed. `SumPicture` draws one sum.
 - Navigation is in `AppShell.qml`. The play screen stays up after the last answer of a level or after the bomb until the hold ends.
 
 ### As built (title, settings, about and the gate)

@@ -17,7 +17,12 @@ ScorePage {
     // shows what the core gave and leaves the sums out.
     readonly property bool complete: card.complete === true
 
-    designHeight: 640
+    // LOOK AGAIN shows when a sum was missed, and the page it opens is the shell's to show.
+    readonly property bool canLookAgain: game.missedSums.length > 0
+
+    signal lookAgainRequested
+
+    designHeight: canLookAgain ? 712 : 640
 
     StarBurst {
         objectName: "levelClearBurst"
@@ -121,6 +126,21 @@ ScorePage {
         // The coins of the level when they are all known; otherwise just the wallet, in the big words.
         text: root.complete ? qsTr("+%1 COINS").arg(Theme.formatNumber(root.card.levelCoins)) : qsTr("WALLET %1").arg(Theme.formatNumber(root.card.wallet))
         note: root.complete ? qsTr("WALLET %1").arg(Theme.formatNumber(root.card.wallet)) : ""
+    }
+
+    ComicButton {
+        objectName: "lookAgainButton"
+        Layout.fillWidth: true
+        Layout.preferredHeight: 52 * root.unit
+        visible: root.canLookAgain
+        variant: "secondary"
+        text: qsTr("LOOK AGAIN")
+        pixelSize: 28 * root.unit
+        letterSpacing: 2 * root.unit
+        borderWidth: Theme.outlineLarge * root.unit
+        radius: 18 * root.unit
+        shadowOffset: Theme.shadowSmall * root.unit
+        onClicked: root.lookAgainRequested()
     }
 
     ComicButton {

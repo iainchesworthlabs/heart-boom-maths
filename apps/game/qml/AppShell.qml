@@ -22,7 +22,7 @@ import QtQuick.Layouts
 //
 // PLAY and NEW GAME open the page that selects the world, the mode and the level, and its START button starts the game.
 //
-// Over any of those can sit a page: New game, Settings, About, Top 10, PLAYERS, or the name screen of a player. They stack (About
+// Over any of those can sit a page: New game, Look again, Settings, About, Top 10, PLAYERS, or the name screen of a player. They stack (About
 // opens from Settings and goes back to it; the name screen opens from the PLAYERS screen and goes back to it), and any change of
 // the game's state clears them, so a page never outlives the game it was opened in. The pause screen opens Settings too.
 // The parental gate sits on top of everything while the controller has one open.
@@ -55,7 +55,7 @@ Item {
 
     signal streakStepped
 
-    // The pages opened over the screen, the last one on top: "newGame", "settings", "about", "top10", "players" or
+    // The pages opened over the screen, the last one on top: "newGame", "lookAgain", "settings", "about", "top10", "players" or
     // "playerName".
     property var pages: []
     // The player the "playerName" page is for, and whether the player has just been added.
@@ -72,6 +72,10 @@ Item {
 
     function showNewGame() {
         root.pages = ["newGame"];
+    }
+
+    function showLookAgain() {
+        root.pages = ["lookAgain"];
     }
 
     function showAbout() {
@@ -286,6 +290,8 @@ Item {
             switch (root.page) {
             case "newGame":
                 return newGamePage;
+            case "lookAgain":
+                return lookAgainPage;
             case "settings":
                 return settingsPage;
             case "about":
@@ -307,6 +313,16 @@ Item {
 
         NewGameScreen {
             objectName: "newGameScreen"
+            game: root.game
+            onBackClicked: root.back()
+        }
+    }
+
+    Component {
+        id: lookAgainPage
+
+        LookAgainScreen {
+            objectName: "lookAgainScreen"
             game: root.game
             onBackClicked: root.back()
         }
@@ -402,6 +418,7 @@ Item {
         LevelClearScreen {
             objectName: "levelClearScreen"
             game: root.game
+            onLookAgainRequested: root.showLookAgain()
         }
     }
 
@@ -431,6 +448,7 @@ Item {
         GameOverScreen {
             objectName: "gameOverScreen"
             game: root.game
+            onLookAgainRequested: root.showLookAgain()
             onTop10Requested: root.showTop10()
             onHomeRequested: root.showTitle()
         }

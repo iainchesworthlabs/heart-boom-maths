@@ -217,6 +217,15 @@ The merge reads no clock. Merging in either order gives the same result, and mer
 | FINISH on the win screen | Same as QUIT (board CP8). |
 | ENDLESS MODE on the win screen | Continues into level 13. |
 
+## Look again
+
+When a sum was missed, the level-clear card and the game-over card have a LOOK AGAIN button. It opens a page with the last three missed sums of the level (in Rush, of the game), each with its answer and a picture:
+
+- Add and subtract: two bars of the same length. The upper bar shows the numbers that are added. The lower bar shows the total, or what is left beside what is taken away. The part that is taken away has a dashed outline. A total of 20 or less has a mark for each one.
+- Times and divide: rows of dots. 3 × 4 is 3 rows of 4, and 12 ÷ 3 is 12 dots in 3 rows.
+
+No timer runs on the page, and it changes no points, coins or rules. A game that was continued shows only the sums missed after CONTINUE. The win screen has no button: its board stays as drawn.
+
 ## Interruptions and the saved run
 
 The same rules apply on every platform.
