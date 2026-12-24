@@ -4,8 +4,7 @@ name: Game Center
 # (tools/game-center/sync_app_store_connect.py, docs/ios.md). Run by hand only:
 #
 #   gh workflow run game-center.yml                  says what would change, and changes nothing
-#   gh workflow run game-center.yml -f apply=true    the same, then waits for the owner in the `release` environment and
-#                                                    makes the changes (from develop only)
+#   gh workflow run game-center.yml -f apply=true    the same, then makes the changes (from develop only)
 #
 # It never deletes or archives, never changes an identifier, and never adds a leaderboard to a version of the app or
 # sends one for review: those are the owner's, in App Store Connect.
@@ -14,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: Make the changes, once the owner approves. Off says what would change and changes nothing.
+        description: Make the changes. Off says what would change and changes nothing.
         type: boolean
         default: false
 
@@ -59,13 +58,13 @@ jobs:
 
   apply:
     name: Make the changes
-    # Only when asked, only from develop, only when there is something to change, and only after the owner approves the
-    # environment.
+    # Only when asked, only from develop, and only when there is something to change. The environment `game-center` takes
+    # only the branch `develop` and has no required reviewer, so the job does not wait.
     if: inputs.apply && github.ref == 'refs/heads/develop' && needs.plan.outputs.changes != '0'
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    environment: release
+    environment: game-center
     permissions:
       contents: read
     steps:

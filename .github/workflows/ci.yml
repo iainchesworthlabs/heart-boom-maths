@@ -38,7 +38,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/policy.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/policy.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
     with:
       runner: ${{ needs.plan.outputs.linux_runner }}
 
@@ -94,7 +94,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check out the shared scripts
-        uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       - name: Check the vendored CMake modules
         run: python3 tools/ci/sync_cmake.py --check --infra .icl-infra
       - name: Decide scope
@@ -141,7 +141,7 @@ jobs:
         run: |
           python3 tools/ci/check_presets_tracy.py --self-test
           python3 tools/ci/check_presets_tracy.py
-      - name: The public copy keeps the writing rules
+      - name: The public copy and the documents keep the writing rules
         run: |
           python3 tools/ci/check_ste.py --self-test
           python3 tools/ci/check_ste.py
@@ -154,7 +154,7 @@ jobs:
     if: needs.plan.outputs.build == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
     with:
       legs: >-
         [
@@ -169,16 +169,30 @@ jobs:
     if: needs.plan.outputs.build == 'true' && github.event_name != 'pull_request'
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
     with:
       legs: >-
         [
           {"name": "linux-gcc-debug", "runner": ${{ needs.plan.outputs.linux_runner }}, "compiler": "gcc", "preset": "linux-debug", "qt": true, "qt_modules": "qtmultimedia", "vcpkg_features": "profiling"},
           {"name": "linux-clang-tsan", "runner": ${{ needs.plan.outputs.linux_runner }}, "compiler": "clang", "preset": "linux-tsan", "qt": true, "qt_modules": "qtmultimedia"},
-          {"name": "macos-release", "runner": ["macos-26"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia"},
-          {"name": "macos-xcode27-release", "runner": ["xcode-27"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia", "experimental": true},
           {"name": "windows-msvc-release", "runner": ${{ needs.plan.outputs.windows_runner }}, "preset": "windows-msvc-release", "qt": true, "qt_modules": "qtmultimedia", "config": "Release", "msvc": true},
           {"name": "windows-msvc-asan", "runner": ${{ needs.plan.outputs.windows_runner }}, "preset": "windows-msvc-asan", "qt": true, "qt_modules": "qtmultimedia", "config": "Debug", "msvc": true}
+        ]
+
+  # Not on a push to develop: the merge queue has just built the same commit on the same images, and a second pair of jobs
+  # would hold the few hosted Mac runners that the next pull request in the queue is waiting for.
+  build-macos:
+    name: Build (macOS)
+    needs: plan
+    if: needs.plan.outputs.build == 'true' && github.event_name != 'pull_request' && github.event_name != 'push'
+    permissions:
+      contents: read
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+    with:
+      legs: >-
+        [
+          {"name": "macos-release", "runner": ["macos-26"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia"},
+          {"name": "macos-xcode27-release", "runner": ["xcode-27"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia", "experimental": true}
         ]
 
   coverage:
@@ -195,19 +209,19 @@ jobs:
         with:
           persist-credentials: false
       - name: Check out the shared scripts
-        uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       - name: Install GCC
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       - name: Set up Qt
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           modules: qtmultimedia
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       - name: Set up ccache
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           key: coverage
       - name: Configure and build
@@ -215,7 +229,7 @@ jobs:
           cmake --preset linux-coverage
           cmake --build --preset linux-coverage
       - name: Test
-        uses: iainchesworthlabs/icl-common-infra/actions/run-ctest@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/run-ctest@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           build-dir: build/linux-coverage
       - name: Report and gate
@@ -228,14 +242,14 @@ jobs:
       - name: Save caches
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
   zizmor:
     name: Workflow analysis
     permissions:
       contents: read
       security-events: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/zizmor.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/zizmor.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
   dependency-scan:
     name: Scan dependency diff
@@ -253,12 +267,12 @@ jobs:
           persist-credentials: false
       - name: Dependency review
         if: github.event_name == 'pull_request'
-        uses: iainchesworthlabs/icl-common-infra/actions/dependency-review@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/dependency-review@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
   ci-status:
     name: CI Status
     if: always()
-    needs: [policy, plan, project-rules, build-fast, build-full, coverage, zizmor, dependency-scan]
+    needs: [policy, plan, project-rules, build-fast, build-full, build-macos, coverage, zizmor, dependency-scan]
     # Always hosted: this is the job that must report when a self-hosted fleet is down.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -266,7 +280,7 @@ jobs:
       contents: read
     steps:
       - name: Aggregate
-        uses: iainchesworthlabs/icl-common-infra/actions/ci-status@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+        uses: iainchesworthlabs/icl-common-infra/actions/ci-status@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
         with:
           needs: ${{ toJSON(needs) }}
           expected: >-
@@ -274,5 +288,6 @@ jobs:
               "build-fast": ${{ needs.plan.outputs.build == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }},
               "coverage": ${{ needs.plan.outputs.build == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }},
               "build-full": ${{ needs.plan.outputs.build == 'true' && github.event_name != 'pull_request' }},
+              "build-macos": ${{ needs.plan.outputs.build == 'true' && github.event_name != 'pull_request' && github.event_name != 'push' }},
               "dependency-scan": ${{ github.event_name != 'push' }}
             }

@@ -34,7 +34,7 @@ Item {
     implicitHeight: size
 
     Accessible.role: Accessible.Graphic
-    Accessible.name: root.boom ? qsTr("Boom") : (!root.showSeconds ? qsTr("Heart bomb") : (root.alert ? qsTr("Heart bomb with %1 seconds left, fuse sparking").arg(root.secondsLeft) : qsTr("Heart bomb with %1 seconds left").arg(root.secondsLeft)))
+    Accessible.name: root.boom ? qsTr("Boom") : (!root.showSeconds ? qsTr("Heart bomb") : (root.alert ? qsTr("Heart bomb with %1 seconds, the fuse burns").arg(root.secondsLeft) : qsTr("Heart bomb with %1 seconds").arg(root.secondsLeft)))
 
     SequentialAnimation on wobble {
         running: root.alert && !root.boom

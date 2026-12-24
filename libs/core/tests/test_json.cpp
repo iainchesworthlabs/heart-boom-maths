@@ -231,7 +231,7 @@ TEST_CASE("json writer escapes control characters and survives bad bytes", "[uni
 TEST_CASE("json round-trips random documents", "[property][json]")
 {
     Rng rng(0xC0FFEE);
-    const auto make = [&rng](auto&& self, int depth) -> Value
+    const auto make = [&rng](auto&& self, int depth) -> Value // NOLINT(misc-no-recursion): stops at depth 4
     {
         const auto kind = rng.below(depth >= 4 ? 3 : 5);
         switch (kind)

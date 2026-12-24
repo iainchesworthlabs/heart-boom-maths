@@ -44,7 +44,7 @@ std::string full_list_save()
     entries.reserve(10);
     for (int i = 0; i < 10; ++i)
     {
-        entries.push_back({names[i], 100 - 10 * i});
+        entries.push_back({names[i], 100 - 10 * static_cast<std::int64_t>(i)});
     }
     give_top10(data, std::move(entries));
     return *serialise(data);
@@ -125,7 +125,7 @@ struct Journey
         return text_of(name.toLatin1().constData());
     }
 
-    /// How many players WHO'S PLAYING shows.
+    /// How many players the PLAYERS screen shows.
     [[nodiscard]] int player_cards() const
     {
         int count = 0;
@@ -302,10 +302,11 @@ TEST_CASE("Journey: a new player plays a first game, uses a hint, loses, and is 
     CHECK(j.c().best_score() == 0);
     CHECK(j.text_of("playButton") == "PLAY");
     CHECK_FALSE(j.visible("continueButton"));
-    CHECK(j.text_of("titleCaption") == "Every game starts at level 1");
+    CHECK(j.text_of("titleCaption") == "Four worlds of sums to play");
 
     // 2. PLAY: the play screen on level 1, and a save file with the defaults exists.
     j.tap("playButton");
+    j.tap("startButton");
     REQUIRE(j.screen() == "play");
     CHECK(j.c().state() == State::Playing);
     CHECK(j.text_of("levelLabel") == "LEVEL 1");
@@ -414,6 +415,7 @@ TEST_CASE("Journey: a score that does not rank, then one that does, then SKIP an
 
     // 1. A game of nothing: the bomb, then the game-over card at once, because a score of 0 never ranks.
     j.tap("playButton");
+    j.tap("startButton");
     j.rig.play_for_ms(61000);
     j.wait_out_holds();
     REQUIRE(j.screen() == "gameOver");
@@ -435,6 +437,7 @@ TEST_CASE("Journey: a score that does not rank, then one that does, then SKIP an
     j.tap("homeButton");
     REQUIRE(j.screen() == "title");
     j.tap("playButton");
+    j.tap("startButton");
     REQUIRE(j.screen() == "play");
     CHECK(j.c().level() == 1);
 
@@ -491,7 +494,7 @@ TEST_CASE("Journey: a score that does not rank, then one that does, then SKIP an
 // ---- Journey: winning the game and going on
 // ----------------------------------------------------------------------------
 
-TEST_CASE("Journey: clearing level 12 pays the bonus once, KEEP GOING into endless, QUIT, and a second win",
+TEST_CASE("Journey: clearing level 12 pays the bonus once, ENDLESS MODE into endless, QUIT, and a second win",
           "[ui][journey]")
 {
     Journey j(DESKTOP);
@@ -505,7 +508,7 @@ TEST_CASE("Journey: clearing level 12 pays the bonus once, KEEP GOING into endle
     CHECK(wallet_of(j.on_disk()) == j.c().wallet());
     CHECK(j.c().wallet() >= 1000);
 
-    // 2. KEEP GOING: level 13, the first endless level, with its badge.
+    // 2. ENDLESS MODE: level 13, the first endless level, with its badge.
     j.tap("keepGoingButton");
     REQUIRE(j.screen() == "play");
     CHECK(j.text_of("levelLabel") == "LEVEL 13");
@@ -541,7 +544,7 @@ TEST_CASE("Journey: clearing level 12 pays the bonus once, KEEP GOING into endle
     j.wait_out_holds();
     REQUIRE(j.screen() == "won");
     CHECK(j.c().win_bonus() == 0);
-    CHECK(property_of(j.h.find("bonusCard"), "text").toString() == "BONUS WON BEFORE");
+    CHECK(property_of(j.h.find("bonusCard"), "text").toString() == "BONUS PAID BEFORE");
     CHECK(j.c().wallet() - wallet_after_first_game < 1000);
     CHECK(current_player(j.on_disk())->won_once);
 
@@ -579,6 +582,7 @@ TEST_CASE("Journey: pause, Settings from the pause screen, leave the app, be kil
     {
         Journey first;
         first.tap("playButton");
+        first.tap("startButton");
         first.tap_right();
         first.tap_right();
         first.rig.play_for_ms(3000);
@@ -637,7 +641,7 @@ TEST_CASE("Journey: pause, Settings from the pause screen, leave the app, be kil
     REQUIRE(second.screen() == "title");
     REQUIRE(second.visible("continueButton"));
     CHECK(second.text_of("playButton") == "NEW GAME");
-    CHECK(second.text_of("titleCaption").startsWith("Saved game: level 1"));
+    CHECK(second.text_of("titleCaption").startsWith("Saved game: Sums, level 1"));
 
     // The Top 10 from here has a button that starts a game too, so it says NEW GAME like the title and not PLAY.
     second.tap("top10Button");
@@ -672,6 +676,7 @@ TEST_CASE("Journey: pause, Settings from the pause screen, leave the app, be kil
     Journey third(PHONE, second.save());
     REQUIRE(third.visible("continueButton"));
     third.tap("playButton");
+    third.tap("startButton");
     REQUIRE(third.screen() == "play");
     CHECK(third.c().state() == State::Playing);
     CHECK(third.c().level() == 1);
@@ -695,6 +700,7 @@ TEST_CASE("Journey: a saved run that cannot be opened, and a save from a newer v
         CHECK(j.c().wallet() == 7);
         CHECK_FALSE(j.on_disk().device.run.has_value());
         j.tap("playButton");
+        j.tap("startButton");
         CHECK(j.screen() == "play");
     }
     SECTION("a save from a newer version is played on defaults and never written over")
@@ -706,6 +712,7 @@ TEST_CASE("Journey: a saved run that cannot be opened, and a save from a newer v
         CHECK_FALSE(j.visible("continueButton")); // nothing of the newer file's run is offered
         CHECK(j.c().wallet() == 0);
         j.tap("playButton");
+        j.tap("startButton");
         j.tap_right();
         j.tap("pauseButton");
         j.background();
@@ -950,7 +957,8 @@ TEST_CASE("Lifecycle: leaving the app and coming back in every state shows the s
             CHECK_FALSE(j.c().gate_active());
             CHECK(j.c().wallet() == wallet);
             CHECK(wallet_of(j.on_disk()) == wallet);
-            if (test.where == Where::PLAYING || test.where == Where::PAUSED)
+            if (test.where == Where::PLAYING || test.where == Where::PAUSED || test.where == Where::LEVEL_CLEAR ||
+                test.where == Where::WON)
             {
                 CHECK(j.on_disk().device.run.has_value());
             }
@@ -1103,6 +1111,7 @@ TEST_CASE("Keys: the Android back key and Escape have a way back on every screen
 
     // Play: back pauses, back again resumes.
     j.tap("playButton");
+    j.tap("startButton");
     REQUIRE(j.c().state() == State::Playing);
     j.key(Qt::Key_Back);
     CHECK(j.c().state() == State::Paused);
@@ -1149,6 +1158,7 @@ TEST_CASE("Keys: the Android back key and Escape have a way back on every screen
     j.key(Qt::Key_Back);
     CHECK(j.screen() == "title");
     j.tap("playButton");
+    j.tap("startButton");
     CHECK(j.screen() == "play");
 }
 
@@ -1287,7 +1297,7 @@ std::string player_card_save(const char* name, int best, int coins, bool with_ru
 
 } // namespace
 
-TEST_CASE("Journey: the chip on the title opens WHO'S PLAYING; add, switch, rename and remove players",
+TEST_CASE("Journey: the chip on the title opens the PLAYERS screen; add, switch, rename and remove players",
           "[ui][journey][players]")
 {
     const bool wide = GENERATE(false, true);
@@ -1309,7 +1319,7 @@ TEST_CASE("Journey: the chip on the title opens WHO'S PLAYING; add, switch, rena
     CHECK(j.text_of("playerName0") == "PLAYER 1");
     CHECK(j.visible("playerTick0"));
     CHECK(j.visible("playingTag0"));
-    CHECK(j.text_of("playingTag0") == "PLAYING");
+    CHECK(j.text_of("playingTag0") == "CURRENT");
     CHECK(j.text_of("playerBest0") == "0");
     CHECK(j.text_of("playerCoins0") == "0");
     CHECK(j.text_of("renameButton0") == "NAME");
@@ -1464,7 +1474,7 @@ TEST_CASE("Journey: the title, its CONTINUE and its numbers follow the player wh
     CHECK(j.text_of("playerChipName") == "PLAYER 1");
     CHECK(j.visible("continueButton"));
     CHECK(j.text_of("playButton") == "NEW GAME");
-    CHECK(j.text_of("titleCaption").startsWith("Saved game: level 1"));
+    CHECK(j.text_of("titleCaption").startsWith("Saved game: Sums, level 1"));
     CHECK(j.text_of("bestScoreValue") == "700");
     CHECK(property_of(j.h.find("walletPill"), "value").toInt() == 41);
 
@@ -1475,7 +1485,7 @@ TEST_CASE("Journey: the title, its CONTINUE and its numbers follow the player wh
     CHECK(j.text_of("playerChipName") == "BEN");
     CHECK_FALSE(j.visible("continueButton"));
     CHECK(j.text_of("playButton") == "PLAY");
-    CHECK(j.text_of("titleCaption") == "Every game starts at level 1");
+    CHECK(j.text_of("titleCaption") == "Four worlds of sums to play");
     CHECK(j.text_of("bestScoreValue") == "300");
     CHECK(property_of(j.h.find("walletPill"), "value").toInt() == 7);
 
@@ -1487,7 +1497,7 @@ TEST_CASE("Journey: the title, its CONTINUE and its numbers follow the player wh
     j.tap("playerSelect0");
     j.tap("backButton");
     REQUIRE(j.visible("continueButton"));
-    CHECK(j.text_of("titleCaption").startsWith("Saved game: level 1"));
+    CHECK(j.text_of("titleCaption").startsWith("Saved game: Sums, level 1"));
     j.tap("continueButton");
     REQUIRE(j.c().state() == State::Paused);
     CHECK(j.c().wallet() == 41);
@@ -1553,6 +1563,7 @@ TEST_CASE("Journey: an unnamed player is asked once, and the name they give is t
     REQUIRE(j.screen() == "title");
     CHECK(j.text_of("playerChipName") == "ACE");
     j.tap("playButton");
+    j.tap("startButton");
     j.rig.answer_right();
     j.rig.play_for_ms(61000);
     j.wait_out_holds();
@@ -1565,6 +1576,7 @@ TEST_CASE("Journey: players are switched from the title only", "[ui][journey][pl
     Journey j;
     CHECK(j.visible("playerChip"));
     j.tap("playButton");
+    j.tap("startButton");
     REQUIRE(j.screen() == "play");
     CHECK_FALSE(j.has("playerChip"));
     CHECK_FALSE(j.c().can_change_players());
@@ -1575,7 +1587,7 @@ TEST_CASE("Journey: players are switched from the title only", "[ui][journey][pl
 
 // ---- Screenshots of the players screens, for the designer to look at. Run by hand: the test does nothing unless
 // HBM_SCREENSHOT_DIR names a folder, and it is hidden from the ordinary run.
-TEST_CASE("Screenshots of WHO'S PLAYING and the name screen of a player", "[.][screenshots]")
+TEST_CASE("Screenshots of the PLAYERS screen and the name screen of a player", "[.][screenshots]")
 {
     const QString dir = qEnvironmentVariable("HBM_SCREENSHOT_DIR");
     if (dir.isEmpty())

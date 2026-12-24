@@ -22,7 +22,7 @@ This file applies to any automated contributor. Read it before changing the repo
 - C++23. No `#if`, `#ifdef` or `#elif` on a platform, compiler or standard-library version. Put the
   difference in `src/platform/<os>/` instead. Other preprocessor directives are counted in
   `tools/preprocessor-baseline.json` and the count must not rise.
-- Names: `snake_case` for namespaces, functions and variables; `PascalCase` for types; `m_PascalCase` for members;
+- Names: `snake_case` for namespaces, functions and variables. `PascalCase` for types. `m_PascalCase` for members.
   `UPPER_SNAKE_CASE` for constants and enumerators. Allman braces. Run `clang-format` on changed files.
 - Return `std::expected` for recoverable errors in library code. Do not throw across a library boundary.
 - Every new behaviour has a test with a label (`unit`, `integration`, `system`, `ui`, `perf`).
@@ -32,12 +32,12 @@ This file applies to any automated contributor. Read it before changing the repo
 | You change | Also update |
 |---|---|
 | A user-visible behaviour | A fragment in `changelog.d/` |
-| A page of the site, or a new one | `tools/docs/site_paths.json` and the `paths:` of `publish-site.yml`; a developer page goes in `exclude_docs` of `mkdocs.yml` (`docs/ci.md`, "The site") |
+| A page of the site, or a new one | `tools/docs/site_paths.json` and the `paths:` of `publish-site.yml`. A developer page goes in `exclude_docs` of `mkdocs.yml` (`docs/ci.md`, "The site") |
 | A public header in `libs/*/include` | The tests, and `docs/architecture.md` when the layout changes |
-| A dependency in `vcpkg.json` | Nothing else; Dependabot and the baseline check cover the fork |
+| A dependency in `vcpkg.json` | Nothing else. Dependabot and the baseline check cover the fork |
 | A CMake option or preset | `docs/building.md` |
 | Test labels or phases | `docs/testing.md` |
-| A workflow in `.github/workflows` | `docs/ci.md`; pin every `uses:` to a full SHA with a version comment |
+| A workflow in `.github/workflows` | `docs/ci.md`. Pin every `uses:` to a full SHA with a version comment |
 | Which paths need a build | `.github/ci/plan.json` |
 | Coverage for a component | `tools/coverage-floors.json` (raise it when coverage rose) |
 | Files that add a preprocessor directive | `tools/preprocessor-baseline.json` only through `--update-baseline` when the count fell |

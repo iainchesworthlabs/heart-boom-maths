@@ -38,7 +38,7 @@ Item {
     activeFocusOnTab: tappable
 
     Accessible.role: Accessible.Button
-    Accessible.name: look === "gone" ? "" : (look === "wrong" ? qsTr("Answer %1, wrong").arg(value) : (look === "right" ? qsTr("Answer %1, right answer").arg(value) : qsTr("Answer %1").arg(value)))
+    Accessible.name: look === "gone" ? "" : (look === "wrong" ? qsTr("Answer %1, wrong").arg(value) : (look === "right" ? qsTr("Answer %1, correct").arg(value) : qsTr("Answer %1").arg(value)))
     Accessible.focusable: tappable
     Accessible.ignored: look === "gone"
     Accessible.onPressAction: if (root.tappable)

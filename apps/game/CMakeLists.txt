@@ -180,13 +180,16 @@ set(HEART_BOOM_MATHS_QML_FILES
     qml/HalftoneBackground.qml
     qml/HeartBomb.qml
     qml/LevelClearScreen.qml
+    qml/LookAgainScreen.qml
     qml/Main.qml
     qml/MusicIcon.qml
     qml/NameEntryScreen.qml
     qml/NameKeyboard.qml
+    qml/NewGameScreen.qml
     qml/ParentalGateScreen.qml
     qml/PauseIcon.qml
     qml/PauseOverlay.qml
+    qml/PickButton.qml
     qml/Placeholder.qml
     qml/PlayFuse.qml
     qml/PlayGap.qml
@@ -209,6 +212,7 @@ set(HEART_BOOM_MATHS_QML_FILES
     qml/SparkStar.qml
     qml/StarBurst.qml
     qml/StatRow.qml
+    qml/SumPicture.qml
     qml/TextViewer.qml
     qml/Theme.qml
     qml/TitleScreen.qml
@@ -486,6 +490,14 @@ if(HEART_BOOM_MATHS_BUILD_TESTS)
         TEST_SPEC "[unit]"
         DISCOVERY_MODE PRE_TEST
         PROPERTIES LABELS unit TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # MSVC's /analyze (preset windows-msvc-analyze) cannot see that a Catch2 REQUIRE ends the test when an optional is
+    # empty, so its two unchecked-optional rules are off for the tests, as tests/.clang-tidy does for clang-tidy.
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        foreach(hbm_program IN ITEMS heart_boom_maths_game_tests heart_boom_maths_ui_tests)
+            target_compile_options(${hbm_program} PRIVATE /wd26830 /wd26860)
+        endforeach()
+    endif()
 
     # What the sanitizers must be told about the libraries the programs run on: one leak of the system's fontconfig, and
     # that Qt is not instrumented (tests/sanitizer_defaults.cpp). The application is one of them: game.smoke runs it.

@@ -408,7 +408,7 @@ void scene_top10(const Device& device)
     game.grab(device, "05-top10");
 }
 
-/// WHO'S PLAYING with four players, opened by a tap on the player card of the title.
+/// The PLAYERS screen with four players, opened by a tap on the player card of the title.
 void scene_players(const Device& device)
 {
     Game game(device);
@@ -418,7 +418,7 @@ void scene_players(const Device& device)
     check(QMetaObject::invokeMethod(card, "clicked"), "the player card could not be tapped");
     game.settle();
     wait_ms(900);
-    check(game.find(QStringLiteral("playerCard3")) != nullptr, "WHO'S PLAYING does not show four players");
+    check(game.find(QStringLiteral("playerCard3")) != nullptr, "the PLAYERS screen does not show four players");
     game.grab(device, "06-players");
 }
 
@@ -428,6 +428,49 @@ void scene_title(const Device& device)
     Game game(device);
     wait_ms(600);
     game.grab(device, "06-title");
+}
+
+/// The page that sets up a game: the worlds, the modes and the start levels. Plain set only, as the title.
+void scene_new_game(const Device& device)
+{
+    Game game(device);
+    wait_ms(600);
+    QObject* play = game.find(QStringLiteral("playButton"));
+    check(play != nullptr, "no PLAY on the title");
+    check(QMetaObject::invokeMethod(play, "clicked"), "PLAY could not be tapped");
+    game.settle();
+    wait_ms(900);
+    check(game.find(QStringLiteral("newGameScreen")) != nullptr, "the new game page did not open");
+    game.grab(device, "07-new-game");
+}
+
+/// A sum of Times Tables, and the look-again page after a missed one. Plain set only.
+void scene_worlds(const Device& device)
+{
+    Game game(device);
+    game.hold(1, 1, 1);
+    game.controller().startGame(1, GameController::Mode::Classic, GameController::World::TimesTables);
+    game.settle();
+    for (int i = 0; i < 3; ++i)
+    {
+        game.pass_ms(3000);
+        game.answer_right();
+    }
+    wait_ms(900);
+    game.grab(device, "08-times-tables");
+    game.answer_wrong();
+    wait_ms(30);
+    game.answer_wrong();
+    wait_ms(30);
+    game.clear_level(3000);
+    wait_ms(900);
+    QObject* look = game.find(QStringLiteral("lookAgainButton"));
+    check(look != nullptr, "no LOOK AGAIN on the card");
+    check(QMetaObject::invokeMethod(look, "clicked"), "LOOK AGAIN could not be tapped");
+    game.settle();
+    wait_ms(900);
+    check(game.find(QStringLiteral("lookAgainScreen")) != nullptr, "the look-again page did not open");
+    game.grab(device, "09-look-again");
 }
 
 } // namespace
@@ -453,5 +496,7 @@ int main(int argc, char* argv[])
     scene_top10(device);
     scene_players(device);
     scene_title(device);
+    scene_new_game(device);
+    scene_worlds(device);
     return 0;
 }

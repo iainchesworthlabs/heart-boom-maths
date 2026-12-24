@@ -7,7 +7,7 @@ name: Docs
 # game, and publishes both.
 #
 # The branch `site` is moved by two things, both with the release bot's App token: a final release (the job `site` of
-# release.yml, to the tag) and publish-site.yml (a commit of site files only, after the owner approves it). A merge to
+# release.yml, to the tag) and publish-site.yml (a commit of site files only). A merge to
 # develop does not publish by itself. The job `guard` checks every push to `site` before anything is built: it may change
 # site files (tools/docs/site_paths.json) and nothing else, unless it is the move of a release. So the game on the site
 # is the game of the last release.
@@ -62,7 +62,7 @@ jobs:
     name: Check what the push to site changed
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
   # A push to `site`. The game's build is its own job: it is the slow one (two Qt kits and an Emscripten SDK), and the
   # pages do not need it to render. It is built only when something it is built from has changed since the last publish:
@@ -173,7 +173,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
     with:
       prefix: heart-boom-maths
       production-ref: refs/heads/site
@@ -215,7 +215,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
     with:
       prefix: heart-boom-maths
       preview: true
@@ -237,7 +237,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
     with:
       mode: remove-preview
       prefix: heart-boom-maths

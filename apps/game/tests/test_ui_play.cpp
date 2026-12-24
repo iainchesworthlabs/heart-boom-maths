@@ -140,6 +140,8 @@ TEST_CASE("The title placeholder starts a game and the play screen appears", "[u
 
     click(s.h.find_item("playButton"));
     s.h.settle();
+    click(s.h.find_item("startButton"));
+    s.h.settle();
 
     CHECK(s.rig.controller.state() == State::Playing);
     CHECK(s.h.find("playScreen") != nullptr);
@@ -237,13 +239,13 @@ TEST_CASE("The digits of the question and its slot share one centre line at ever
     REQUIRE(slot != nullptr);
     const double slot_centre = slot->mapToScene(QPointF(0, slot->height() / 2)).y();
     // The terms are delegates of a Repeater, so they hang from the card's visual tree.
-    std::vector<QQuickItem*> pending{card};
+    std::vector<const QQuickItem*> pending{card};
     int terms = 0;
     while (!pending.empty())
     {
         const QQuickItem* item = pending.back();
         pending.pop_back();
-        for (QQuickItem* child : item->childItems())
+        for (const QQuickItem* child : item->childItems())
         {
             pending.push_back(child);
         }
@@ -294,7 +296,7 @@ TEST_CASE("A hint removes two tiles, says so and costs two coins", "[ui][play][h
         gone += s.look(i) == "gone" ? 1 : 0;
     }
     CHECK(gone == 2);
-    CHECK(property_of(hint, "text").toString() == QString::fromUtf8("HINT USED · TWO TILES GONE"));
+    CHECK(property_of(hint, "text").toString() == QString::fromUtf8("HINT USED · 2 TILES REMOVED"));
     CHECK_FALSE(hint->isEnabled());
     CHECK(property_of(s.h.find("coinWallet"), "delta").toInt() == -2);
     // A removed tile takes no taps.
@@ -379,7 +381,7 @@ TEST_CASE("A wrong answer turns the tile red with a cross, shows the right one a
         }
     }
     CHECK(s.visible("wrongTag"));
-    CHECK(s.text_of("wrongTag") == QStringLiteral("NOT QUITE! IT'S %1").arg(right_text));
+    CHECK(s.text_of("wrongTag") == QStringLiteral("THE ANSWER IS %1").arg(right_text));
     CHECK(s.visible("timeFlash"));
     CHECK(s.text_of("timeFlash") == QString::fromUtf8("−3 s"));
     CHECK(s.visible("fuseLost"));
@@ -411,13 +413,13 @@ TEST_CASE("The last ten seconds turn the play screen into the alert", "[ui][play
     REQUIRE(s.rig.controller.alert());
 
     CHECK(s.visible("alertBanner"));
-    CHECK(s.text_of("alertBanner") == "HURRY! 10 SECONDS LEFT!");
+    CHECK(s.text_of("alertBanner") == "BE FAST! 10 SECONDS!");
     CHECK(s.visible("alertEdge"));
     CHECK(property_of(s.h.find("heartBomb"), "stateName").toString() == "alert");
 
     s.rig.play_for_ms(2000);
     s.h.settle();
-    CHECK(s.text_of("alertBanner") == "HURRY! 8 SECONDS LEFT!");
+    CHECK(s.text_of("alertBanner") == "BE FAST! 8 SECONDS!");
     CHECK(property_of(s.h.find("bombSeconds"), "text").toString() == "0:08");
 }
 
@@ -684,6 +686,8 @@ TEST_CASE("A run from level 1 to the bomb and back to level 1, through the scree
     Shell s(PHONE, false);
     click(s.h.find_item("playButton"));
     s.h.settle();
+    click(s.h.find_item("startButton"));
+    s.h.settle();
     REQUIRE(s.rig.controller.state() == State::Playing);
 
     // Ten answers clear the level; the play screen stays for the last answer's hold, then the level clear card follows.
@@ -734,7 +738,40 @@ TEST_CASE("A run from level 1 to the bomb and back to level 1, through the scree
     CHECK(s.text_of("pointsValue") == "0");
 }
 
-TEST_CASE("Winning level 12 offers KEEP GOING, and endless levels say so and show the time gained",
+TEST_CASE("The question counter stays on the question the bomb went off on", "[ui][play][boom]")
+{
+    const bool by_wrong_answer = GENERATE(false, true);
+    CAPTURE(by_wrong_answer);
+    Shell s(PHONE);
+    for (int i = 0; i < 7; ++i)
+    {
+        s.tap_right_and_wait();
+    }
+    REQUIRE(s.text_of("questionCount") == "8 / 10");
+
+    // A long hold, so a slow frame cannot clear the boom before the test reads it.
+    s.feedback->setProperty("boomHoldMs", 60000);
+    if (by_wrong_answer)
+    {
+        // So little time is left that the penalty for a wrong answer sets the bomb off.
+        s.rig.play_for_ms((s.rig.controller.seconds_left() - 1) * 1000);
+        s.h.settle();
+        REQUIRE(s.rig.controller.state() == State::Playing);
+        const int correct = s.rig.controller.session_view().question.correct_tile;
+        click(s.tile(correct == 0 ? 1 : 0));
+    }
+    else
+    {
+        s.rig.play_for_ms(61000);
+    }
+    s.h.settle();
+
+    REQUIRE(s.rig.controller.state() == State::GameOver);
+    CHECK(property_of(s.h.find("heartBomb"), "stateName").toString() == "boom");
+    CHECK(s.text_of("questionCount") == "8 / 10");
+}
+
+TEST_CASE("Winning level 12 offers ENDLESS MODE, and endless levels say so and show the time gained",
           "[ui][shell][endless]")
 {
     Shell s(DESKTOP);

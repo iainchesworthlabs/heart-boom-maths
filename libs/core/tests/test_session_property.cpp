@@ -47,8 +47,6 @@ void apply_and_check(GameSession& s, const Command& cmd, Coverage& cover)
     case Cmd::TICK:
     case Cmd::TICK_BURST:
     case Cmd::PAUSE:
-        accepted = playing;
-        break;
     case Cmd::ANSWER_RIGHT:
         accepted = playing;
         break;
@@ -383,7 +381,9 @@ TEST_CASE("restore rejects garbage and leaves the session untouched", "[unit][se
     SECTION("wrong format number")
     {
         std::vector<std::int64_t> bad = good;
-        bad[0] = 2;
+        bad[0] = 1; // the layout before start levels
+        REQUIRE(rejects(bad));
+        bad[0] = 5;
         REQUIRE(rejects(bad));
     }
     SECTION("named fields that do not add up")
@@ -408,7 +408,9 @@ TEST_CASE("restore rejects garbage and leaves the session untouched", "[unit][se
         REQUIRE(rejects(with(10, 0)));            // hint flag off with tiles removed
         REQUIRE(rejects(with(29, 4)));            // correct tile out of range
         REQUIRE(rejects(with(24, good[24] + 1))); // tiles[correct] != answer
-        REQUIRE(rejects(with(30, 5)));            // generator length
+        REQUIRE(rejects(with(30, 0)));            // start level: a game has one
+        REQUIRE(rejects(with(30, 2)));            // start level above the level on screen
+        REQUIRE(rejects(with(33, 5)));            // generator length
         REQUIRE(rejects(with(15, 9)));            // question shape
         REQUIRE(rejects(with(16, 1)));            // term count
     }

@@ -9,6 +9,8 @@
     creative/product-page-header.png    3840 x 1646: the heart bomb and the name
     creative/search-results.png         3840 x 2560: the heart bomb, a question with its four answers, "BEAT THE BOMB!"
     web/social-card.png                 1200 x 630: the OpenGraph card of the website
+    play/feature-graphic.png            1024 x 500: the Google Play feature graphic, the card of the website again
+    play/icon-512.png                   512 x 512: the Google Play icon, the app icon drawn smaller
 
 Each App Store picture keeps what matters inside Apple's art safe area; what is outside it is the page and loose
 decoration that may be cut off on some devices (check the sizes against Apple's templates before an upload). The pictures
@@ -19,13 +21,20 @@ and the line of its title screen. Needs `pip install resvg-py fonttools pillow` 
 from __future__ import annotations
 
 import sys
+from pathlib import Path
+
+from PIL import Image
 
 import heart_art as art
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+APP_ICON = ROOT / "apps" / "game" / "ios" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon-1024.png"
 
 # name: (size, art safe area as left, top, width, height)
 HEADER = ((3840, 1646), (1097, 493, 1646, 661))
 SEARCH = ((3840, 2560), (836, 765, 2168, 1030))
 SOCIAL = (1200, 630)
+FEATURE = (1024, 500)  # Google Play asks for exactly this
 
 
 def title_card(cx: float, cy: float, width: float) -> str:
@@ -49,7 +58,7 @@ def hero(cx: float, cy: float, width: float) -> str:
 
 
 def banner(cx: float, cy: float, width: float, height: float, words: str) -> str:
-    """White words on a red tag, as the game's HURRY line."""
+    """White words on a red tag, as the game's BE FAST line."""
     size = height * 0.62
     spacing = size * 0.04
     size *= min(1.0, (width * 0.86) / art.text_width(words, size, spacing=spacing))
@@ -166,14 +175,30 @@ def social() -> str:
     return art.document(width, height, body)
 
 
+def feature() -> str:
+    width, height = FEATURE
+    body = art.halftone(width, height, 24, 3.2)
+    body += hero(262, 250, 440)
+    body += title_card(762, 190, 440)
+    body += banner(762, 362, 380, 80, "BEAT THE BOMB!")
+    body += art.text("10 sums. 60 seconds.", 762, 456, 38, art.INK, font="body")
+    return art.document(width, height, body)
+
+
+def play_icon() -> Image.Image:
+    with Image.open(APP_ICON) as icon:
+        return icon.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS)
+
+
 def main() -> int:
     args = art.arguments(__doc__)
     pictures, sources = {}, {}
     for name, draw in (("creative/product-page-header", header), ("creative/search-results", search),
-                       ("web/social-card", social)):
+                       ("web/social-card", social), ("play/feature-graphic", feature)):
         svg = draw()
         pictures[f"{name}.png"] = art.render(svg)
         sources[f"{name}.svg"] = svg
+    pictures["play/icon-512.png"] = play_icon()
     return art.finish(pictures, sources, args.out, args.check)
 
 

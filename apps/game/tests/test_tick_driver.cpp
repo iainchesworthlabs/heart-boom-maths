@@ -112,7 +112,7 @@ TEST_CASE("The manual clock moves only when told", "[unit][tick_driver]")
 
 TEST_CASE("The steady clock never goes back", "[unit][tick_driver]")
 {
-    SteadyClock clock;
+    const SteadyClock clock;
     const std::int64_t first = clock.now_ns();
     CHECK(clock.now_ns() >= first);
 }

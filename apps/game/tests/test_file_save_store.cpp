@@ -70,7 +70,7 @@ struct FileRig
 
 TEST_CASE("The file store reads nothing when there is no file", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     FileSaveStore store(directory.path());
     CHECK_FALSE(store.load().has_value());
@@ -78,7 +78,7 @@ TEST_CASE("The file store reads nothing when there is no file", "[integration][f
 
 TEST_CASE("The file store writes atomically and reads back", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     FileSaveStore store(directory.path());
 
@@ -95,7 +95,7 @@ TEST_CASE("The file store writes atomically and reads back", "[integration][file
 
 TEST_CASE("The file store creates its folder", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     FileSaveStore store(directory.filePath(QStringLiteral("a/b/c")));
     REQUIRE(store.store("text"));
@@ -104,7 +104,7 @@ TEST_CASE("The file store creates its folder", "[integration][file_store]")
 
 TEST_CASE("The file store reports a write it cannot make and keeps the old text", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     // The folder is a file, so nothing can be written under it.
     const QString blocker = directory.filePath(QStringLiteral("blocker"));
@@ -120,7 +120,7 @@ TEST_CASE("The file store reports a write it cannot make and keeps the old text"
 
 TEST_CASE("Setting a damaged file aside keeps its bytes and frees the name", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     FileSaveStore store(directory.path());
     write_file(store.file_path(), "garbage one");
@@ -143,7 +143,7 @@ TEST_CASE("The default folder is a per-user data folder", "[integration][file_st
 
 TEST_CASE("A damaged save is moved aside and the game starts on defaults", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     const QString path = QDir(directory.path()).filePath(QStringLiteral("save.json"));
     write_file(path, "{ this is not json");
@@ -164,7 +164,7 @@ TEST_CASE("A damaged save is moved aside and the game starts on defaults", "[int
 
 TEST_CASE("A damaged save that cannot be moved aside is never overwritten", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     const QString path = QDir(directory.path()).filePath(QStringLiteral("save.json"));
     write_file(path, "{ this is not json");
@@ -187,7 +187,7 @@ TEST_CASE("A damaged save that cannot be moved aside is never overwritten", "[in
 
 TEST_CASE("A damaged save with nothing to move it aside is never overwritten", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     FileSaveStore store(directory.path());
     write_file(store.file_path(), "{ this is not json");
@@ -212,7 +212,7 @@ TEST_CASE("A damaged save with nothing to move it aside is never overwritten", "
 
 TEST_CASE("A save from a newer version is never overwritten", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     const QString path = QDir(directory.path()).filePath(QStringLiteral("save.json"));
     const QByteArray newer = R"({"version": 99, "coins": 5, "something_new": [1, 2, 3]})";
@@ -236,7 +236,7 @@ TEST_CASE("A save from a newer version is never overwritten", "[integration][fil
 
 TEST_CASE("The wallet, settings and top 10 survive a restart through the file", "[integration][file_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     {
         FileRig rig(directory.path());
@@ -251,7 +251,7 @@ TEST_CASE("The wallet, settings and top 10 survive a restart through the file", 
         REQUIRE(rig.controller.name_entry_pending());
         CHECK(rig.controller.saveName(QStringLiteral("zed")) == 1);
     }
-    FileRig again(directory.path());
+    const FileRig again(directory.path());
     CHECK_FALSE(again.controller.sound_enabled());
     CHECK(again.controller.wallet() == 3); // a coin for each right answer; the streak bonus starts at five
     REQUIRE(again.controller.top10().size() == 1);

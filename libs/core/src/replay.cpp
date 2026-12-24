@@ -5,6 +5,7 @@
 #include "heart_boom_maths/profile.hpp"
 #include "heart_boom_maths/state_hash.hpp"
 
+#include <algorithm>
 #include <array>
 #include <limits>
 #include <utility>
@@ -73,26 +74,18 @@ std::string describe_json_error(const json::Error& error)
 
 std::string_view replay_action_name(ReplayAction action) noexcept
 {
-    for (const auto& [value, name] : ACTION_NAMES)
-    {
-        if (value == action)
-        {
-            return name;
-        }
-    }
-    return "unknown";
+    const auto found = std::ranges::find(ACTION_NAMES, action, &std::pair<ReplayAction, std::string_view>::first);
+    return found != ACTION_NAMES.end() ? found->second : std::string_view("unknown");
 }
 
 std::optional<ReplayAction> replay_action_from_name(std::string_view name) noexcept
 {
-    for (const auto& [value, text] : ACTION_NAMES)
+    const auto found = std::ranges::find(ACTION_NAMES, name, &std::pair<ReplayAction, std::string_view>::second);
+    if (found == ACTION_NAMES.end())
     {
-        if (text == name)
-        {
-            return value;
-        }
+        return std::nullopt;
     }
-    return std::nullopt;
+    return found->first;
 }
 
 const Tuning* replay_tuning(std::string_view name) noexcept
@@ -102,6 +95,32 @@ const Tuning* replay_tuning(std::string_view name) noexcept
         return &Tuning::defaults();
     }
     return nullptr;
+}
+
+std::string_view play_mode_name(PlayMode mode) noexcept
+{
+    switch (mode)
+    {
+    case PlayMode::CLASSIC:
+        return "classic";
+    case PlayMode::CALM:
+        return "calm";
+    case PlayMode::RUSH:
+        return "rush";
+    }
+    return "";
+}
+
+std::optional<PlayMode> play_mode_from_name(std::string_view name) noexcept
+{
+    for (const PlayMode mode : {PlayMode::CLASSIC, PlayMode::CALM, PlayMode::RUSH})
+    {
+        if (name == play_mode_name(mode))
+        {
+            return mode;
+        }
+    }
+    return std::nullopt;
 }
 
 std::string hash_to_hex(std::uint64_t hash)
@@ -182,9 +201,11 @@ std::expected<Replay, std::string> parse_replay(std::string_view text)
         }
         replay.won_once = *won_once;
     }
-    for (const auto& [key, target] : {std::pair<std::string_view, std::string*>{"note", &replay.note},
-                                      std::pair<std::string_view, std::string*>{"recipe", &replay.recipe}})
+    for (const auto& field : {std::pair<std::string_view, std::string*>{"note", &replay.note},
+                              std::pair<std::string_view, std::string*>{"recipe", &replay.recipe}})
     {
+        const std::string_view key = field.first;
+        std::string* const target = field.second;
         if (const json::Value* member = root.find(key); member != nullptr)
         {
             const std::string* value = member->get_string();
@@ -227,7 +248,7 @@ std::expected<Replay, std::string> parse_replay(std::string_view text)
         const std::optional<ReplayAction> action = name != nullptr ? replay_action_from_name(*name) : std::nullopt;
         if (!action)
         {
-            return fail(where + ".do: must be a command name such as \"start_game\" or \"answer\"");
+            return fail(where + R"(.do: must be a command name such as "start_game" or "answer")");
         }
 
         ReplayCommand command;
@@ -241,6 +262,35 @@ std::expected<Replay, std::string> parse_replay(std::string_view text)
                 return fail(where + ".tile: an answer needs a whole number");
             }
             command.tile = static_cast<int>(*tile);
+        }
+        if (const json::Value* member = item.find("level"); member != nullptr && *action == ReplayAction::START_GAME)
+        {
+            const std::int64_t* level = member->get_integer();
+            if (level == nullptr || *level < 1 || *level > replay_tuning(replay.tuning)->campaign_levels)
+            {
+                return fail(where + ".level: a game starts at a level of the campaign");
+            }
+            command.level = static_cast<int>(*level);
+        }
+        if (const json::Value* member = item.find("mode"); member != nullptr && *action == ReplayAction::START_GAME)
+        {
+            const std::string* text_mode = member->get_string();
+            const std::optional<PlayMode> mode = text_mode != nullptr ? play_mode_from_name(*text_mode) : std::nullopt;
+            if (!mode)
+            {
+                return fail(where + R"(.mode: must be "classic", "calm" or "rush")");
+            }
+            command.mode = *mode;
+        }
+        if (const json::Value* member = item.find("world"); member != nullptr && *action == ReplayAction::START_GAME)
+        {
+            const std::string* text_world = member->get_string();
+            const std::optional<World> world = text_world != nullptr ? world_from_name(*text_world) : std::nullopt;
+            if (!world)
+            {
+                return fail(where + ".world: must be the name of a world");
+            }
+            command.world = *world;
         }
         replay.commands.push_back(command);
     }
@@ -314,10 +364,22 @@ std::string write_replay(const Replay& replay)
         const ReplayCommand& c = replay.commands[i];
         out += i == 0 ? "\n    " : ",\n    ";
         out +=
-            "{ \"tick\": " + std::to_string(c.tick) + ", \"do\": \"" + std::string(replay_action_name(c.action)) + "\"";
+            "{ \"tick\": " + std::to_string(c.tick) + R"(, "do": ")" + std::string(replay_action_name(c.action)) + "\"";
         if (c.action == ReplayAction::ANSWER)
         {
             out += ", \"tile\": " + std::to_string(c.tile);
+        }
+        if (c.action == ReplayAction::START_GAME && c.level != 1)
+        {
+            out += ", \"level\": " + std::to_string(c.level);
+        }
+        if (c.action == ReplayAction::START_GAME && c.mode != PlayMode::CLASSIC)
+        {
+            out += ", \"mode\": \"" + std::string(play_mode_name(c.mode)) + "\"";
+        }
+        if (c.action == ReplayAction::START_GAME && c.world != World::SUMS)
+        {
+            out += ", \"world\": \"" + std::string(world_name(c.world)) + "\"";
         }
         out += " }";
     }
@@ -329,8 +391,8 @@ std::string write_replay(const Replay& replay)
     if (replay.expect)
     {
         out += ",\n  \"expect\": { \"events_hash\": \"" + hash_to_hex(replay.expect->events_hash) +
-               "\", \"final_hash\": \"" + hash_to_hex(replay.expect->final_hash) +
-               "\", \"score\": " + std::to_string(replay.expect->score) + " }";
+               R"(", "final_hash": ")" + hash_to_hex(replay.expect->final_hash) + R"(", "score": )" +
+               std::to_string(replay.expect->score) + " }";
     }
     out += "\n}\n";
     return out;
@@ -366,7 +428,7 @@ std::vector<Event> ReplayRunner::apply(const ReplayCommand& command)
     switch (command.action)
     {
     case ReplayAction::START_GAME:
-        m_Session.start_game();
+        m_Session.start_game(command.level, command.mode, command.world);
         break;
     case ReplayAction::ANSWER:
         m_Session.answer(command.tile);

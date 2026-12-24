@@ -3,6 +3,7 @@
 
 #include "heart_boom_maths/tuning.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
@@ -49,6 +50,21 @@ struct CoinEntry
     friend bool operator==(const CoinEntry&, const CoinEntry&) = default;
 };
 
+/// What a player has reached in one world.
+struct WorldProgress
+{
+    std::int64_t best = 0;      // the best final score
+    std::int64_t cleared = 0;   // the highest campaign level cleared, 0 for none
+    std::int64_t rush_best = 0; // the best score of a Rush game
+
+    friend bool operator==(const WorldProgress&, const WorldProgress&) = default;
+};
+
+/// One value for each world after Sums, in the order of `World`. The values of Sums are older than the worlds and keep
+/// their own members and their own names in the file. `progress_of` and `top10_of` hide the difference.
+template <typename T>
+using PerNewWorld = std::array<T, static_cast<std::size_t>(WORLD_COUNT) - 1>;
+
 struct Player
 {
     std::string id{};          // `first`, or 16 lowercase hex digits
@@ -56,8 +72,11 @@ struct Player
     std::int64_t name_rev = 0; // counts name changes; the higher wins a merge
     bool removed = false;      // kept as a mark so a merge cannot bring the player back
     bool won_once = false;
-    std::int64_t best = 0; // the player's best final score
+    std::int64_t best = 0; // the player's best final score in Sums, as are the two below
     std::vector<CoinEntry> coins{};
+    std::int64_t cleared = 0;   // the highest campaign level the player has cleared, 0 for none
+    std::int64_t rush_best = 0; // the best score of a Rush game
+    PerNewWorld<WorldProgress> worlds{};
 
     friend bool operator==(const Player&, const Player&) = default;
 };
@@ -97,7 +116,8 @@ struct DeviceData
 struct SharedData
 {
     std::vector<Player> players{Player{.id = std::string(FIRST_PLAYER_ID)}};
-    std::vector<ScoreEntry> top10{}; // best first; of equal scores the older entry comes first
+    std::vector<ScoreEntry> top10{}; // of Sums: best first; of equal scores the older entry comes first
+    PerNewWorld<std::vector<ScoreEntry>> world_top10{};
 
     friend bool operator==(const SharedData&, const SharedData&) = default;
 };
@@ -137,7 +157,8 @@ enum class SaveError
     PLAYERS_TOO_MANY,      // more than MAX_SAVED_PLAYERS in the list
     COIN_ENTRIES_TOO_MANY, // more than MAX_SAVED_COIN_ENTRIES for one player
     COIN_DEVICE_DUPLICATE, // two coin entries of one player for one device
-    COUNTER_OUT_OF_RANGE,  // name_rev, seq, next_seq or a best score below 0, or a counter above MAX_SAVED_COUNTER
+    COUNTER_OUT_OF_RANGE,  // name_rev, seq, next_seq or a best score below 0, a counter above MAX_SAVED_COUNTER,
+                           // or a cleared level outside the campaign
     RUN_PLAYER_MISSING,    // a run with no player, or a player with no run
 };
 
@@ -255,17 +276,35 @@ enum class PlayerError
 [[nodiscard]] std::expected<void, PlayerError> ensure_current_player(SaveData& data, std::string new_player_id,
                                                                      const Tuning& tuning = Tuning::defaults());
 
-/// Raises a player's best score to `score` when it is higher.
-void record_best(Player& player, std::int64_t score) noexcept;
+/// What a player has reached in a world, and the top 10 of a world.
+[[nodiscard]] WorldProgress progress_of(const Player& player, World world) noexcept;
+[[nodiscard]] std::vector<ScoreEntry>& top10_of(SharedData& shared, World world) noexcept;
+[[nodiscard]] const std::vector<ScoreEntry>& top10_of(const SharedData& shared, World world) noexcept;
 
-/// Puts a final score in the shared top 10 for an active player, as an entry of this device that takes
+/// Raises a player's best score in a world to `score` when it is higher.
+void record_best(Player& player, std::int64_t score, World world = World::SUMS) noexcept;
+
+/// Raises a player's best Rush score to `score` when it is higher. Rush has no top 10.
+void record_rush_best(Player& player, std::int64_t score, World world = World::SUMS) noexcept;
+
+/// Notes that a player cleared a level. An endless level counts as the last campaign level, because a game starts in
+/// the campaign.
+void record_level_cleared(Player& player, int level, const Tuning& tuning = Tuning::defaults(),
+                          World world = World::SUMS) noexcept;
+
+/// Whether a new game of this player may start at `level`: level 1 always, and any campaign level the player has
+/// cleared in that world.
+[[nodiscard]] bool can_start_at(const Player& player, int level, const Tuning& tuning = Tuning::defaults(),
+                                World world = World::SUMS) noexcept;
+
+/// Puts a final score in the shared top 10 of a world for an active player, as an entry of this device that takes
 /// `device.next_seq` (which then advances), and raises that player's best. The name is the one the caller gives (a
 /// valid name; today the one typed at the name screen). Returns the rank. Everything is left as it was on an error.
 [[nodiscard]] std::expected<int, ScoreError> record_score(SaveData& data, std::string_view player_id, std::string name,
-                                                          std::int64_t score,
-                                                          const Tuning& tuning = Tuning::defaults());
+                                                          std::int64_t score, const Tuning& tuning = Tuning::defaults(),
+                                                          World world = World::SUMS);
 
-/// Makes an active player the current one: the choice WHO'S PLAYING offers. Refused with NOT_FOUND when no active
+/// Makes an active player the current one: the choice the PLAYERS screen offers. Refused with NOT_FOUND when no active
 /// player has that id (a removed player counts as none), and the data is then left as it was. Changes nothing else, so
 /// the caller records the old player's wallet first and gives the session the new one's.
 [[nodiscard]] std::expected<void, PlayerError> set_current_player(SaveData& data, std::string_view id);

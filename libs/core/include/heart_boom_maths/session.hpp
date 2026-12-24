@@ -23,6 +23,14 @@ enum class SessionState
     GAME_OVER,   // start_game() plays again
 };
 
+/// How a game is played. The questions, the hints and the coins of an answer are the same in every mode.
+enum class PlayMode
+{
+    CLASSIC, // levels of a fixed number of questions against the timer
+    CALM,    // the same levels with no timer: coins, but no points, no multiplier and no win bonus
+    RUSH,    // one fuse and no fixed number of questions: as many as possible at the start level before the boom
+};
+
 enum class GameOverReason
 {
     BOMB,   // the timer reached zero
@@ -58,8 +66,9 @@ enum class EventKind
 ///                    price), wallet.
 ///  - ALERT_ENTERED:  level, ticks_left. Sent again if the timer climbs out and falls back in.
 ///  - LEVEL_CLEARED:  level, correct_answers, seconds_left (whole seconds), ticks_left, time_bonus_points,
-///                    perfect_bonus_points, perfect, points (time bonus plus perfect bonus), coins (the perfect-level
-///                    coins), total_points, wallet.
+///                    perfect_bonus_points, perfect, skipped_level_points (0 except on the start level of a game that
+///                    skipped levels), points (the three bonuses together), coins (the perfect-level coins),
+///                    total_points, wallet.
 ///  - GAME_WON:       level, coins (the win bonus, 0 when it was paid before), total_points, wallet.
 ///  - GAME_OVER:      level, reason, total_points, wallet.
 struct Event
@@ -73,6 +82,7 @@ struct Event
     int points = 0;
     int time_bonus_points = 0;
     int perfect_bonus_points = 0;
+    int skipped_level_points = 0;
     int coins = 0;
     int streak_bonus_coins = 0;
     int run = 0;
@@ -99,7 +109,10 @@ struct Event
 struct SessionView
 {
     SessionState state = SessionState::IDLE;
-    int level = 0; // 0 before the first game; 13 and above is endless
+    int level = 0;       // 0 before the first game; 13 and above is endless
+    int start_level = 0; // the level this game began at; 0 before the first game
+    PlayMode mode = PlayMode::CLASSIC;
+    World world = World::SUMS;
     int questions_answered = 0;
     int correct_answers = 0;
     int ticks_left = 0;
@@ -115,10 +128,11 @@ struct SessionView
 
     // Derived.
     bool endless = false;
-    int questions_per_level = 0;
-    int question_number = 0; // 1 based number of the question on screen
-    int ticks_total = 0;     // the level's full timer
-    int seconds_left = 0;    // whole seconds, rounded down
+    bool timed = true;           // false in Calm: ticks_left stands still and means nothing
+    int questions_per_level = 0; // 0 in Rush, which has no fixed number
+    int question_number = 0;     // 1 based number of the question on screen
+    int ticks_total = 0;         // the level's full timer
+    int seconds_left = 0;        // whole seconds, rounded down
     bool alert = false;
     bool hint_available = false; // false when used, when the wallet is short, and when the game is not being played
     int seconds_per_right_answer = 0;
@@ -142,8 +156,11 @@ class GameSession
 public:
     GameSession(const Tuning& tuning, std::uint64_t seed);
 
-    /// Starts a new game at level 1. Points, run and step reset; the wallet and `won_once` carry over.
-    void start_game();
+    /// Starts a new game at `start_level`, held to the campaign (1 to `campaign_levels`). Which levels a player may
+    /// start at is `can_start_at` in save_data.hpp. Points, run and step reset; the wallet and `won_once` carry over.
+    /// The points for the skipped levels come when the start level is cleared, so a game that starts high and stops at
+    /// once scores nothing.
+    void start_game(int start_level = 1, PlayMode mode = PlayMode::CLASSIC, World world = World::SUMS);
 
     /// One twentieth of a second (Tuning::ticks_per_second) of play.
     void tick();
@@ -164,7 +181,7 @@ public:
     /// Leaves the level-clear card for the next level with a fresh timer.
     void next_level();
 
-    /// KEEP GOING on the win screen: level 13, the first endless level.
+    /// ENDLESS MODE on the win screen: level 13, the first endless level.
     void keep_going();
 
     /// FINISH on the win screen: the same as QUIT (decision G4).

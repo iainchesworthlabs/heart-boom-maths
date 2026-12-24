@@ -1,8 +1,7 @@
 # Continuous integration
 
 The workflows in `.github/workflows/` call reusable workflows in `icl-common-infra`, pinned by
-commit SHA. The CMake modules in `cmake/icl` are vendored from the same commit, so a new tag is taken with
-`tools/ci/repin.py`, which moves both, in a pull request of its own. Dependabot's own bump of those lines leaves the modules
+commit SHA. The CMake modules in `cmake/icl` are a copy from the same commit. To take a new tag, use `tools/ci/repin.py`, which moves both, in a separate pull request. Dependabot's own bump of those lines leaves the modules
 behind and fails the Plan job.
 
 ## What runs
@@ -11,15 +10,16 @@ behind and fails the Plan job.
 |---|---|
 | Draft pull request | Policy, Plan, Project rules, workflow analysis, dependency scan |
 | Ready pull request | Above, plus Linux release, sanitizer and profile builds and coverage |
-| Merge queue, push to `develop` | Above, plus Linux debug and TSan, macOS, Windows release and ASan |
-| Change to what the iOS build reads (a path filter), or a manual run | iOS compile checks (`ios-build.yml` for the stub, `ios-game-build.yml` for the game; not required) |
+| Merge queue | Above, plus Linux debug and TSan, macOS, Windows release and ASan |
+| Push to `develop` | The same without macOS, which the merge queue built before, and without the dependency scan |
+| Change to what the iOS build reads (a path filter), or a manual run | iOS compile checks (`ios-build.yml` for the stub, `ios-game-build.yml` for the game, not required) |
 | Change to what the Android build reads (a path filter), or a manual run | Android compile check (`android-build.yml`, not required) |
 | Change to what the browser build reads (a path filter), or a manual run | WebAssembly build (`wasm-build.yml`, not required) |
 | Pull request that changes the site | Pages build and checks, and a preview (`docs.yml`, not required) ([The site](#the-site)) |
-| Push to `develop` that changes a site file, or a manual run | Publish the site, after an approval (`publish-site.yml`) |
+| Push to `develop` that changes a site file, or a manual run | Publish the site (`publish-site.yml`) |
 | Push to `site` | Guard, build of the pages and the web game, deploy (`docs.yml`) |
-| A manual run only | Game Center in App Store Connect (`game-center.yml`): says what would change; `apply=true` on `develop` makes the changes after an approval ([iOS](ios.md#the-leaderboard)) |
-| Nightly | CodeQL (`codeql.yml`), `nightly.yml` (sanitizers, static analysis and the dependency audit, below), and the performance tests (`perf.yml`, not required; also by hand) |
+| A manual run only | Game Center in App Store Connect (`game-center.yml`): lists the changes and does not make them. `apply=true` on `develop` makes the changes ([iOS](ios.md#the-leaderboard)) |
+| Nightly | CodeQL (`codeql.yml`), `nightly.yml` (sanitizers, static analysis and the dependency audit, below), and the performance tests (`perf.yml`, not required, also by hand) |
 | Tag `v*` | Release |
 
 The Plan job reads `.github/ci/plan.json`. A change to documentation only builds nothing. A path
@@ -28,7 +28,7 @@ the plan does not recognise builds everything.
 ## Nightly
 
 `nightly.yml` runs at 02:37 UTC (and by hand: `gh workflow run nightly.yml --ref <branch>`, with `-f jobs=clang-tidy,cppcheck` to run
-only some groups) against `develop`. No ruleset names it, so it cannot block a merge. Its jobs choose runners the way the
+only some groups) against `develop`. No ruleset names it, so it cannot block a merge. Its jobs select runners the way the
 pull request gate does (`CI_RUNNER_MODE`, above). One run at a time: a night that is still going finishes before the
 next starts. `docs/testing.md`, "Nightly checks", says what each job catches, how to run it by hand and how to read a failure.
 
@@ -43,18 +43,29 @@ next starts. `docs/testing.md`, "Nightly checks", says what each job catches, ho
 | clang-tidy | `.clang-tidy`'s curated checks over `libs/core` and `apps/game`, counted against the baseline | Linux | 15 to 25 min |
 | cppcheck | `warning`, `performance` and `portability` checks, counted against the baseline | Linux | 2 to 5 min |
 | GCC analyzer | `libs/core` built with `-fanalyzer`, counted against the baseline | Linux | 5 to 10 min |
-| MSVC analyze | Whole project built with `/analyze` and the C++ Core Guidelines checker (preset `windows-msvc-analyze`), counted against the baseline; no tests | Windows | 30 to 45 min |
+| MSVC analyze | Whole project built with `/analyze` and the C++ Core Guidelines checker (preset `windows-msvc-analyze`), counted against the baseline. No tests | Windows | 30 to 45 min |
 | Dependencies | vcpkg port licences against GPL-3.0-or-later (fails), `pip-audit` of `requirements/docs.txt` (fails), freshness of the vcpkg baseline, ports, Qt, CMake and the NDK (informs) | Linux | 3 to 5 min |
-| Nightly status | One table of every job and leg with its time and a link, the standing `nightly` issue (`nightly-report` of `icl-common-infra`), and a red run when any job is red | Hosted Linux | 1 min |
+| Nightly status | One table of every job and leg, with its time and a link. It updates the permanent `nightly` issue (`nightly-report` of `icl-common-infra`). The run is red when any job is red | Hosted Linux | 1 min |
 
 The durations are estimates from local runs and have not yet been measured on the runners. The
 static analysers write SARIF to code scanning (`security-events: write`, in those jobs only) and keep
 their logs for 14 days as artifacts. The sanitizer options are the `env` block at the top of the workflow.
 
-CodeQL (`codeql.yml`, 18:17 UTC) builds `linux-release` with the Qt kit of `.github/toolchain-versions.json` and analyses
-`libs/core` and `apps/game`, tests included. It does not see what the Linux build leaves out: the Qt Multimedia sound
-backend (the reusable workflow installs Qt with no add-on modules), and the Windows, macOS, iOS, Android and browser
-platform files. MSVC `/analyze` covers the Windows files.
+CodeQL (`codeql.yml`, 18:17 UTC) analyses every C++ file, in four builds. Objective-C++ (`.mm`) is not a language it
+reads.
+
+| Build | What it reads |
+|---|---|
+| `linux-codeql`, with the Qt kit of `.github/toolchain-versions.json` and Qt Multimedia | `libs/core`, `apps/game`, every test, the store screenshot program, the variants an ordinary build selects between, and the other platforms' files that are plain C++ (`tools/codeql/`) |
+| Windows (MSVC) | The Direct3D 11 profiling context and the Windows process memory of the performance tests |
+| Android (arm64-v8a) | Android's haptics, through JNI |
+| WebAssembly | The browser's page and haptics, through Emscripten |
+
+A new file under `apps/game/src/platform/` that is plain C++ goes in the list in `tools/codeql/target.cmake`.
+
+Every build keeps CMake's C++ module scan off. With it on, GCC gets module flags and CodeQL skips every file compiled
+with them, while the run still passes. Each "Analyze" step's log says how much that build read: `CodeQL scanned N out of
+M C++ files`.
 
 ## Runners
 
@@ -86,67 +97,73 @@ gh workflow run ci.yml --ref <branch> -f runner_mode=overflow   # one run only, 
 - **Faster off switches for AWS only:** remove the repository from the *ci-aws-overflow* group (takes effect at once),
   or set `overflow_enabled = false` in `ci-runners` (needs an apply). The AWS budget also cuts launches off by itself at
   its monthly limit.
-- **Try a mode with `workflow_dispatch` before setting the variable.** The shared build workflow has not been run on the
-  self-hosted images with this project's Qt and MSVC pins.
+- **Try a mode with `workflow_dispatch` before setting the variable.** The shared build workflow did not yet run on the self-hosted images with this project's Qt and MSVC pins.
 
 ## Required checks
 
 Two jobs defined in `ci.yml` are the required checks: **CI Status** and **Scan dependency diff**.
 CI Status fails when any job failed or was cancelled, and when a job the plan asked for was
-skipped. Do not require checks from the called workflows by name; their names carry the caller's
-job name as a prefix.
+skipped. The merge queue waits up to 360 minutes for them, because a Mac runner can take hours to
+start (`.github/rulesets/merge-queue-develop.json`). Do not require checks from the called workflows
+by name. Their names carry the caller's job name as a prefix.
 
-`ios-build.yml` is a separate workflow because a macOS runner is billed at a multiple and a required check that a path
-filter keeps from running never reports. It compiles `apps/ios` unsigned with the `ios-release` preset and looks inside
-the bundle; it needs no secret. The signed build and the TestFlight upload are the `ios` job of `release.yml`
+`ios-build.yml` is a separate workflow for two reasons. A macOS runner costs more, and a required check that a path filter stops never reports. It compiles `apps/ios` unsigned with the `ios-release` preset and looks inside
+the bundle. It needs no secret. The signed build and the TestFlight upload are the `ios` job of `release.yml`
 (`docs/releasing.md`).
 
-`ios-game-build.yml` is the same kind of workflow for the whole game: it installs the macOS and iOS Qt kits, configures the
-`ios-game-release` preset, builds unsigned, and checks the bundle with `apps/game/ios/verify_game_app.sh` (orientations,
-capabilities, the entitlements file CMake writes for Game Center and iCloud sync, frameworks, size in the job summary). It
-keeps its logs for a week when it fails. The `ios` job of `release.yml` reads the provisioning profile and passes
-`HEART_BOOM_MATHS_IOS_GAME_CENTER` and `HEART_BOOM_MATHS_IOS_ICLOUD` as ON only when the profile carries the matching
-entitlement (the iCloud one with the value `TEAMID.<bundle id>`), then checks the signed IPA against the state it chose
-(`verify_game_app.sh --game-center ... --icloud ...`) and prints both in the job summary. No `uses:` changed. See
-[iOS, Game Center and iCloud sync](ios.md).
+`ios-game-build.yml` is the same type of workflow for the whole game. It installs the macOS and iOS Qt kits, configures the `ios-game-release` preset and builds unsigned. Then it checks the bundle with `apps/game/ios/verify_game_app.sh`: orientations, capabilities, frameworks, size, and the entitlements file that CMake writes. It keeps its logs for a week when it fails.
+
+The `ios` job of `release.yml` reads the provisioning profile. It sets `HEART_BOOM_MATHS_IOS_GAME_CENTER` and `HEART_BOOM_MATHS_IOS_ICLOUD` to ON only when the profile has the applicable entitlement. The iCloud one must have the value `TEAMID.<bundle id>`. Then the job checks the signed IPA against those settings (`verify_game_app.sh --game-center ... --icloud ...`) and prints both in the job summary. See [iOS, Game Center and iCloud sync](ios.md).
+
 `android-build.yml` is separate for the same reason: the Qt kits are a download of several gigabytes. It builds the
-`android-arm64-release` and `android-arm64-debug` presets on a Linux runner with the SDK, NDK and JDK that
-`.github/toolchain-versions.json` pins, and `apps/game/android/verify_package.sh` fails it when a package asks for any
-permission, is debuggable in the release, or carries more than `arm64-v8a`. It needs no secret and runs nothing on a
+`android-arm64-release` and `android-arm64-debug` presets on a Linux runner, with the SDK, NDK and JDK that `.github/toolchain-versions.json` pins. `apps/game/android/verify_package.sh` fails when a package asks for any permission, is debuggable in the release, or contains more than `arm64-v8a`. It needs no secret and runs nothing on a
 device. The signed build is the `android` job of `release.yml`, which runs only when the repository variable
-`SIGN_ANDROID_UPLOAD` is `true` (`docs/releasing.md`). What a device has to show is listed in `docs/android.md`.
+`SIGN_ANDROID_UPLOAD` is `true` (`docs/releasing.md`). `docs/android.md` lists the checks that need a device.
+
 `perf.yml` runs the performance tests (label `perf`, [Performance tests](testing.md#performance-tests)) on the hosted Linux
-release build once a night and on `workflow_dispatch`. It is not a required check and never runs on a pull request or the
-merge queue, and it stays on the hosted runner class whatever `CI_RUNNER_MODE` says so that one night compares with the next.
-The job summary holds the table of every test against its budget and the artifact `perf-results-linux-release` the
-per-test JSON, `summary.json` and `summary.csv`. The jobs of `ci.yml` never build these tests (the `*-perf` presets do), so
+release build once a night and on `workflow_dispatch`. It is not a required check and never runs on a pull request or the merge queue. It ignores `CI_RUNNER_MODE` and stays on the hosted runner class, so that you can compare one night with the next.
+
+The job summary holds the table of every test against its budget. The artifact `perf-results-linux-release` holds the per-test JSON, `summary.json` and `summary.csv`. The jobs of `ci.yml` never build these tests (the `*-perf` presets do), so
 the shared test runner's optional `perf` phase finds nothing to run there.
-`wasm-build.yml` is separate for the same reason. Its three jobs build the rules for Node and compare eight games with
-the native build, build the game for the browser and check the site and its size against a budget
-(`gzip-budget-bytes` of the `web-build` action, a placeholder to confirm), and open the site in Chrome. It installs the
+
+`wasm-build.yml` is separate for the same reason. It has three jobs:
+
+- Build the rules for Node, and compare eight games with the native build.
+- Build the game for the browser, and check the site and its size against a budget. The budget is `gzip-budget-bytes` of the `web-build` action, a placeholder to confirm.
+- Open the site in Chrome.
+
+ It installs the
 Emscripten release of `.github/toolchain-versions.json` (the one Qt's kit demands) and two Qt kits (desktop for the host
 tools, WebAssembly). The build of the game is the composite action `.github/actions/web-build`, which the publish of the
-site uses too. `docs/web.md` has the detail. The Project rules job of `ci.yml` also checks that the page template
-reaches nothing outside itself, that the public copy keeps the writing rules (`tools/ci/check_ste.py`,
-`docs/writing-style.md`), that the site is wired the shared way (`tools/tests/test_publish_site.py`), and that the Game
-Center sync script and its record are in order (`tools/tests/test_game_center_sync.py`).
+site uses too. `docs/web.md` has the detail. 
+
+The Project rules job of `ci.yml` also checks these items:
+
+- The page template reaches nothing outside itself.
+- The documents keep the writing rules (`tools/ci/check_ste.py`, `docs/writing-style.md`).
+- The site is connected the shared way (`tools/tests/test_publish_site.py`).
+- The Game Center sync script and its record agree (`tools/tests/test_game_center_sync.py`).
 
 ## The site
 
-<https://iainchesworthlabs.com/heart-boom-maths/> is the project's part of the company site: the landing page, the
-privacy policy at `privacy/`, the support page at `support/`, and the web version of the game at `app/`. The privacy and
+<https://iainchesworthlabs.com/heart-boom-maths/> is the project's part of the company site. It has the landing page, the privacy policy at `privacy/`, the support page at `support/` and the web version of the game at `app/`. The privacy and
 support addresses are in the store listing and the app opens the first, so they never move.
 
-**What it is made of.** `mkdocs.yml` publishes three pages of `docs/` (`index.md`, `privacy.md`, `support.md`); every
+**What it is made of.** `mkdocs.yml` publishes three pages of `docs/` (`index.md`, `privacy.md`, `support.md`). Every
 other page is in `exclude_docs` and stays in the repository. The pages use the template `tools/docs/theme/marketing.html`,
-which ships no script, inside the company's header and footer. Those and `icl.css` are a pinned copy of the company kit in
+which ships no script, inside the company's header and footer.
+
+Those and `icl.css` are a pinned copy of the company kit in
 `tools/docs/site-kit/v1/`. `docs/theme.css` holds the eight colours, and `docs/icl-app.json` is the card the company site
 shows for the game. The words of the landing page come from `docs/site/landing.md`.
 
-**What is checked.** The composite action `.github/actions/docs-site` runs `mkdocs build --strict`, then
-`tools/ci/check_site_kit.py` (the kit is unedited, the palette passes the company's contrast check),
-`tools/ci/check_site_pages.py` (no script, nothing from another host, links and pictures, the words of the copy deck) and
-`tools/ci/check_ste.py`. To look at the site on your computer:
+**What is checked.** The composite action `.github/actions/docs-site` runs `mkdocs build --strict` and then three checks:
+
+- `tools/ci/check_site_kit.py`: the kit has no edits, and the palette passes the company's contrast check.
+- `tools/ci/check_site_pages.py`: no script, nothing from another host, links and pictures, and the words of the copy deck.
+- `tools/ci/check_ste.py`: the writing rules.
+
+ To look at the site on your computer:
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
@@ -161,7 +178,7 @@ mkdocs serve
 3. `assemble` builds the pages and puts the game under `app/`.
 4. `deploy` (the shared `docs-deploy-aws.yml`) syncs the result to `heart-boom-maths/` of the company bucket in
    `us-east-1` and invalidates CloudFront. It needs the repository secrets `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`,
-   `DOCS_BUCKET` and `DOCS_DISTRIBUTION_ID`; without them it warns and does nothing.
+   `DOCS_BUCKET` and `DOCS_DISTRIBUTION_ID`. Without them it warns and does nothing.
 
 A pull request from this repository gets a preview of the pages at
 `https://iainchesworthlabs.com/_preview/heart-boom-maths/pr-<n>/`.
@@ -171,15 +188,14 @@ the workflow below.
 
 ### Publishing the site between releases
 
-A release moves `site`, so a fix to a page would wait for the next release. `publish-site.yml` puts a change that touches
+A release moves `site`, so without other steps a fix to a page waits for the next release. `publish-site.yml` puts a change that touches
 only site files live without a release and without the application CI. The whole flow is the shared one of
 `icl-common-infra` (`docs/using.md`, "Publishing the site between releases"), the same in every repository that has a site.
 
 **The site paths.** `tools/docs/site_paths.json` is the one list of what the pages are made of. The `paths:` of the push
-trigger in `publish-site.yml` is the same list. `tools/tests/test_publish_site.py` fails when the two differ, when a file
-that MkDocs publishes is missing from them, and when they take in the game, its build or a developer page. A new page goes
-in both. The game, the build files, the workflows and the changelog are not site paths, so the web game on the site stays
-at the last release.
+trigger in `publish-site.yml` is the same list. `tools/tests/test_publish_site.py` fails when the two lists are different, or when they do not include a file that MkDocs publishes. It also fails when they include the game, its build or a developer page. A new page goes in both.
+
+The game, the build files, the workflows and the changelog are not site paths. So the web game on the site stays at the last release.
 
 **What the workflow does.** A push to `develop` that changes a site path starts it, and so does a run by hand:
 
@@ -187,14 +203,25 @@ at the last release.
 gh workflow run publish-site.yml --ref develop
 ```
 
-1. `plan` lists the files that would change in the job summary. When nothing differs the run ends. While the branch `site`
+1. `plan` lists the changed files in the job summary. When nothing differs the run ends. While the branch `site`
    does not exist it says so and does nothing.
-2. `release` waits in the environment `site-release` until the owner approves it, then makes one commit of the site files
-   on top of `site` and pushes it, never forced.
+2. `release` makes one commit of the site files on top of `site` and pushes it, never forced. It runs in the environment `site-release`, which has no required reviewer, so it does not wait. The merge queue already checked the content of `develop`.
 3. The push starts `docs.yml`.
 
-**A workflow reaches `site` with a release.** A push to `site` runs `docs.yml` as it is on `site`, so a change to
-`docs.yml` or to an action takes effect at the next release, not at the next publish.
+**A workflow reaches `site` with a release.** A push to `site` runs `docs.yml` as it is on `site`. So a change to `docs.yml` or to an action starts to work at the next release, not at the next publish.
+
+### Environments
+
+None of them has a required reviewer, so no job waits. Each takes one kind of ref, so a job cannot run in an environment from
+the wrong ref:
+
+| Environment | Used by | Takes |
+|---|---|---|
+| `release` | the publish job of a release (`release.yml`) | tags `v*` |
+| `site-release` | `publish-site.yml` | the branch `develop` |
+| `game-center` | `game-center.yml`, with `apply=true` | the branch `develop` |
+
+`github-pages` is unused: the site is served from the company bucket, and `docs.yml` records no deployment.
 
 ### Setting it up
 
@@ -220,26 +247,23 @@ Done once, by the owner, in this order. The agent does none of it.
    Out DistributionId               | gh secret set DOCS_DISTRIBUTION_ID --repo $r
    ```
 
-4. Create the environment `site-release` with a required reviewer, **before** the workflows are merged. Without a reviewer
-   the environment does not wait, and the workflow publishes at once (PowerShell):
+4. Create the environment `site-release` with no required reviewer and only the branch `develop`, so the workflow
+   publishes without waiting (PowerShell):
 
    ```powershell
-   $id = gh api user --jq .id
-   $body = ConvertTo-Json -Compress -Depth 5 -InputObject @{ reviewers = @(@{ type = "User"; id = [int]$id }); deployment_branch_policy = $null }
-   $body | gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/environments/site-release --input -
+   $r = "repos/iainchesworthlabs/heart-boom-maths/environments/site-release"
+   '{"reviewers":[],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' | gh api --method PUT $r --input -
+   '{"name":"develop","type":"branch"}' | gh api --method POST "$r/deployment-branch-policies" --input -
    ```
 
-5. After the merge to `develop`, apply the new `branch-names` ruleset, which lets the branch `site` be created (Git Bash,
-   in the repository):
+5. After the merge to `develop`, apply the new `branch-names` ruleset in Git Bash, in the repository. It permits the branch `site`:
 
    ```bash
    id=$(gh api repos/iainchesworthlabs/heart-boom-maths/rulesets --jq '.[] | select(.name=="branch-names") | .id')
    gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/rulesets/$id --input .github/rulesets/branch-names.json
    ```
 
-6. To put the pages up before the first final release (the store listing needs the privacy address), create the branch
-   once by hand; `docs.yml` builds and deploys it, with the web game of that commit. Leave this out and the first final
-   release creates the branch.
+6. To publish the pages before the first final release, create the branch once by hand. The store listing needs the privacy address. Then `docs.yml` builds and deploys the branch, with the web game of that commit. If you do not do this step, the first final release creates the branch.
 
    ```bash
    git fetch origin && git push origin origin/develop:refs/heads/site

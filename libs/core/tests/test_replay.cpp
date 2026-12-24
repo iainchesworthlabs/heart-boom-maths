@@ -152,6 +152,23 @@ TEST_CASE("The golden replays cover what they say they cover", "[replay][unit]")
         CHECK(count(p, EventKind::LEVEL_STARTED) == 20);
         CHECK(p.result.state == SessionState::GAME_OVER);
     }
+    SECTION("three Calm levels")
+    {
+        const Played p = play(parsed(golden("calm-three-levels")));
+        CHECK(count(p, EventKind::LEVEL_CLEARED) == 3);
+        CHECK(count(p, EventKind::ANSWER_WRONG) > 0);
+        CHECK(count(p, EventKind::HINT_USED) > 0);
+        CHECK(p.result.score == 0);
+    }
+    SECTION("Rush until the bomb")
+    {
+        const Played p = play(parsed(golden("rush-until-the-bomb")));
+        CHECK(count(p, EventKind::QUESTION_SHOWN) > static_cast<std::size_t>(t.questions_per_level));
+        CHECK(count(p, EventKind::ANSWER_WRONG) > 0);
+        CHECK(count(p, EventKind::LEVEL_CLEARED) == 0);
+        REQUIRE(count(p, EventKind::GAME_OVER) == 1);
+        CHECK(p.events.back().reason == GameOverReason::BOMB);
+    }
 }
 
 TEST_CASE("A replay is deterministic and answers to its seed and its commands", "[replay][unit]")
@@ -241,6 +258,8 @@ TEST_CASE("Every replay action has a name and the names read back", "[replay][un
         CHECK(replay_action_from_name(name) == a);
     }
     CHECK_FALSE(replay_action_from_name("tick").has_value());
+    // A value outside the enum is the point of this check.
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
     CHECK(replay_action_name(static_cast<ReplayAction>(99)) == "unknown");
     CHECK(hash_to_hex(0) == "0000000000000000");
     CHECK(hash_to_hex(0xCBF29CE484222325ULL) == "cbf29ce484222325");
@@ -252,7 +271,7 @@ TEST_CASE("A replay file survives a write and a read", "[replay][unit]")
     replay.seed = 77;
     replay.wallet = 12;
     replay.won_once = true;
-    replay.note = "A note with \"quotes\" and a \\ backslash.";
+    replay.note = R"(A note with "quotes" and a \ backslash.)";
     replay.recipe = "--seed 77 --auto perfect";
     replay.commands = {{0, ReplayAction::START_GAME, -1}, {40, ReplayAction::ANSWER, 2}, {91, ReplayAction::PAUSE, -1}};
     replay.end_tick = 120;

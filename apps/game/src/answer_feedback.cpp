@@ -217,6 +217,10 @@ void AnswerFeedback::on_game_over(GameController::EndReason reason)
     // just before the pause must not keep the play screen up.
     if (reason == GameController::EndReason::Bomb)
     {
+        // The counter under the pop stays on the question the bomb went off on.
+        m_QuestionNumber = m_Game->question_number_before();
+        m_MultiplierRose = false; // or the screen would flash an earlier answer's step again
+        emit heldChanged();
         hold(Kind::Boom, m_BoomHoldMs);
     }
     else

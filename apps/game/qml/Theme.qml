@@ -96,13 +96,20 @@ QtObject {
     }
 
     function isOperator(part) {
-        return part === "+" || part === "-" || part === "=";
+        return part === "+" || part === "-" || part === "×" || part === "÷" || part === "=";
     }
 
-    // The words for a count of tiles, for "TWO TILES GONE".
-    function countWord(count) {
-        const words = [qsTr("NO"), qsTr("ONE"), qsTr("TWO"), qsTr("THREE"), qsTr("FOUR")];
-        return count >= 0 && count < words.length ? words[count] : String(count);
+    // A number sentence as a screen reader says it.
+    function spokenSum(parts) {
+        const words = {
+            "+": qsTr("plus"),
+            "-": qsTr("minus"),
+            "×": qsTr("times"),
+            "÷": qsTr("divided by"),
+            "=": qsTr("equals"),
+            "?": qsTr("what")
+        };
+        return parts.map(part => words[part] !== undefined ? words[part] : part).join(" ");
     }
 
     // Bits set in a mask: the tiles a hint removed.

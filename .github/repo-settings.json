@@ -40,9 +40,7 @@
   },
   "environments": {
     "release": {
-      "reviewers": [
-        "__OWNER_USER__"
-      ],
+      "reviewers": [],
       "prevent_self_review": false
     }
   }

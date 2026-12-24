@@ -1,6 +1,6 @@
 # Writing style
 
-The public copy follows the writing rules of ASD-STE100, Simplified Technical English, as far as this page says. It is not certified, and it is not proved to conform: the STE dictionary is a licensed document that is not in this repository. Get the current issue from [asd-ste100.org](https://www.asd-ste100.org/).
+The public copy and the project documents follow the writing rules of ASD-STE100, Simplified Technical English, as far as this page says. It is not certified, and it is not proved to conform: the STE dictionary is a licensed document that is not in this repository. Get the current issue from [asd-ste100.org](https://www.asd-ste100.org/).
 
 The rules and the checker come from `virtual-serial-studio`, with the semicolon and filler-word rules of `cubeulator`.
 
@@ -12,9 +12,11 @@ The rules and the checker come from `virtual-serial-studio`, with the semicolon 
 | [`support.md`](support.md) | The whole page |
 | [`site/landing.md`](site/landing.md) | The whole page |
 | [`index.md`](index.md) | The whole page: the words of the landing page, as it is built, with the alt text of its pictures. Not its front matter |
-| [`store/app-store.md`](store/app-store.md) | The blocks that go into App Store Connect (each follows a `store-field` comment). The notes around them are not checked |
+| [`store/app-store.md`](store/app-store.md) | The blocks that go into App Store Connect (each follows a `store-field` comment), and the limits of the fields |
+| The other documents: `*.md`, `docs/**/*.md` and `changelog.d/*.md` | The whole file. The words that only the public copy cannot use (`PUBLIC_ONLY` in the script) are permitted |
+| `CHANGELOG.md` and this page | Nothing. The first comes from the fragments, and this page quotes the forbidden words |
 
-Text inside the game and the Google Play short description are not covered.
+The script does not check the text in the game (`apps/game/qml/` and `level_text.cpp`), but the same rules apply to it. A label can be a fragment. The slogan "10 sums. 60 seconds. Beat the bomb!" is an exception: it stays as it is.
 
 ## Checked by script
 
@@ -56,12 +58,14 @@ Whether each word is in the STE dictionary, with the approved meaning and part o
 These stay as they are, whether or not the dictionary has them.
 
 - Products and platforms: Heart Boom Maths, Iain Chesworth Labs, App Store, iPhone, iPad, iOS, iPadOS, Apple Account, Apple Games, iCloud, iCloud Backup, Game Center, Android, GitHub, Chrome, Edge, Firefox, Safari, Screen Time, Downtime, Family Link, Digital Wellbeing, COPPA, GDPR, GPL-3.0-or-later.
-- The game: Best score (the name of the Game Center leaderboard), heart bomb, burst of stars, timer, level, sum, answer, tile, coin, hint, points, endless mode, top 10, player, player card, parental gate, iCloud sync, haptics, title screen, gear button.
-- Labels on screen, written as the game shows them: PLAY, NEW GAME, CONTINUE, RESUME, QUIT, ADD PLAYER, REMOVE, OPEN, TURN ON, ABOUT, Settings, Sound effects, Music, Privacy policy, Source code, ASK A GROWN-UP, WHO'S PLAYING.
-- Technical verbs: tap, add, subtract, download, install, upload, sync, delete, back up, sign in.
+- The game: Best score (the name of the Game Center leaderboard), heart bomb, star burst, burst of stars, timer, level, sum, answer, tile, coin, hint, points, endless mode, top 10, player, player card, parental gate, iCloud sync, haptics, title screen, gear button.
+- Labels on screen, written as the game shows them: PLAY, NEW GAME, CONTINUE, RESUME, QUIT, ADD PLAYER, REMOVE, OPEN, TURN ON, ABOUT, Settings, Sound effects, Music, Privacy policy, Source code, ASK AN ADULT, PLAYERS, PLAY AGAIN, NEXT LEVEL, COMPLETE, BE FAST, THE ANSWER IS, ENDLESS MODE, BOOM, "10 sums. 60 seconds. Beat the bomb!" (the line on the title screen).
+- Technical verbs: tap, add, subtract, solve, practise, pop (the heart bomb), download, install, upload, sync, delete, back up, sign in.
 
 ## Other choices
 
 - Spelling is Australian English: colour, licence (noun), maths. The App Store keyword `math` is for searches from the United States.
 - Say "adult", not "grown-up". Say "sum" for one question.
+- The landing page sells a game. Keep it warm with short, full sentences, "you", real sums and questions to the reader. All the rules above apply.
+- A label that the game shows can be a fragment or an idiom. Use it only as a quotation of the screen.
 - Do not say who designed the game, and say nothing about any particular child.

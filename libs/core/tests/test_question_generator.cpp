@@ -107,11 +107,19 @@ std::string problem_with(const Question& q, int level)
     const int minimum = tuning().operand_minimum;
 
     const bool campaign = level <= tuning().campaign_levels;
-    if (campaign && q.shape != tuning().levels[static_cast<std::size_t>(level - 1)].shape)
+    if (campaign && q.shape != tuning().levels[static_cast<std::size_t>(level) - 1].shape)
     {
         return "shape does not match the level table";
     }
-    const int expected_terms = q.shape == QuestionShape::THREE_TERM ? 3 : (q.shape == QuestionShape::FOUR_TERM ? 4 : 2);
+    int expected_terms = 2;
+    if (q.shape == QuestionShape::THREE_TERM)
+    {
+        expected_terms = 3;
+    }
+    else if (q.shape == QuestionShape::FOUR_TERM)
+    {
+        expected_terms = 4;
+    }
     if (q.term_count != expected_terms)
     {
         return "term count does not match the shape";
@@ -162,7 +170,7 @@ std::string problem_with(const Question& q, int level)
 
     if (campaign)
     {
-        const Operations operations = tuning().levels[static_cast<std::size_t>(level - 1)].operations;
+        const Operations operations = tuning().levels[static_cast<std::size_t>(level) - 1].operations;
         for (std::size_t i = 0; i + 1 < static_cast<std::size_t>(q.term_count); ++i)
         {
             if (operations == Operations::ADD && q.operators[i] != Operator::ADD)
@@ -210,6 +218,7 @@ std::vector<Question> deal_level(int level, std::uint64_t seed, int count)
     Rng rng(seed);
     gen.begin_level(level, rng);
     std::vector<Question> questions;
+    questions.reserve(static_cast<std::size_t>(count));
     for (int i = 0; i < count; ++i)
     {
         questions.push_back(gen.next(rng));
@@ -256,7 +265,7 @@ TEST_CASE("Generator deals every level's own shape", "[unit][generator]")
 {
     for (int level = 1; level <= 12; ++level)
     {
-        const LevelSpec& spec = tuning().levels[static_cast<std::size_t>(level - 1)];
+        const LevelSpec& spec = tuning().levels[static_cast<std::size_t>(level) - 1];
         std::set<int> operators_seen;
         for (std::uint64_t seed = 1; seed <= 50; ++seed)
         {
@@ -619,7 +628,7 @@ TEST_CASE("Restore rejects garbage and changes nothing", "[unit][generator]")
         (void)gen.next(rng);
     }
     const std::vector<std::int64_t> good = gen.snapshot();
-    REQUIRE(good.size() == 3 + 7); // header and the seven level 1 questions still to deal
+    REQUIRE(good.size() == 4 + 7); // header and the seven level 1 questions still to deal
 
     QuestionGenerator redraw(tuning());
     Rng redraw_rng(22);
@@ -629,7 +638,7 @@ TEST_CASE("Restore rejects garbage and changes nothing", "[unit][generator]")
         (void)redraw.next(redraw_rng);
     }
     const std::vector<std::int64_t> redraw_good = redraw.snapshot();
-    REQUIRE(redraw_good.size() == 3 + 3);
+    REQUIRE(redraw_good.size() == 4 + 3);
 
     const auto rejects = [&](const std::vector<std::int64_t>& bad)
     {
@@ -674,6 +683,12 @@ TEST_CASE("Restore rejects garbage and changes nothing", "[unit][generator]")
         bad[2] = 100;
         REQUIRE(rejects(bad));
 
+        bad = good;
+        bad[3] = -1; // world
+        REQUIRE(rejects(bad));
+        bad[3] = WORLD_COUNT;
+        REQUIRE(rejects(bad));
+
         // Level 6 holds more than 50 questions, so it cannot be in list mode.
         bad = redraw_good;
         bad[1] = 2;
@@ -682,30 +697,30 @@ TEST_CASE("Restore rejects garbage and changes nothing", "[unit][generator]")
     SECTION("keys that are not questions")
     {
         std::vector<std::int64_t> bad = good;
-        bad[3] = -1;
+        bad[4] = -1;
         REQUIRE(rejects(bad));
-        bad[3] = 0;
+        bad[4] = 0;
         REQUIRE(rejects(bad));
-        bad[3] = std::numeric_limits<std::int64_t>::max();
+        bad[4] = std::numeric_limits<std::int64_t>::max();
         REQUIRE(rejects(bad));
-        bad[3] = good[3] | (std::int64_t{1} << 62); // a stray high bit
+        bad[4] = good[4] | (std::int64_t{1} << 62); // a stray high bit
         REQUIRE(rejects(bad));
-        bad[3] = 6 | (std::int64_t{1} << 14); // 6 + 1 is above the largest number of level 1
+        bad[4] = 6 | (std::int64_t{1} << 14); // 6 + 1 is above the largest number of level 1
         REQUIRE(rejects(bad));
-        bad[3] = 1 | (std::int64_t{1} << 14) | (std::int64_t{1} << 28); // a third term on a two-term sentence
+        bad[4] = 1 | (std::int64_t{1} << 14) | (std::int64_t{1} << 28); // a third term on a two-term sentence
         REQUIRE(rejects(bad));
     }
     SECTION("a duplicate question")
     {
         std::vector<std::int64_t> bad = good;
-        bad[4] = bad[3];
+        bad[5] = bad[4];
         REQUIRE(rejects(bad));
     }
     SECTION("questions that belong to another level")
     {
         // The generator at level 1 only deals additions of at most 5, so a level 6 question is not one of them.
         std::vector<std::int64_t> bad = good;
-        bad[3] = redraw_good[3];
+        bad[4] = redraw_good[4];
         REQUIRE(rejects(bad));
 
         // Level 2 holds subtractions, which are not level 1 questions.
@@ -1215,6 +1230,7 @@ TEST_CASE("A level's possible questions are the sum of the counts of its kinds",
         case QuestionShape::THREE_TERM:
             kinds.push_back(spec.operations == Operations::ADD ? QuestionKind::ADD3 : QuestionKind::ADD_SUB3);
             break;
+        case QuestionShape::MISSING_FIRST: // no level of Sums
         case QuestionShape::FOUR_TERM:
             kinds.push_back(QuestionKind::ADD_ADD_SUB4);
             break;
@@ -1225,7 +1241,7 @@ TEST_CASE("A level's possible questions are the sum of the counts of its kinds",
     constexpr int CAP = 200'000;
     for (int level = 1; level <= tuning().campaign_levels; ++level)
     {
-        const LevelSpec& spec = tuning().levels[static_cast<std::size_t>(level - 1)];
+        const LevelSpec& spec = tuning().levels[static_cast<std::size_t>(level) - 1];
         std::int64_t sum = 0;
         for (const QuestionKind kind : kinds_of(spec))
         {

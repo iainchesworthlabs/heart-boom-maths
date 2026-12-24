@@ -3,9 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-// The win screen (board CP8): the bonus the win paid, the wallet, then KEEP GOING (endless) or FINISH. The bonus is paid
+// The win screen (board CP8): the bonus the win paid, the wallet, then ENDLESS MODE (endless) or FINISH. The bonus is paid
 // once; when an earlier game paid it the core's GAME_WON event carries 0 coins, and the card says so instead of showing a
-// payment that did not happen.
+// payment that did not happen. A Calm win pays no bonus, so the card is left out.
 ScorePage {
     id: root
 
@@ -35,7 +35,7 @@ ScorePage {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: qsTr("You cleared all %1 levels!").arg(root.game.campaignLevels)
+        text: qsTr("You completed all %1 levels!").arg(root.game.campaignLevels)
         color: Theme.ink
         font.family: Theme.bodyFont
         font.pixelSize: 22 * root.unit
@@ -43,6 +43,7 @@ ScorePage {
 
     CoinCard {
         objectName: "bonusCard"
+        visible: root.game.timed
         Layout.fillWidth: true
         centered: true
         coinSize: 40 * root.unit
@@ -52,7 +53,7 @@ ScorePage {
         shadowOffset: Theme.shadowLarge * root.unit
         horizontalPadding: 20 * root.unit
         verticalPadding: 14 * root.unit
-        text: root.bonusPaid ? qsTr("+%1 COINS").arg(Theme.formatNumber(root.game.winBonus)) : qsTr("BONUS WON BEFORE")
+        text: root.bonusPaid ? qsTr("+%1 COINS").arg(Theme.formatNumber(root.game.winBonus)) : qsTr("BONUS PAID BEFORE")
     }
 
     Text {
@@ -69,7 +70,7 @@ ScorePage {
         objectName: "keepGoingButton"
         Layout.fillWidth: true
         Layout.preferredHeight: 76 * root.unit
-        text: qsTr("KEEP GOING · ENDLESS")
+        text: qsTr("ENDLESS MODE")
         pixelSize: 36 * root.unit
         letterSpacing: 2 * root.unit
         borderWidth: Theme.outlineLarge * root.unit
@@ -97,7 +98,7 @@ ScorePage {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: qsTr("Endless levels get shorter and harder until the bomb goes off")
+        text: root.game.timed ? qsTr("The levels become shorter and more difficult until the bomb pops") : qsTr("The levels become more difficult. Select QUIT on the pause screen to stop.")
         color: Theme.ink
         font.family: Theme.bodyFont
         font.pixelSize: 16 * root.unit

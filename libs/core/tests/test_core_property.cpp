@@ -36,7 +36,7 @@ const Tuning& tuning()
 
 int largest_number(int level)
 {
-    return level <= tuning().campaign_levels ? tuning().levels[static_cast<std::size_t>(level - 1)].largest_number
+    return level <= tuning().campaign_levels ? tuning().levels[static_cast<std::size_t>(level) - 1].largest_number
                                              : tuning().endless.largest_number;
 }
 
@@ -62,11 +62,19 @@ std::string problem_with(const Question& q, int level)
     const int minimum = tuning().operand_minimum;
     const bool campaign = level <= tuning().campaign_levels;
 
-    if (campaign && q.shape != tuning().levels[static_cast<std::size_t>(level - 1)].shape)
+    if (campaign && q.shape != tuning().levels[static_cast<std::size_t>(level) - 1].shape)
     {
         return "shape does not match the level table";
     }
-    const int terms = q.shape == QuestionShape::THREE_TERM ? 3 : (q.shape == QuestionShape::FOUR_TERM ? 4 : 2);
+    int terms = 2;
+    if (q.shape == QuestionShape::THREE_TERM)
+    {
+        terms = 3;
+    }
+    else if (q.shape == QuestionShape::FOUR_TERM)
+    {
+        terms = 4;
+    }
     if (q.term_count != terms)
     {
         return "term count does not match the shape";
@@ -87,7 +95,7 @@ std::string problem_with(const Question& q, int level)
         int running = q.terms[0];
         for (int i = 1; i < q.term_count; ++i)
         {
-            const std::size_t at = static_cast<std::size_t>(i);
+            const auto at = static_cast<std::size_t>(i);
             running = q.operators[at - 1] == Operator::ADD ? running + q.terms[at] : running - q.terms[at];
             if (running < 0 || running > largest)
             {
@@ -101,7 +109,7 @@ std::string problem_with(const Question& q, int level)
     }
     if (campaign)
     {
-        const Operations operations = tuning().levels[static_cast<std::size_t>(level - 1)].operations;
+        const Operations operations = tuning().levels[static_cast<std::size_t>(level) - 1].operations;
         for (int i = 0; i + 1 < q.term_count && q.shape != QuestionShape::MISSING_ADDEND; ++i)
         {
             const Operator op = q.operators[static_cast<std::size_t>(i)];
@@ -411,7 +419,7 @@ TEST_CASE("Careless play with hints, pauses and wrong answers keeps every rule",
 TEST_CASE("Slow play drowns in the bomb on every level, and a wrong answer at the edge is a boom",
           "[property][session]")
 {
-    for (int level : {1, 5, 12, 13, 20, 40})
+    for (const int level : {1, 5, 12, 13, 20, 40})
     {
         GameSession s(tuning(), 77);
         reach_level(s, level);
@@ -479,7 +487,7 @@ TEST_CASE("The same seed and commands give the same events and hashes, with or w
     {
         const std::vector<Command> script = random_script(seed * 104729, 900);
         Rng rng(seed);
-        const std::size_t cut = static_cast<std::size_t>(rng.between(0, static_cast<int>(script.size()) - 1));
+        const auto cut = static_cast<std::size_t>(rng.between(0, static_cast<int>(script.size()) - 1));
 
         GameSession a(tuning(), seed);
         GameSession b(tuning(), seed);

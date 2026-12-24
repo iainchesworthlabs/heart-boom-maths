@@ -12,6 +12,7 @@
 #include <map>
 #include <numeric>
 #include <span>
+#include <tuple>
 #include <vector>
 
 using namespace heart_boom_maths;
@@ -58,7 +59,7 @@ TEST_CASE("Rng state is the seed plus one step per output", "[unit][rng]")
 {
     Rng rng(10);
     REQUIRE(rng.state() == 10);
-    (void)rng.next_u64();
+    std::ignore = rng.next_u64();
     REQUIRE(rng.state() == 10 + 0x9E3779B97F4A7C15ULL);
 
     // Restoring the state replays the same outputs, which is what a saved run relies on.
@@ -274,13 +275,13 @@ TEST_CASE("Rng shuffle is a permutation", "[unit][rng]")
         {
             Rng rng(seed);
             std::vector<int> items(size);
-            std::iota(items.begin(), items.end(), 0);
+            std::iota(items.begin(), items.end(), 0); // NOLINT(modernize-use-ranges): not every libc++ has ranges::iota
             rng.shuffle(std::span<int>(items));
 
             std::vector<int> sorted = items;
-            std::sort(sorted.begin(), sorted.end());
+            std::ranges::sort(sorted);
             std::vector<int> expected(size);
-            std::iota(expected.begin(), expected.end(), 0);
+            std::iota(expected.begin(), expected.end(), 0); // NOLINT(modernize-use-ranges): as above
             REQUIRE(sorted == expected);
         }
     }

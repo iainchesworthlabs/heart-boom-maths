@@ -42,6 +42,7 @@ const char* const USAGE =
     "  heart_boom_maths_harness --script FILE|-  [--seed N]\n"
     "  heart_boom_maths_harness --auto POLICY    [--seed N] [--wallet N] [--won-once] [--think TICKS]\n"
     "                                            [--clear-level N] [--endless-to N]\n"
+    "                                            [--world WORLD] [--mode MODE] [--start-level N]\n"
     "  heart_boom_maths_harness --regenerate DIR | --check DIR\n"
     "\n"
     "  --script FILE|-     play the commands of a replay file (or of standard input)\n"
@@ -57,6 +58,9 @@ const char* const USAGE =
     "  --think TICKS       ticks a policy takes to answer; 20 ticks are one second (default 30)\n"
     "  --clear-level N     stop when level N has been cleared\n"
     "  --endless-to N      keep going past level 12 until level N starts, then pause and quit\n"
+    "  --world WORLD       sums (default), number_bonds, times_tables or sharing\n"
+    "  --mode MODE         classic (default), calm or rush\n"
+    "  --start-level N     the level the game starts at (default 1)\n"
     "  --record FILE       write the run as a replay file with fresh hashes\n"
     "  --note TEXT         the note written into a recorded replay\n"
     "  --quiet             print only the final line\n"
@@ -75,6 +79,9 @@ struct Options
     std::optional<std::uint64_t> seed;
     std::int64_t wallet = 0;
     bool won_once = false;
+    PlayMode mode = PlayMode::CLASSIC;
+    World world = World::SUMS;
+    int start_level = 1;
     int think = DEFAULT_THINK_TICKS;
     int clear_level = 0;
     int endless_to = 0;
@@ -198,6 +205,30 @@ std::expected<Options, std::string> parse_args(const std::vector<std::string>& a
         {
             problem = number(arg, o.clear_level);
         }
+        else if (arg == "--start-level")
+        {
+            problem = number(arg, o.start_level);
+        }
+        else if (arg == "--world")
+        {
+            const auto text = value(arg);
+            const auto world = text ? world_from_name(*text) : std::nullopt;
+            if (!world)
+            {
+                return fail("--world needs sums, number_bonds, times_tables or sharing");
+            }
+            o.world = *world;
+        }
+        else if (arg == "--mode")
+        {
+            const auto text = value(arg);
+            const auto mode = text ? play_mode_from_name(*text) : std::nullopt;
+            if (!mode)
+            {
+                return fail("--mode needs classic, calm or rush");
+            }
+            o.mode = *mode;
+        }
         else if (arg == "--endless-to")
         {
             problem = number(arg, o.endless_to);
@@ -276,6 +307,18 @@ std::string recipe_of(const Options& o)
     {
         text += " --endless-to " + std::to_string(o.endless_to);
     }
+    if (o.world != World::SUMS)
+    {
+        text += " --world " + std::string(world_name(o.world));
+    }
+    if (o.mode != PlayMode::CLASSIC)
+    {
+        text += " --mode " + std::string(play_mode_name(o.mode));
+    }
+    if (o.start_level != 1)
+    {
+        text += " --start-level " + std::to_string(o.start_level);
+    }
     text += " --auto " + *o.policy;
     if (*o.policy == "random")
     {
@@ -343,14 +386,33 @@ std::string reason_name(GameOverReason reason)
 /// The number sentence as the child reads it.
 std::string sentence_of(const Question& q)
 {
+    const auto sign = [](Operator op)
+    {
+        switch (op)
+        {
+        case Operator::ADD:
+            return " + ";
+        case Operator::SUBTRACT:
+            return " - ";
+        case Operator::MULTIPLY:
+            return " x ";
+        case Operator::DIVIDE:
+            return " / ";
+        }
+        return " ? ";
+    };
     std::string text = std::to_string(q.terms[0]);
     if (q.shape == QuestionShape::MISSING_ADDEND)
     {
-        return text + " + ? = " + std::to_string(q.terms[1]);
+        return text + sign(q.operators[0]) + "? = " + std::to_string(q.terms[1]);
+    }
+    if (q.shape == QuestionShape::MISSING_FIRST)
+    {
+        return "?" + std::string(sign(q.operators[0])) + text + " = " + std::to_string(q.terms[1]);
     }
     for (std::size_t i = 1; i < static_cast<std::size_t>(q.term_count); ++i)
     {
-        text += q.operators[i - 1] == Operator::ADD ? " + " : " - ";
+        text += sign(q.operators[i - 1]);
         text += std::to_string(q.terms[i]);
     }
     return text + " = ?";
@@ -428,7 +490,7 @@ public:
     }
 
 private:
-    [[nodiscard]] std::string describe(const Event& e, const SessionView& v) const
+    [[nodiscard]] static std::string describe(const Event& e, const SessionView& v)
     {
         switch (e.kind)
         {
@@ -503,7 +565,13 @@ public:
 
     void command(ReplayAction action, int tile = -1)
     {
-        const ReplayCommand c{m_Runner.tick_count(), action, tile};
+        command(ReplayCommand{.action = action, .tile = tile});
+    }
+
+    /// The command as given, at the tick the run has reached.
+    void command(ReplayCommand c)
+    {
+        c.tick = m_Runner.tick_count();
         m_Recording.commands.push_back(c);
         m_Printer(&c, m_Runner.apply(c), m_Runner);
     }
@@ -691,7 +759,7 @@ std::expected<Played, std::string> play_auto(const Options& o, std::ostream& out
         switch (v.state)
         {
         case SessionState::IDLE:
-            play.command(ReplayAction::START_GAME);
+            play.command(ReplayCommand{.level = o.start_level, .mode = o.mode, .world = o.world});
             break;
         case SessionState::GAME_OVER:
             return Played{play.recording(), play.result()};
@@ -741,7 +809,7 @@ std::expected<Played, std::string> play_script(const Replay& script, const Optio
     for (const ReplayCommand& c : start.commands)
     {
         play.tick_to(c.tick);
-        play.command(c.action, c.tile);
+        play.command(c);
     }
     play.tick_to(start.end_tick);
     Played played{play.recording(), play.result()};
@@ -781,7 +849,7 @@ bool write_all(const std::string& path, const std::string& text)
 
 std::string without_carriage_returns(std::string text)
 {
-    text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+    std::erase(text, '\r');
     return text;
 }
 
@@ -834,7 +902,7 @@ int run_directory(const std::string& dir, bool rewrite)
         std::cerr << "no replay files found in " << dir << "\n";
         return 1;
     }
-    std::sort(files.begin(), files.end());
+    std::ranges::sort(files);
 
     int bad = 0;
     for (const auto& file : files)
@@ -964,7 +1032,8 @@ int run(const std::vector<std::string>& args)
 
 } // namespace
 
-// NOLINTNEXTLINE(misc-const-correctness): the signature of main.
+// The signature of main, and a test tool that throws should end with the exception.
+// NOLINTNEXTLINE(misc-const-correctness,bugprone-exception-escape)
 int main(int argc, char** argv)
 {
     std::vector<std::string> args;

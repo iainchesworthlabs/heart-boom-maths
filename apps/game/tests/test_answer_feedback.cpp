@@ -47,7 +47,7 @@ TEST_CASE("A wrong answer is held with the question it was given to", "[unit][fe
     const QStringList before = h.parts_now();
     const QList<int> tiles_before = h.rig.controller.tiles();
     const int correct = h.rig.controller.session_view().question.correct_tile;
-    QSignalSpy kind_changed(&h.feedback, &AnswerFeedback::kindChanged);
+    const QSignalSpy kind_changed(&h.feedback, &AnswerFeedback::kindChanged);
 
     h.rig.answer_wrong();
 
@@ -196,7 +196,7 @@ TEST_CASE("A new game ends a hold", "[unit][feedback]")
 
 TEST_CASE("The default hold times are the presentation times the spec names", "[unit][feedback]")
 {
-    AnswerFeedback feedback;
+    const AnswerFeedback feedback;
     CHECK(feedback.wrong_hold_ms() == 1000); // SPEC: the correct tile is shown for 1 s
     CHECK(feedback.right_hold_ms() > 0);
     CHECK(feedback.right_hold_ms() < feedback.wrong_hold_ms());
@@ -211,7 +211,7 @@ TEST_CASE("The controller keeps the question an answer was given to", "[unit][co
     CHECK(rig.controller.answered().isEmpty());
     const QStringList parts = rig.controller.question_parts();
     const QList<int> tiles = rig.controller.tiles();
-    QSignalSpy changed(&rig.controller, &GameController::answeredChanged);
+    const QSignalSpy changed(&rig.controller, &GameController::answeredChanged);
 
     rig.answer_wrong();
 

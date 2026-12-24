@@ -178,7 +178,7 @@ TEST_CASE("The title screen shows the best score, the coins, PLAY, TOP 10 and th
     CHECK(s.text_of("bestScoreValue") == "1,640");
     CHECK(property_of(s.h.find("walletPill"), "value").toInt() == 61);
     CHECK(s.text_of("tagline") == "10 sums. 60 seconds. Beat the bomb!");
-    CHECK(s.text_of("titleCaption") == "Every game starts at level 1");
+    CHECK(s.text_of("titleCaption") == "Four worlds of sums to play");
     CHECK(s.text_of("titleLineOne") == "HEART BOOM");
     CHECK(s.text_of("titleLineTwo") == "MATHS");
 
@@ -289,7 +289,7 @@ TEST_CASE("The player card is one button across the top with the name, the best 
     CHECK(name.contains(s.text_of("bestScoreValue")));
     CHECK(name.contains(QLocale(QLocale::English).toString(property_of(s.h.find("walletPill"), "value").toInt()) +
                         " coins"));
-    CHECK(name.endsWith("Choose who is playing"));
+    CHECK(name.endsWith("Tap to select a player"));
 
     // The name, the best score and the coins are inside the card, the name above them, the best score on the left and
     // the coins on the right, and none of them touches another.
@@ -319,7 +319,7 @@ TEST_CASE("The player card is one button across the top with the name, the best 
     const double shadow = property_of(card, "shadowOffset").toDouble();
     CHECK(box.bottom() + shadow <= s.item("hero")->mapToScene(QPointF(0, 0)).y() + 0.5);
 
-    // A tap anywhere on the card, on the best score or the coins as much as on the name, opens WHO'S PLAYING.
+    // A tap anywhere on the card, on the best score or the coins as much as on the name, opens the PLAYERS screen.
     s.tap("bestScoreValue");
     CHECK(s.visible("playersScreen"));
 }
@@ -334,7 +334,7 @@ TEST_CASE("With a saved run the title offers CONTINUE and NEW GAME and says what
     REQUIRE(s.visible("continueButton"));
     CHECK(property_of(s.h.find("continueButton"), "text").toString() == "CONTINUE");
     CHECK(property_of(s.h.find("playButton"), "text").toString() == "NEW GAME");
-    CHECK(s.text_of("titleCaption") == QStringLiteral("Saved game: level 1, %1 left")
+    CHECK(s.text_of("titleCaption") == QStringLiteral("Saved game: Sums, level 1, time %1")
                                            .arg(time_text(saved.value(QStringLiteral("secondsLeft")).toInt())));
     // The two buttons share the row.
     CHECK(s.item("continueButton")->y() == s.item("playButton")->y());
@@ -344,8 +344,6 @@ TEST_CASE("With a saved run the title offers CONTINUE and NEW GAME and says what
 
     SECTION("CONTINUE goes to the pause screen with the saved run")
     {
-        const int points = static_cast<int>(s.rig.controller.session_view().points);
-        (void)points;
         s.tap("continueButton");
         CHECK(s.rig.controller.state() == State::Paused);
         CHECK(s.rig.controller.level() == 1);
@@ -356,6 +354,7 @@ TEST_CASE("With a saved run the title offers CONTINUE and NEW GAME and says what
     SECTION("NEW GAME starts level 1 and drops the saved run")
     {
         s.tap("playButton");
+        s.tap("startButton");
         CHECK(s.rig.controller.state() == State::Playing);
         CHECK(s.rig.controller.question_number() == 1);
         CHECK_FALSE(s.rig.controller.has_saved_run());
@@ -369,7 +368,7 @@ TEST_CASE("A CONTINUE that fails stays on the title with a calm line and no capt
     REQUIRE(s.rig.controller.has_saved_run());
     REQUIRE(s.visible("continueButton"));
     // The run is not one the core restores, so there is nothing true to say about it.
-    CHECK(s.text_of("titleCaption") == "Every game starts at level 1");
+    CHECK(s.text_of("titleCaption") == "Four worlds of sums to play");
 
     s.tap("continueButton");
 
@@ -379,12 +378,13 @@ TEST_CASE("A CONTINUE that fails stays on the title with a calm line and no capt
     CHECK_FALSE(s.rig.controller.has_saved_run());
     CHECK_FALSE(s.visible("continueButton"));
     CHECK(property_of(s.h.find("playButton"), "text").toString() == "PLAY");
-    CHECK(s.text_of("titleCaption") == "That saved game could not be opened. You can start a new one.");
+    CHECK(s.text_of("titleCaption") == "The game cannot open that saved game. You can start a new game.");
     CHECK(s.inside(s.item("titleCaption")));
     // Nothing started by itself, and the wallet from the same file is still there.
     CHECK(s.rig.controller.wallet() == 7);
 
     s.tap("playButton");
+    s.tap("startButton");
     CHECK(s.rig.controller.state() == State::Playing);
 }
 
@@ -523,7 +523,7 @@ TEST_CASE("Game Center shows only where there is a leaderboard and turns on only
     CHECK_FALSE(property_of(s.h.find("gameCenterSwitch"), "checked").toBool());
     CHECK(s.inside(s.item("gameCenterRow")));
 
-    // Turning it on asks a grown-up first, and it stays off until the number is typed.
+    // Turning it on needs an adult first, and it stays off until the number is typed.
     s.tap("gameCenterSwitch");
     REQUIRE(s.rig.controller.gate_active());
     CHECK(s.rig.controller.gate_purpose() == GameController::GatePurpose::GameCenter);
@@ -620,6 +620,13 @@ TEST_CASE("About shows the version, the build, the font licences and four rows",
                                                 .arg(QLocale::c().monthName(parsed_date.month(), QLocale::ShortFormat))
                                                 .arg(parsed_date.year())
                                           : date));
+    // An adult can read the support address without the gate, whole and in one line, and it is not a link.
+    REQUIRE(s.visible("aboutSupport"));
+    const QQuickItem* support = s.item("aboutSupport");
+    CHECK(s.text_of("aboutSupport") == "support@iainchesworthlabs.com");
+    CHECK(property_of(support, "contentWidth").toDouble() <= support->width());
+    CHECK(property_of(support, "lineCount").toInt() == 1);
+    CHECK(s.inside(support));
     CHECK(s.visible("aboutHeart"));
     CHECK_FALSE(property_of(s.h.find("aboutHeart"), "showSeconds").toBool());
     CHECK(s.visible("fontLicences"));
@@ -632,10 +639,9 @@ TEST_CASE("About shows the version, the build, the font licences and four rows",
         CHECK(s.item(name)->width() > 200);
     }
     // The two that lead out say so on the button.
-    CHECK(property_of(s.h.find("privacyButton"), "hint").toString() == "asks a grown-up first");
-    CHECK(property_of(s.h.find("sourceButton"), "hint").toString() == "asks a grown-up first");
-    CHECK(property_of(s.h.find("privacyButton"), "accessibleName").toString() ==
-          "Privacy policy, asks a grown-up first");
+    CHECK(property_of(s.h.find("privacyButton"), "hint").toString() == "ask an adult first");
+    CHECK(property_of(s.h.find("sourceButton"), "hint").toString() == "ask an adult first");
+    CHECK(property_of(s.h.find("privacyButton"), "accessibleName").toString() == "Privacy policy, ask an adult first");
     CHECK(property_of(s.h.find("licenceButton"), "hint").toString().isEmpty());
 
     // On a window tall enough for all of it nothing needs scrolling; on any window the page scrolls instead of cutting
@@ -860,7 +866,7 @@ TEST_CASE("The gate shows the words, a keypad and OPEN that stays grey until the
     REQUIRE(s.visible("gateScreen"));
 
     const GateChallenge first = UiRig::gate_challenge(0);
-    CHECK(s.text_of("screenTitle") == "ASK A GROWN-UP");
+    CHECK(s.text_of("screenTitle") == "ASK AN ADULT");
     CHECK(s.text_of("gateWords") == QString::fromStdString(first.words).toUpper());
     CHECK(s.text_of("gateTyped").isEmpty());
     CHECK_FALSE(s.visible("gateFailedText"));
@@ -955,7 +961,7 @@ TEST_CASE("A wrong number is said in words with a mark, a new number is dealt an
     // The message has a mark and words, so it does not rely on colour.
     CHECK(s.visible("gateFailedText"));
     CHECK(s.visible("gateFailedMark"));
-    CHECK(s.text_of("gateFailedText") == "Not that number. Here is a new one.");
+    CHECK(s.text_of("gateFailedText") == "That number is not correct. Type the new number.");
     CHECK(s.text_of("gateTyped").isEmpty());
     CHECK_FALSE(s.gate_open_enabled());
     CHECK(s.text_of("gateWords") != first_words);
@@ -1016,6 +1022,7 @@ TEST_CASE("The pause screen opens Settings and goes back to the pause screen", "
 {
     Screens s(PHONE);
     s.tap("playButton");
+    s.tap("startButton");
     REQUIRE(s.rig.controller.state() == State::Playing);
     s.rig.controller.pause();
     s.h.settle();
@@ -1044,6 +1051,7 @@ TEST_CASE("A change of the game's state closes any page", "[ui][nav]")
 {
     Screens s(PHONE);
     s.tap("playButton");
+    s.tap("startButton");
     s.rig.controller.pause();
     s.h.settle();
     s.tap("settingsButton");
@@ -1091,7 +1099,7 @@ TEST_CASE("Screenshots of the title, settings, about and gate screens for the ha
 
     struct Size
     {
-        const char* name;
+        const char* name = nullptr;
         QSize size;
     };
     for (const Size& size : {Size{"phone", PHONE}, Size{"tablet", TABLET}, Size{"desktop", DESKTOP}})

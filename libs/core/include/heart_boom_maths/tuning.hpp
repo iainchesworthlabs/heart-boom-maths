@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
+#include <string_view>
 
 namespace heart_boom_maths
 {
@@ -10,9 +12,10 @@ namespace heart_boom_maths
 enum class QuestionShape
 {
     TWO_TERM,       // a + b, a - b
-    MISSING_ADDEND, // a + ? = c
+    MISSING_ADDEND, // a + ? = c, and in the other worlds a × ? = c and a ÷ ? = c
     THREE_TERM,     // a + b + c, a + b - c
     FOUR_TERM,      // a + b + c - d
+    MISSING_FIRST,  // ? + b = c
 };
 
 enum class Operations
@@ -29,6 +32,42 @@ struct LevelSpec
     QuestionShape shape;
     Operations operations;
     int largest_number;
+};
+
+/// What the questions of a game are about. Each world has levels 1 to 12 and the same endless timer.
+enum class World
+{
+    SUMS,         // add and take away: the campaign table
+    NUMBER_BONDS, // the missing part of a total
+    TIMES_TABLES, // multiply
+    SHARING,      // divide: the times tables from the other side
+};
+
+inline constexpr int WORLD_COUNT = 4;
+
+/// The name a replay file and a save use for a world: "sums", "number_bonds", "times_tables" or "sharing".
+[[nodiscard]] std::string_view world_name(World world) noexcept;
+[[nodiscard]] std::optional<World> world_from_name(std::string_view name) noexcept;
+
+/// One level of Number Bonds: a + ? = c and ? + b = c for every total in the range. Both parts are multiples of
+/// `part_step`.
+struct BondLevel
+{
+    int smallest_total;
+    int largest_total;
+    int part_step;
+};
+
+/// One level of Times Tables and of Sharing.
+struct TableLevel
+{
+    int tables; // bit n is set for the table of n
+    bool missing_number;
+
+    [[nodiscard]] constexpr bool has(int table) const noexcept
+    {
+        return ((tables >> table) & 1) != 0;
+    }
 };
 
 /// A run of this many correct answers in a row lifts the multiplier step to at least `step`.
@@ -77,6 +116,8 @@ struct Tuning
     int perfect_level_bonus_points;
     int perfect_level_coins;
     int win_bonus_coins;
+    int skipped_level_points; // for each level below the start level, paid when the start level is cleared
+    int rush_seconds;         // the one fuse of a Rush game
     int hint_cost_coins;
     int hint_tiles_removed;
     int top10_size;
@@ -85,6 +126,9 @@ struct Tuning
     int operand_minimum;
     std::array<LevelSpec, 12> levels;
     EndlessTuning endless;
+    std::array<BondLevel, 12> number_bonds_levels;
+    int largest_factor; // each table goes from 1 to this
+    std::array<TableLevel, 12> tables_levels;
 
     /// The release values, from libs/core/data/tuning.json.
     [[nodiscard]] static const Tuning& defaults() noexcept;

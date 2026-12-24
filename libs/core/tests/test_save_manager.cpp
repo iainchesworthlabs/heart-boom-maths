@@ -63,7 +63,7 @@ TEST_CASE("the manager does not write before it has looked", "[unit][integration
 
 TEST_CASE("a damaged file loads as defaults and may then be replaced", "[unit][integration][save]")
 {
-    const std::string wreck = "{\"version\":1,\"coins\":";
+    const std::string wreck = R"({"version":1,"coins":)";
     MemorySaveStore store(wreck);
     SaveManager manager(store);
     const LoadResult loaded = manager.load();

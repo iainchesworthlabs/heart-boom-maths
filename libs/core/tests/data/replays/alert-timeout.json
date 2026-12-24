@@ -12,5 +12,5 @@
     { "tick": 120, "do": "answer", "tile": 1 }
   ],
   "end_tick": 1320,
-  "expect": { "events_hash": "42144b1a75a82f6d", "final_hash": "34eb2fabde93c26f", "score": 60 }
+  "expect": { "events_hash": "644c9fc1c841e48d", "final_hash": "a66176059360b336", "score": 60 }
 }

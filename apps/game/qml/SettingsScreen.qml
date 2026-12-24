@@ -24,7 +24,7 @@ ScreenFrame {
         Layout.fillWidth: true
         unit: root.unit
         title: qsTr("Sound effects")
-        hint: qsTr("Chimes, buzzes, boom")
+        hint: qsTr("Sounds in the game")
         switchObjectName: "soundSwitch"
         checked: root.game.soundEnabled
         onToggleRequested: root.game.setSoundEnabled(!root.game.soundEnabled)
@@ -39,7 +39,7 @@ ScreenFrame {
         Layout.fillWidth: true
         unit: root.unit
         title: qsTr("Music")
-        hint: qsTr("Tune while you play")
+        hint: qsTr("A tune when you play")
         switchObjectName: "musicSwitch"
         checked: root.game.musicEnabled
         onToggleRequested: root.game.setMusicEnabled(!root.game.musicEnabled)
@@ -56,7 +56,7 @@ ScreenFrame {
         visible: root.game.hapticsAvailable
         unit: root.unit
         title: qsTr("Haptics")
-        hint: qsTr("Feel it as you play")
+        hint: qsTr("The device vibrates")
         switchObjectName: "hapticsSwitch"
         checked: root.game.hapticsEnabled
         onToggleRequested: root.game.setHapticsEnabled(!root.game.hapticsEnabled)
@@ -73,7 +73,7 @@ ScreenFrame {
         visible: root.game.gameCenterAvailable
         unit: root.unit
         title: qsTr("Game Center")
-        hint: qsTr("Needs a grown-up")
+        hint: qsTr("Ask an adult first")
         switchObjectName: "gameCenterSwitch"
         checked: root.game.gameCenterEnabled
         onToggleRequested: root.game.requestGameCenter(!root.game.gameCenterEnabled)
@@ -91,7 +91,7 @@ ScreenFrame {
         visible: root.game.cloudSyncAvailable
         unit: root.unit
         title: qsTr("iCloud sync")
-        hint: qsTr("Players on all devices\nNeeds a grown-up")
+        hint: qsTr("Players on all devices\nAsk an adult first")
         switchObjectName: "cloudSyncSwitch"
         checked: root.game.cloudSyncEnabled
         onToggleRequested: root.game.requestCloudSync(!root.game.cloudSyncEnabled)

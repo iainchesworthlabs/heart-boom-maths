@@ -26,6 +26,7 @@ namespace
 {
 
 constexpr QSize PHONE{390, 844};
+constexpr QSize SMALL_PHONE{375, 667};
 constexpr QSize TABLET{820, 1180};
 constexpr QSize DESKTOP{1280, 800};
 
@@ -55,9 +56,10 @@ std::vector<ScoreEntry> full_list()
     std::vector<ScoreEntry> entries;
     const char* const names[] = {"BOMB SQUAD", "ROCKET", "DAD",  "MUM",   "SPARKY",
                                  "NINJA",      "CAT",    "ALEX", "SUNNY", "TINY"};
+    entries.reserve(std::size(names));
     for (int i = 0; i < 10; ++i)
     {
-        entries.push_back({names[i], 100 - 10 * i});
+        entries.push_back({names[i], 100 - 10 * static_cast<std::int64_t>(i)});
     }
     return entries;
 }
@@ -83,7 +85,7 @@ struct Shell
         shorten_holds();
     }
 
-    void shorten_holds()
+    void shorten_holds() const
     {
         QObject* feedback = h.find("answerFeedback");
         REQUIRE(feedback != nullptr);
@@ -152,7 +154,7 @@ struct Shell
     }
 
     /// Every named item lies inside the window.
-    void check_inside(std::initializer_list<const char*> names)
+    void check_inside(std::initializer_list<const char*> names) const
     {
         const QRectF window(QPointF(0, 0), QSizeF(h.root()->width(), h.root()->height()));
         for (const char* name : names)
@@ -167,7 +169,7 @@ struct Shell
     }
 
     /// The items, from top to bottom, do not overlap one another.
-    void check_stacked(std::initializer_list<const char*> names)
+    void check_stacked(std::initializer_list<const char*> names) const
     {
         const char* previous = nullptr;
         for (const char* name : names)
@@ -253,14 +255,14 @@ TEST_CASE("The level-clear card shows the numbers the core gave, and NEXT LEVEL 
     CHECK_FALSE(s.has("playScreen"));
 
     // Level 1 right through: ten right answers (+230 at the multiplier steps), a perfect level and all 60 s left.
-    CHECK(s.text_of("levelClearBurst") == "CLEAR!");
+    CHECK(s.text_of("levelClearBurst") == "COMPLETE!");
     CHECK(property_of(s.h.find("levelClearBurst"), "subText").toString() == "LEVEL 1");
-    CHECK(s.label_of("answersRow") == "10 of 10 right");
+    CHECK(s.label_of("answersRow") == "10 of 10 correct");
     CHECK(s.value_of("answersRow") == "+230");
     CHECK(s.visible("perfectRow"));
     CHECK(s.label_of("perfectRow") == "PERFECT LEVEL!");
     CHECK(s.value_of("perfectRow") == "+100");
-    CHECK(s.label_of("timeRow") == QString::fromUtf8("60 s left × 10"));
+    CHECK(s.label_of("timeRow") == QString::fromUtf8("Time: 60 s × 10"));
     CHECK(s.value_of("timeRow") == "+600");
     CHECK(s.label_of("levelPointsRow") == "LEVEL POINTS");
     CHECK(s.value_of("levelPointsRow") == "930");
@@ -269,7 +271,7 @@ TEST_CASE("The level-clear card shows the numbers the core gave, and NEXT LEVEL 
     CHECK(property_of(s.h.find("coinsCard"), "text").toString() == "+17 COINS");
     CHECK(property_of(s.h.find("coinsCard"), "note").toString() == "WALLET 17");
     CHECK(s.c().wallet() == 17);
-    CHECK(s.text_of("nextUpText") == "Next up: level 2, take away, up to 5");
+    CHECK(s.text_of("nextUpText") == "Next: level 2, subtract numbers up to 5");
 
     // Everything is on the screen, in order, and the button is a real target.
     s.check_inside({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
@@ -283,7 +285,32 @@ TEST_CASE("The level-clear card shows the numbers the core gave, and NEXT LEVEL 
     CHECK(s.has("playScreen"));
 }
 
-TEST_CASE("A level with a wrong answer has no perfect row and says how many were right", "[ui][scores][levelclear]")
+TEST_CASE("The first level of a game that skipped levels shows the points for them", "[ui][scores][levelclear]")
+{
+    Shell s(PHONE);
+    s.start();
+    s.clear_level();
+    s.wait_out_holds();
+    CHECK_FALSE(s.visible("skippedRow"));
+    s.tap("nextLevelButton");
+    s.clear_level();
+    s.wait_out_holds();
+    s.tap("nextLevelButton");
+    s.c().pause();
+    s.c().quit();
+    s.c().skipName();
+    s.c().startGame(2);
+    s.clear_level();
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "levelClear");
+    CHECK(s.visible("skippedRow"));
+    CHECK(s.label_of("skippedRow") == "Levels skipped: 1");
+    CHECK(s.value_of("skippedRow") == "+300");
+    s.check_inside({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
+    s.check_stacked({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
+}
+
+TEST_CASE("A level with a wrong answer has no perfect row and says how many were correct", "[ui][scores][levelclear]")
 {
     Shell s(PHONE);
     s.start();
@@ -295,7 +322,7 @@ TEST_CASE("A level with a wrong answer has no perfect row and says how many were
     s.wait_out_holds();
     REQUIRE(s.screen() == "levelClear");
     CHECK_FALSE(s.visible("perfectRow"));
-    CHECK(s.label_of("answersRow") == "9 of 10 right");
+    CHECK(s.label_of("answersRow") == "9 of 10 correct");
 
     // The rows add up to the level points the card shows.
     const QVariantMap card = s.c().level_clear();
@@ -328,7 +355,7 @@ TEST_CASE("A level that came back from a saved run part way shows what the core 
     }
     s.wait_out_holds();
     REQUIRE(s.screen() == "levelClear");
-    CHECK(s.label_of("answersRow") == "10 of 10 right");
+    CHECK(s.label_of("answersRow") == "10 of 10 correct");
     CHECK(s.value_of("answersRow").isEmpty());
     CHECK(s.label_of("levelPointsRow") == "SCORE");
     CHECK(s.value_of("levelPointsRow") == QString::number(s.c().points()));
@@ -339,7 +366,7 @@ TEST_CASE("A level that came back from a saved run part way shows what the core 
 // ---- Win (CP8)
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("The win screen shows the bonus the win paid and offers KEEP GOING and FINISH", "[ui][scores][win]")
+TEST_CASE("The win screen shows the bonus the win paid and offers ENDLESS MODE and FINISH", "[ui][scores][win]")
 {
     const SizeCase size = GENERATE(SizeCase{"phone", PHONE}, SizeCase{"desktop", DESKTOP});
     CAPTURE(size.name);
@@ -348,7 +375,7 @@ TEST_CASE("The win screen shows the bonus the win paid and offers KEEP GOING and
     REQUIRE(s.c().state() == State::Won);
     REQUIRE(s.screen() == "won");
     CHECK(s.text_of("winBurst") == "YOU\nWIN!");
-    CHECK(s.text_of("winHeading") == "You cleared all 12 levels!");
+    CHECK(s.text_of("winHeading") == "You completed all 12 levels!");
     CHECK(property_of(s.h.find("bonusCard"), "text").toString() == "+1,000 COINS");
     CHECK(s.text_of("winWallet") ==
           "Wallet " + QLocale(QLocale::English).toString(static_cast<qlonglong>(s.c().wallet())));
@@ -364,7 +391,7 @@ TEST_CASE("The win screen shows the bonus the win paid and offers KEEP GOING and
     CHECK(property_of(s.h.find("winBurst"), "fitsInside").toBool());
 }
 
-TEST_CASE("KEEP GOING from the win screen starts the first endless level", "[ui][scores][win]")
+TEST_CASE("ENDLESS MODE from the win screen starts the first endless level", "[ui][scores][win]")
 {
     Shell s(PHONE);
     s.win_the_game();
@@ -401,7 +428,7 @@ TEST_CASE("When an earlier game paid the win bonus the win screen says so and sh
     REQUIRE(s.screen() == "won");
     CHECK(s.c().win_bonus() == 0);
     const QString bonus = property_of(s.h.find("bonusCard"), "text").toString();
-    CHECK(bonus == "BONUS WON BEFORE");
+    CHECK(bonus == "BONUS PAID BEFORE");
     CHECK_FALSE(bonus.contains("1,000"));
     CHECK(s.text_of("winWallet") == "Wallet " + QString::number(s.c().wallet()));
     CHECK(s.c().wallet() < 1000);
@@ -629,6 +656,7 @@ TEST_CASE("HOME on the game-over card shows the title; PLAY there starts a new g
     CHECK(s.visible("playButton"));
     CHECK_FALSE(s.has("gameOverScreen"));
     s.tap("playButton");
+    s.tap("startButton");
     CHECK(s.c().state() == State::Playing);
     CHECK(s.c().level() == 1);
     CHECK(s.screen() == "play");
@@ -977,7 +1005,7 @@ TEST_CASE("SAVE tells a screen reader why it is off until there is a name", "[ui
     Shell s(PHONE);
     s.blow_up_after(3);
     REQUIRE(s.screen() == "nameEntry");
-    CHECK(property_of(s.h.find("saveButton"), "accessibleName").toString() == "Save, type a name first");
+    CHECK(property_of(s.h.find("saveButton"), "accessibleName").toString() == "Save. Type a name first");
     s.type_keys("kit");
     CHECK(property_of(s.h.find("saveButton"), "accessibleName").toString() == "Save");
     CHECK(property_of(s.h.find("skipButton"), "accessibleName").toString().isEmpty()); // its text is its name
@@ -1039,4 +1067,348 @@ TEST_CASE("Screenshots of the result and score screens for the hand check agains
             CHECK(s.h.grab(prefix + "top10-empty.png"));
         }
     }
+}
+
+TEST_CASE("A Calm game shows no timer and no points on any of its screens", "[ui][scores][play][modes]")
+{
+    const SizeCase window = GENERATE(SizeCase{"phone", PHONE}, SizeCase{"desktop", DESKTOP});
+    CAPTURE(window.name);
+    Shell s(window.size);
+    s.c().startGame(1, GameController::Mode::Calm);
+    s.h.settle();
+    for (const char* name : {"heartBomb", "fuseBar", "pointsValue", "multiplierBadge", "alertBanner"})
+    {
+        INFO(name);
+        CHECK_FALSE(s.visible(name));
+    }
+    CHECK(s.visible("coinWallet"));
+    CHECK(s.text_of("modeBadge") == "CALM");
+    CHECK(s.text_of("questionCount") == "1 / 10");
+    s.check_inside({"pauseButton", "modeBadge", "questionCount", "coinWallet", "questionCard", "answerGrid"});
+
+    s.rig.answer_wrong();
+    s.h.settle();
+    CHECK(s.visible("wrongTag"));
+    CHECK_FALSE(s.visible("timeFlash"));
+    s.wait_out_holds();
+
+    s.c().pause();
+    s.h.settle();
+    CHECK_FALSE(s.visible("pauseHeart"));
+    CHECK_FALSE(s.visible("pausePoints"));
+    CHECK(s.text_of("pauseNote") == "The game waits until you tap RESUME");
+    s.c().resume();
+
+    for (int i = 0; i < 9; ++i)
+    {
+        s.rig.answer_right();
+    }
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "levelClear");
+    CHECK(s.label_of("answersRow") == "9 of 10 correct");
+    CHECK(s.value_of("answersRow").isEmpty());
+    CHECK_FALSE(s.visible("timeRow"));
+    CHECK_FALSE(s.visible("levelPointsRow"));
+    CHECK(s.visible("coinsCard"));
+
+    s.tap("nextLevelButton");
+    s.c().pause();
+    s.c().quit();
+    s.h.settle();
+    REQUIRE(s.screen() == "gameOver");
+    CHECK_FALSE(s.visible("scoreRow"));
+    CHECK_FALSE(s.visible("bestScoreRow"));
+    CHECK(s.value_of("levelReachedRow") == "2");
+    CHECK(s.visible("coinsEarnedRow"));
+}
+
+TEST_CASE("A Calm win promises no bonus and no bomb", "[ui][scores][win][modes]")
+{
+    SaveData data;
+    data.shared.players[0].cleared = 12;
+    Shell s(PHONE, serialise(data).value());
+    s.c().startGame(12, GameController::Mode::Calm);
+    s.clear_level();
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "won");
+    CHECK_FALSE(s.visible("bonusCard"));
+    CHECK_FALSE(s.text_of("endlessNote").contains("bomb"));
+    s.tap("keepGoingButton");
+    s.wait_out_holds();
+    CHECK(s.c().level() == 13);
+    CHECK(s.visible("endlessBadge"));
+    CHECK_FALSE(s.visible("modeBadge"));
+}
+
+TEST_CASE("A Rush game counts its sums and ends on its own best score", "[ui][scores][play][modes]")
+{
+    SaveData data;
+    data.shared.players[0].cleared = 4;
+    Shell s(PHONE, serialise(data).value());
+    s.c().startGame(4, GameController::Mode::Rush);
+    s.h.settle();
+    CHECK(s.text_of("modeBadge") == "RUSH");
+    CHECK(s.text_of("questionCount") == "SUM 1");
+    CHECK(s.visible("heartBomb"));
+    CHECK(s.visible("fuseBar"));
+    for (int i = 0; i < 12; ++i)
+    {
+        s.rig.answer_right();
+    }
+    s.wait_out_holds();
+    CHECK(s.text_of("questionCount") == "SUM 13");
+    s.c().pause();
+    s.h.settle();
+    CHECK(s.text_of("pauseQuestion") == "13");
+    s.c().resume();
+    s.rig.play_for_ms(61000);
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "gameOver");
+    CHECK(s.label_of("bestScoreRow") == "BEST RUSH");
+    CHECK(s.value_of("bestScoreRow") == s.value_of("scoreRow"));
+    CHECK(s.visible("newBestBadge"));
+    CHECK(s.text_of("playAgainNote") == "PLAY AGAIN starts at level 4");
+    s.tap("playAgainButton");
+    CHECK(s.c().mode() == GameController::Mode::Rush);
+    CHECK(s.c().level() == 4);
+}
+
+TEST_CASE("The new game page starts the world, mode and level that were selected", "[ui][scores][newgame]")
+{
+    const SizeCase window = GENERATE(SizeCase{"phone", PHONE}, SizeCase{"small phone", SMALL_PHONE},
+                                     SizeCase{"tablet", TABLET}, SizeCase{"desktop", DESKTOP});
+    CAPTURE(window.name);
+    SaveData data;
+    data.shared.players[0].cleared = 2;
+    data.shared.players[0].worlds[1].cleared = 5; // Times Tables
+    Shell s(window.size, serialise(data).value());
+    s.tap("playButton");
+    REQUIRE(s.has("newGameScreen"));
+    CHECK(s.c().state() == State::Idle);
+
+    // It opens on a normal game of Sums at level 1, with the cleared levels open.
+    const auto picked = [&s](const char* name)
+    { return property_of(s.h.find(QLatin1String(name)), "picked").toBool(); };
+    const auto open = [&s](const char* name) { return s.h.find_item(QLatin1String(name))->isEnabled(); };
+    CHECK(picked("world_sums"));
+    CHECK(picked("mode_classic"));
+    CHECK(picked("level_1"));
+    CHECK(open("level_2"));
+    CHECK_FALSE(open("level_3"));
+    s.check_inside({"world_sums", "world_sharing", "mode_rush", "level_1", "level_12", "levelNote", "startButton"});
+    s.check_stacked(
+        {"world_sums", "world_timesTables", "mode_calm", "modeNote", "level_1", "level_7", "levelNote", "startButton"});
+    for (const char* name : {"world_sums", "mode_calm", "level_12", "startButton"})
+    {
+        INFO(name);
+        CHECK(s.rect_of(name).height() >= 44);
+        CHECK(s.rect_of(name).width() >= 44);
+    }
+
+    s.tap("world_timesTables");
+    CHECK_FALSE(picked("world_sums"));
+    CHECK(open("level_5"));
+    CHECK_FALSE(open("level_6"));
+    s.tap("level_5");
+    CHECK(s.text_of("levelNote") == "Level 5: multiply by 3.");
+    s.tap("mode_rush");
+    CHECK(s.text_of("modeNote").contains("60"));
+
+    // A level that is not open in the next world falls back to level 1.
+    s.tap("world_numberBonds");
+    CHECK(picked("level_1"));
+    s.tap("world_timesTables");
+    s.tap("level_5");
+    s.tap("startButton");
+    REQUIRE(s.c().state() == State::Playing);
+    CHECK(s.c().world() == GameController::World::TimesTables);
+    CHECK(s.c().mode() == GameController::Mode::Rush);
+    CHECK(s.c().level() == 5);
+    CHECK(s.screen() == "play");
+    CHECK(s.c().question_parts().at(1) == QStringLiteral("×"));
+
+    // Home again, the page remembers the choice.
+    s.c().pause();
+    s.c().quit();
+    s.h.settle();
+    s.tap("homeButton");
+    s.tap("playButton");
+    CHECK(picked("world_timesTables"));
+    CHECK(picked("mode_rush"));
+    CHECK(picked("level_5"));
+    s.tap("backButton");
+    CHECK_FALSE(s.has("newGameScreen"));
+    CHECK(s.screen() == "title");
+}
+
+TEST_CASE("Every world shows a sum, its card, its score and its own top 10", "[ui][scores][worlds]")
+{
+    using World = GameController::World;
+    const World world = GENERATE(World::NumberBonds, World::TimesTables, World::Sharing);
+    CAPTURE(static_cast<int>(world));
+    SaveData data;
+    data.shared.players[0].name = "ADA";
+    Shell s(PHONE, serialise(data).value());
+    s.c().startGame(1, GameController::Mode::Classic, world);
+    s.h.settle();
+    CHECK(string_list(property_of(s.h.find("questionCard"), "parts")) == s.c().question_parts());
+    CHECK_FALSE(property_of(s.h.find("questionCard"), "spoken").toString().contains(QStringLiteral("÷")));
+    s.clear_level();
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "levelClear");
+    CHECK(s.text_of("nextUpText").startsWith("Next: level 2, "));
+    s.tap("nextLevelButton");
+    s.rig.play_for_ms(61000);
+    s.wait_out_holds();
+
+    // The entry is in the list of its own world, and the other lists are empty.
+    REQUIRE(s.screen() == "top10");
+    CHECK(s.c().top10_world() == world);
+    CHECK(s.c().highlight_rank() == 1);
+    CHECK(s.visible("scoreRow1"));
+    s.check_inside({"backButton", "top10Title", "top10WorldButton"});
+    while (s.text_of("top10WorldButton") != "SUMS")
+    {
+        s.tap("top10WorldButton");
+    }
+    CHECK(s.visible("emptyCard"));
+    CHECK(s.c().highlight_rank() == 0);
+    s.tap("backButton");
+    REQUIRE(s.screen() == "gameOver");
+    CHECK(s.value_of("bestScoreRow") == s.value_of("scoreRow"));
+    CHECK(s.c().best_score() == s.c().final_score());
+    s.tap("playAgainButton");
+    CHECK(s.c().world() == world);
+}
+
+TEST_CASE("LOOK AGAIN shows the missed sums as pictures, from both cards", "[ui][scores][lookagain]")
+{
+    const SizeCase window =
+        GENERATE(SizeCase{"phone", PHONE}, SizeCase{"small phone", SMALL_PHONE}, SizeCase{"desktop", DESKTOP});
+    CAPTURE(window.name);
+    using World = GameController::World;
+    const World world = GENERATE(World::Sums, World::TimesTables);
+    SaveData data;
+    data.shared.players[0].cleared = 12;
+    data.shared.players[0].worlds[1].cleared = 12;
+    Shell s(window.size, serialise(data).value());
+    s.c().startGame(10, GameController::Mode::Classic, world);
+    for (int i = 0; i < 10; ++i)
+    {
+        if (i < 3)
+        {
+            s.rig.answer_wrong();
+        }
+        else
+        {
+            s.rig.answer_right();
+        }
+    }
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "levelClear");
+    s.check_inside({"levelClearBurst", "pointsCard", "coinsCard", "lookAgainButton", "nextLevelButton", "nextUpText"});
+    s.check_stacked({"levelClearBurst", "pointsCard", "coinsCard", "lookAgainButton", "nextLevelButton", "nextUpText"});
+    CHECK(s.rect_of("lookAgainButton").height() >= 38);
+    s.tap("lookAgainButton");
+    REQUIRE(s.has("lookAgainScreen"));
+    s.check_inside({"missedSum0", "missedSum1", "missedSum2"});
+    s.check_stacked({"backButton", "missedSum0", "missedSum1", "missedSum2"});
+    CHECK_FALSE(s.text_of("missedSumText0").contains("?"));
+    s.tap("backButton");
+    CHECK_FALSE(s.has("lookAgainScreen"));
+
+    // The next level starts with nothing missed.
+    s.tap("nextLevelButton");
+    s.c().pause();
+    s.c().quit();
+    s.c().skipName();
+    s.h.settle();
+    REQUIRE(s.screen() == "gameOver");
+    CHECK_FALSE(s.visible("lookAgainButton"));
+    s.tap("playAgainButton");
+    s.rig.answer_wrong();
+    s.rig.play_for_ms(61000);
+    s.c().skipName();
+    s.wait_out_holds();
+    REQUIRE(s.screen() == "gameOver");
+    s.check_inside({"boomBurst", "resultCard", "walletCard", "lookAgainButton", "playAgainButton", "homeButton"});
+    s.tap("lookAgainButton");
+    CHECK(s.visible("missedSum0"));
+    CHECK_FALSE(s.has("missedSum1"));
+}
+
+TEST_CASE("The picture of a sum follows its operation", "[ui][scores][lookagain]")
+{
+    struct Case
+    {
+        const char* parts;
+        bool dots;
+        int rows;
+        int columns;
+        int whole;
+    };
+    const Case c = GENERATE(Case{"[\"3\",\"×\",\"4\",\"=\",\"12\"]", true, 3, 4, 0},
+                            Case{"[\"12\",\"÷\",\"3\",\"=\",\"4\"]", true, 3, 4, 0},
+                            Case{"[\"7\",\"+\",\"8\",\"=\",\"15\"]", false, 0, 0, 15},
+                            Case{"[\"9\",\"-\",\"9\",\"=\",\"0\"]", false, 0, 0, 9},
+                            Case{"[\"50\",\"+\",\"20\",\"+\",\"5\",\"-\",\"60\",\"=\",\"15\"]", false, 0, 0, 75});
+    CAPTURE(c.parts);
+    const auto h = QmlHarness::from_source(QStringLiteral(R"(
+import QtQuick
+import HeartBoomMaths
+Item {
+    SumPicture {
+        objectName: "picture"
+        width: 300
+        height: 112
+        parts: %1
+    }
+}
+)")
+                                               .arg(QString::fromUtf8(c.parts))
+                                               .toUtf8(),
+                                           QSize{320, 120});
+    const QObject* picture = h.find("picture");
+    REQUIRE(picture != nullptr);
+    CHECK(property_of(picture, "dots").toBool() == c.dots);
+    CHECK(property_of(picture, "rows").toInt() == c.rows);
+    CHECK(property_of(picture, "columns").toInt() == c.columns);
+    if (!c.dots)
+    {
+        CHECK(property_of(picture, "whole").toInt() == c.whole);
+    }
+    const QQuickItem* shown = h.find_item(c.dots ? "dotGrid" : "bars");
+    CHECK(shown->isVisible());
+    CHECK(shown->width() <= 300);
+    CHECK(shown->height() <= 112);
+}
+
+TEST_CASE("CONTINUE opens the level-clear card that the app was closed on", "[ui][scores][journey]")
+{
+    const SizeCase window = GENERATE(SizeCase{"phone", PHONE}, SizeCase{"small phone", SMALL_PHONE});
+    CAPTURE(window.name);
+    std::string left;
+    {
+        Shell first(window.size);
+        first.c().startGame();
+        for (int i = 0; i < 10; ++i)
+        {
+            first.rig.answer_right();
+        }
+        first.c().on_application_state(false);
+        left = first.rig.store.text().value_or("");
+    }
+    Shell s(window.size, left);
+    CHECK(s.text_of("titleCaption") == QStringLiteral("Saved game: Sums, level 1 complete"));
+    s.tap("continueButton");
+    REQUIRE(s.screen() == "levelClear");
+    s.check_inside({"levelClearBurst", "pointsCard", "coinsCard", "nextLevelButton", "nextUpText"});
+    CHECK(s.visible("answersRow"));
+    CHECK(s.visible("levelPointsRow"));
+    CHECK_FALSE(s.visible("timeRow"));
+    CHECK_FALSE(s.visible("perfectRow"));
+    CHECK_FALSE(s.visible("lookAgainButton"));
+    s.tap("nextLevelButton");
+    CHECK(s.screen() == "play");
+    CHECK(s.c().level() == 2);
 }

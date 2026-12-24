@@ -48,7 +48,6 @@ Item {
     property string big: Theme.formatNumber(3860)
     property string minus: Theme.operatorGlyph("-")
     property int bits: Theme.bitCount(10)
-    property string two: Theme.countWord(2)
 }
 )",
                                            SMALL);
@@ -69,7 +68,6 @@ Item {
     CHECK(property_of(host, "big").toString() == "3,860");
     CHECK(property_of(host, "minus").toString() == QString::fromUtf8("−"));
     CHECK(property_of(host, "bits").toInt() == 2);
-    CHECK(property_of(host, "two").toString() == "TWO");
 }
 
 TEST_CASE("The crossed seven is on, and turning it off gives back the original fonts", "[ui][theme]")
@@ -358,7 +356,7 @@ Item {
         CHECK(face->scale() > 1.0);
         QAccessibleInterface* a11y = QAccessible::queryAccessibleInterface(tile);
         REQUIRE(a11y != nullptr);
-        CHECK(a11y->text(QAccessible::Name).contains("right answer"));
+        CHECK(a11y->text(QAccessible::Name).contains("correct"));
     }
     SECTION("gone: the tile fades and a dashed ghost is left")
     {
@@ -405,13 +403,13 @@ Item {
     CHECK(property_of(short_card, "spoken").toString() == "8 plus what equals 13");
     CHECK(property_of(long_card, "spoken").toString() == "250 plus 480 minus 130 equals what");
     // The second line, "= ?", is centred under the terms, and so is the first: both lines share the card's middle.
-    std::vector<QQuickItem*> lines;
-    std::vector<QQuickItem*> pending{h.find_item("long")};
+    std::vector<const QQuickItem*> lines;
+    std::vector<const QQuickItem*> pending{h.find_item("long")};
     while (!pending.empty())
     {
-        QQuickItem* item = pending.back();
+        const QQuickItem* item = pending.back();
         pending.pop_back();
-        for (QQuickItem* kid : item->childItems())
+        for (const QQuickItem* kid : item->childItems())
         {
             pending.push_back(kid);
         }

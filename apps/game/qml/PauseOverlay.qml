@@ -57,6 +57,7 @@ Item {
 
             HeartBomb {
                 objectName: "pauseHeart"
+                visible: root.game.timed
                 Layout.alignment: Qt.AlignVCenter
                 size: 120 * root.unit
                 secondsLeft: root.game.secondsLeft
@@ -101,7 +102,7 @@ Item {
                         Layout.fillWidth: true
 
                         Text {
-                            text: qsTr("QUESTION")
+                            text: qsTr("SUM")
                             color: Theme.ink
                             font.family: Theme.bodyFont
                             font.pixelSize: 20
@@ -111,13 +112,14 @@ Item {
                         }
                         Text {
                             objectName: "pauseQuestion"
-                            text: qsTr("%1 / %2").arg(root.game.questionNumber).arg(root.game.questionsPerLevel)
+                            text: root.game.questionsPerLevel > 0 ? qsTr("%1 / %2").arg(root.game.questionNumber).arg(root.game.questionsPerLevel) : String(root.game.questionNumber)
                             color: Theme.ink
                             font.family: Theme.bodyFont
                             font.pixelSize: 20
                         }
                     }
                     RowLayout {
+                        visible: root.game.timed
                         Layout.fillWidth: true
 
                         Text {
@@ -145,7 +147,8 @@ Item {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: qsTr("The bomb waits until you tap RESUME")
+            objectName: "pauseNote"
+            text: root.game.timed ? qsTr("The timer stops until you tap RESUME") : qsTr("The game waits until you tap RESUME")
             color: Theme.ink
             font.family: Theme.bodyFont
             font.pixelSize: 20
@@ -211,7 +214,7 @@ Item {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: qsTr("QUIT ends this game. Your coins stay safe.")
+            text: qsTr("QUIT stops this game. You keep your coins.")
             color: Theme.ink
             font.family: Theme.bodyFont
             font.pixelSize: 16

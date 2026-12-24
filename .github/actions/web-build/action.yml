@@ -18,7 +18,7 @@ inputs:
 runs:
   using: composite
   steps:
-    # Qt 6.12.0's WebAssembly kit is built with one Emscripten release and refuses to configure with any other (it records
+    # Qt 6.12.1's WebAssembly kit is built with one Emscripten release and refuses to configure with any other (it records
     # QT_EMCC_VERSION in qconfig.h). The `emscripten` pin of .github/toolchain-versions.json is that release, and
     # `emsdk_commit` is the commit of the emsdk manager repository at its tag. Move both when Qt moves; the "Check the
     # kits" step names the release that Qt wants.
@@ -35,23 +35,23 @@ runs:
         PY
 
     - name: Set up CMake
-      uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
     # The desktop kit of the same Qt version: Qt runs its own tools (moc, rcc, qmlcachegen, qsb) from it while it builds
     # for the browser (QT_HOST_PATH).
     - name: Set up Qt (desktop kit, the host tools)
-      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
 
     # The WebAssembly kit is published for all hosts, under its own aqtinstall target.
     - name: Set up Qt (WebAssembly kit, single-threaded)
-      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       with:
         host: all_os
         target: wasm
         arch: wasm_singlethread
 
     - name: Install Emscripten (the release Qt's kit was built with)
-      uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+      uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
       with:
         emsdk-version: ${{ steps.pins.outputs.emscripten }}
         emsdk-repo-commit: ${{ steps.pins.outputs.emsdk_commit }}

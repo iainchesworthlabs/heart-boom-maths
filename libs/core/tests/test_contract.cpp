@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstdint>
+#include <tuple>
 
 using namespace heart_boom_maths;
 
@@ -29,7 +30,7 @@ TEST_CASE("Rng repeats exactly for one seed and stays inside its bounds", "[unit
 TEST_CASE("Rng state can be saved and restored", "[unit][rng]")
 {
     Rng a(7);
-    (void)a.next_u64();
+    std::ignore = a.next_u64();
     Rng b(0);
     b.set_state(a.state());
     REQUIRE(a.next_u64() == b.next_u64());

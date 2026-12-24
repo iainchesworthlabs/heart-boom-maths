@@ -204,7 +204,7 @@ TEST_CASE("A damaged save that cannot be copied stays where it is", "[unit][web_
     storage.full = true;
     CHECK_FALSE(store.set_damaged_aside());
     CHECK(store.load() == DAMAGED_TEXT);
-    CHECK(storage.values.count(std::string(WebSaveStore::DAMAGED_KEY)) == 0);
+    CHECK_FALSE(storage.values.contains(std::string(WebSaveStore::DAMAGED_KEY)));
 
     // The copy is made but the original cannot be removed: the text is safe, and the answer says it was not moved.
     storage.full = false;
@@ -249,7 +249,7 @@ TEST_CASE("The wallet and the paused run survive a reload through the browser st
         CHECK(rig.controller.state() == GameController::State::Paused);
         CHECK(rig.audio.suspends == 1);
     }
-    WebRig again(storage);
+    const WebRig again(storage);
     CHECK_FALSE(again.controller.sound_enabled());
     CHECK(again.controller.wallet() == 3);
     CHECK(again.controller.has_saved_run());
@@ -264,7 +264,7 @@ TEST_CASE("A damaged save in the browser store is kept and the game starts on de
     CHECK(rig.controller.wallet() == 0);
     CHECK_FALSE(rig.controller.save_blocked());
     CHECK(storage.values.at(std::string(WebSaveStore::DAMAGED_KEY)) == DAMAGED_TEXT);
-    CHECK(storage.values.count(std::string(WebSaveStore::SAVE_KEY)) == 0);
+    CHECK_FALSE(storage.values.contains(std::string(WebSaveStore::SAVE_KEY)));
 
     // The first save after that is a good one and leaves the copy alone.
     rig.controller.setMusicEnabled(false);
@@ -310,12 +310,12 @@ TEST_CASE("A save from a newer build in the browser store is never overwritten",
     rig.controller.quit();
 
     CHECK(storage.values.at(std::string(WebSaveStore::SAVE_KEY)) == newer);
-    CHECK(storage.values.count(std::string(WebSaveStore::DAMAGED_KEY)) == 0);
+    CHECK_FALSE(storage.values.contains(std::string(WebSaveStore::DAMAGED_KEY)));
 }
 
 TEST_CASE("The factory picks the store the platform names", "[unit][web_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
 
     const auto file = make_save_store(platform::SaveStorage::LOCAL_FILE, directory.path());
@@ -361,7 +361,7 @@ TEST_CASE("The memory backend keeps, replaces and forgets text", "[unit][web_sto
 
 TEST_CASE("QSettings keeps the save text exactly, across a reload", "[integration][web_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     const QString path = QDir(directory.path()).filePath(QStringLiteral("settings.ini"));
     // The characters that QSettings treats as syntax in some formats, and Unicode.
@@ -386,7 +386,7 @@ TEST_CASE("QSettings keeps the save text exactly, across a reload", "[integratio
 
 TEST_CASE("QSettings that cannot be written refuse the write", "[integration][web_store]")
 {
-    QTemporaryDir directory;
+    const QTemporaryDir directory;
     REQUIRE(directory.isValid());
     // A file where the settings folder should be: nothing can be created under it.
     const QString blocker = QDir(directory.path()).filePath(QStringLiteral("blocker"));
