@@ -256,7 +256,6 @@ The plan and canvas have two small drawing gaps. The navigation diagram has no G
 | Screen-time signals: not yet confirmed that each limit moves the app out of the Active state | Device tests on child accounts. Add platform hooks if a case is missed | M5 |
 | Audio: Qt Multimedia on the web is unconfirmed, and no sound assets exist yet | Web spike. Assets are original or licensed and are listed in the notices | M2, M4 |
 | Parental gate form: Apple or Google can judge it too easy. Checked against Apple's rules on 10 Dec 2026: the form matches Apple's own example, but a child who reads number words can pass | A harder task if App Review objects. Google's rules are still to check | M7 |
-| No contact address inside the app, which guideline 1.5 asks for | A line on the About screen, if the owner approves | M7 |
 | Store name: availability of "Heart Boom Maths" is unchecked, and an earlier name was taken | Search both stores and the trademark registers before reserving the name | Before M5 |
 | Parental controls on Windows and Linux are not researched | Research and record. The pause path already covers the general case | M5 |
 | Australian Children's Online Privacy Code: registration due by 10 Dec 2026 | Re-read the Code once registered and update the PRD | M7 |

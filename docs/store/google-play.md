@@ -128,5 +128,5 @@ Screens as in the [App Store draft](app-store.md), from the real app, with a mad
 |---|---|---|
 | App icon | 512 by 512 | Owner or designer supplies |
 | Feature graphic | 1024 by 500 | Owner or designer supplies |
-| Phone screenshots | Two to eight, portrait | Same six screens as the App Store shot list (verify the size rules) |
+| Phone screenshots | Two to eight, portrait | Same screens as the App Store shot list (verify the size rules) |
 | Tablet screenshots | Optional but advised | Regular layout, boards CP9 and CP10 |

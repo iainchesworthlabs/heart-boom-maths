@@ -8,7 +8,7 @@
     python3 tools/store/make_screenshots.py --captions-only  only draw the captioned set again, from the plain one
 
     plain/<device>/        what the app shows, and nothing else
-    captioned/<device>/    the six pictures of the listing, each under its caption, on the game's yellow page
+    captioned/<device>/    the pictures of the listing, each under its caption, on the game's yellow page
 
 The captions are the "Screenshot captions" of docs/store/app-store.md, read from that file: change them there.
 
@@ -54,7 +54,8 @@ DEVICES = {
 
 LISTING = ROOT / "docs" / "store" / "app-store.md"
 # The pictures of the captioned set, in the order of the captions in the listing. Each must show what its caption says.
-SCREENS = ("01-play", "02-streak", "03-alert", "04-level-clear", "05-top10", "06-players")
+SCREENS = ("01-play", "07-new-game", "08-times-tables", "02-streak", "03-alert", "09-look-again", "05-top10",
+           "06-players")
 
 PRESETS = {"Windows": "windows-msvc-release", "Linux": "linux-release", "Darwin": "macos-release"}
 
