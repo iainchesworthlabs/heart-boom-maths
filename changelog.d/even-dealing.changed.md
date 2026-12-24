@@ -1,1 +1,0 @@
-**All questions have an equal chance, and the correct tile is not always in the middle.** Before, a sum such as 1 + 1 occurred much more often than the others. The correct answer is now the smallest, a middle or the largest tile with equal chance. A saved run still restores, and every golden replay is new.

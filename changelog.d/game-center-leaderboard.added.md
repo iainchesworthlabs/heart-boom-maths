@@ -1,1 +1,0 @@
-**A Game Center leaderboard, Best score, on iPhone and iPad.** Game Center is off by default, behind the parental gate. When it is on, a finished game sends its score to the leaderboard `com.iainchesworthlabs.heartboommaths.leaderboard.highscore`. A manual workflow creates the leaderboard in App Store Connect from a file in the repository.

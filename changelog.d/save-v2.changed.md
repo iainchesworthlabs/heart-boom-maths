@@ -1,1 +1,0 @@
-**The save file is now version 2.** It holds a list of players. One part of the data stays on the device, and a family's devices can later share the other part. The game reads an older save and keeps its coins, scores and paused run. The game plays as before.

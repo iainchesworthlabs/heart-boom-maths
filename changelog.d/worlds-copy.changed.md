@@ -1,1 +1,0 @@
-**The store text, the website and the support page describe the worlds and the modes.** They include Look Again and the start level. The privacy policy lists the completed levels and the scores of each world. The App Store set has eight pictures, with the page NEW GAME, a sum of Times Tables and LOOK AGAIN.

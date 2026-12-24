@@ -1,1 +1,0 @@
-**The title shows the current player on one card.** The card replaces the BEST pill, the coin pill and the player chip. It has the player's name and a down chevron, and below them their best score and their coins. The whole card opens PLAYERS. The heart bomb and the items below it did not move.

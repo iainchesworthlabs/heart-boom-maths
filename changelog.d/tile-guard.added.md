@@ -1,1 +1,0 @@
-**A second tap immediately after a level starts does not answer a question.** The game ignores answer taps for 0.3 seconds after PLAY AGAIN, NEXT LEVEL, ENDLESS MODE or RESUME. Those buttons are at the position of the tiles of the next screen. The time is a named constant, so it is easy to change after a test on a device.

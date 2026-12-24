@@ -1,1 +1,0 @@
-**Heart Boom Maths goes in the App Store Kids Category, ages 6 to 8.** The store listing now says that the game is for children and describes the optional Game Center leaderboard. The privacy and support pages say who can see a score and where it is.
