@@ -74,6 +74,8 @@ class DeveloperModel : public QObject
     Q_PROPERTY(bool waitNextLaunch READ wait_next_launch NOTIFY changed FINAL)
     Q_PROPERTY(int launchWaitSeconds READ launch_wait_seconds CONSTANT FINAL)
 
+    // NOLINTBEGIN(readability-identifier-naming): QML sees these names, so enumerators are PascalCase and invokables
+    // are camelCase (CLAUDE.md, Conventions).
 public:
     enum class ProfilingStatus
     {
@@ -103,6 +105,7 @@ public:
     /// Looks at the profiler again. The page asks each second, because Tracy does not say when a viewer connects and
     /// the device can join another network.
     Q_INVOKABLE void refresh();
+    // NOLINTEND(readability-identifier-naming)
 
     /// iOS takes the port from a program that it suspends, so the profiler opens it again when the game comes back.
     void on_application_state(Qt::ApplicationState state);

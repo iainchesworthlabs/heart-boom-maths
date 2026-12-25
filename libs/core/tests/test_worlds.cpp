@@ -379,7 +379,7 @@ TEST_CASE("The worlds of two devices are merged world by world", "[unit][worlds]
 TEST_CASE("A damaged world in a save is refused", "[unit][worlds][save]")
 {
     SaveData data;
-    data.shared.players[0].worlds[0].cleared = tuning().campaign_levels + 1;
+    data.shared.players[0].worlds[0].cleared = static_cast<std::int64_t>(tuning().campaign_levels) + 1;
     CHECK(validate(data).error() == SaveError::COUNTER_OUT_OF_RANGE);
     data.shared.players[0].worlds[0] = {10, 1, 0};
     std::string text = serialise(data).value();

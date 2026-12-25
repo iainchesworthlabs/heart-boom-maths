@@ -533,10 +533,10 @@ void append_worlds(std::string& out, const Player& player)
         {
             continue;
         }
-        out.append(first ? ",\"worlds\":{\"" : ",\"");
+        out.append(first ? R"(,"worlds":{")" : ",\"");
         first = false;
         out.append(world_name(world));
-        out.append("\":{\"best\":");
+        out.append(R"(":{"best":)");
         json::append_integer(out, reached.best);
         out.append(",\"cleared\":");
         json::append_integer(out, reached.cleared);
@@ -612,7 +612,7 @@ void append_shared(std::string& out, const SharedData& data)
         {
             continue;
         }
-        out.append(first ? ",\"world_top10\":{\"" : ",\"");
+        out.append(first ? R"(,"world_top10":{")" : ",\"");
         first = false;
         out.append(world_name(world));
         out.append("\":");
