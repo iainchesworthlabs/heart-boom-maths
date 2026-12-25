@@ -6,7 +6,7 @@ Each block that follows a `store-field` comment is text to paste into App Store 
 
 ## Before you submit
 
-1. **Attach the final build** to version 1.0, and add the **Best score** leaderboard to the same submission.
+1. **Attach the final build**, which is the build of the version tag, to the new version. The **Best score** leaderboard went with version 1.0.
 2. **Test on a device.** Make sure that the iCloud sync switch shows in the build that you submit. If it does not, remove the iCloud sync parts from three places. These are the description (use the replacement below), the review notes and [the landing page](../site/landing.md).
 3. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
 
@@ -124,20 +124,12 @@ math,mental,arithmetic,addition,subtraction,multiplication,number,bonds,school,p
 
 The words of the name and subtitle are not repeated, because Apple searches those already (verify).
 
-## What's New (version 1.0)
-
-It is possible that App Store Connect does not show this field for a first version (verify).
+## What's New (version 1.0.1)
 
 <!-- store-field: whats-new -->
 ```text
-This is the first version of Heart Boom Maths.
-
-- 4 worlds: Sums, Number Bonds, Times Tables and Sharing.
-- 3 modes: Bomb, Calm and Rush.
-- 12 levels in each world, then endless mode.
-- Coins, hints and a top 10 list for each world.
-- Pictures that help with missed sums.
-- As many as 4 players on one device.
+- The ABOUT page opens faster.
+- We added a tool that measures the speed of the game. It is for developers. It is off, and it is behind the parental gate.
 ```
 
 ## Review notes
