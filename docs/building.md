@@ -7,7 +7,7 @@ CMake 4.0 or later, Ninja, and a C++23 compiler with `std::expected` and the C++
 - GCC 16.
 - Clang 23, with GCC 16's libstdc++.
 - MSVC 14.51. A newer toolset passes.
-- The newest Apple Clang on the macOS runners: Xcode 26.6 on `macos-26`. A leg that cannot fail the run tries Xcode 27.
+- The newest Apple Clang on the macOS runners: Xcode 26.6 on `macos-26`. A nightly job that cannot fail the run tries Xcode 27.
 
 It is possible that older compilers work, but we do not test them.
 
