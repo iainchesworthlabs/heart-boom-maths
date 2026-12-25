@@ -179,7 +179,8 @@ void DeveloperModel::on_application_state(Qt::ApplicationState state)
     {
         m_Suspended = true;
     }
-    else if (state == Qt::ApplicationActive && std::exchange(m_Suspended, false) && started())
+    else if (Qt::ApplicationStates(state).testFlag(Qt::ApplicationActive) && std::exchange(m_Suspended, false) &&
+             started())
     {
         m_Profiler.listen_again();
     }
