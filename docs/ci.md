@@ -45,6 +45,7 @@ next starts. `docs/testing.md`, "Nightly checks", says what each job catches, ho
 | GCC analyzer | `libs/core` built with `-fanalyzer`, counted against the baseline | Linux | 5 to 10 min |
 | MSVC analyze | Whole project built with `/analyze` and the C++ Core Guidelines checker (preset `windows-msvc-analyze`), counted against the baseline. No tests | Windows | 30 to 45 min |
 | Dependencies | vcpkg port licences against GPL-3.0-or-later (fails), `pip-audit` of `requirements/docs.txt` (fails), freshness of the vcpkg baseline, ports, Qt, CMake and the NDK (informs) | Linux | 3 to 5 min |
+| Xcode 27 | The macOS release build and its tests with Xcode 27 (`macos-release`). It cannot fail the run, and Nightly status does not wait for it | macOS, always hosted | 5 min, after a wait for the runner |
 | Nightly status | One table of every job and leg, with its time and a link. It updates the permanent `nightly` issue (`nightly-report` of `icl-common-infra`). The run is red when any job is red | Hosted Linux | 1 min |
 
 The durations are estimates from local runs and have not yet been measured on the runners. The

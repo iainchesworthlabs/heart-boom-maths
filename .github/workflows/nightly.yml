@@ -13,6 +13,7 @@ name: Nightly
 #   msvc-analyze    MSVC /analyze (PREfast and the C++ Core Guidelines checker), build only
 #   dependencies    the vcpkg ports' licences against GPL-3.0-or-later, a vulnerability scan of the Python tooling, and a
 #                   freshness report that never fails
+#   xcode-27        the macOS release build and its tests with Xcode 27, the next toolchain. It cannot fail the run
 #   status          one table, and the standing "nightly" issue (nightly-report) when a job is red
 #
 # CodeQL is its own workflow (codeql.yml). A static analyser counts its findings against
@@ -28,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "Comma-separated groups to run: sanitizers, clang-tidy, cppcheck, gcc-analyzer, msvc-analyze, dependencies, or all."
+        description: "Comma-separated groups to run: sanitizers, clang-tidy, cppcheck, gcc-analyzer, msvc-analyze, dependencies, xcode-27, or all."
         type: string
         default: all
       runner_mode:
@@ -557,6 +558,20 @@ jobs:
         if: always()
         continue-on-error: true
         uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+
+  # The status job does not wait for this one: the runner can take hours to start, and the result fails nothing.
+  xcode-27:
+    name: Xcode 27
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (contains(needs.plan.outputs.groups, ',all,') || contains(needs.plan.outputs.groups, ',xcode-27,')) }}
+    permissions:
+      contents: read
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+    with:
+      legs: >-
+        [
+          {"name": "macos-xcode27-release", "runner": ["xcode-27"], "preset": "macos-release", "qt": true, "qt_modules": "qtmultimedia", "experimental": true}
+        ]
 
   status:
     name: Nightly status

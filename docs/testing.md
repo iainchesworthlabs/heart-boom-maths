@@ -63,7 +63,7 @@ A line that cannot be reached by a test, such as a failing system call, is exclu
 
 ## Nightly checks
 
-`.github/workflows/nightly.yml` runs the jobs that are too slow or too noisy for every pull request. It runs once a night against `develop`, at 02:37 UTC. By hand, use `gh workflow run nightly.yml --ref <branch>`. Add `-f jobs=cppcheck,clang-tidy` to run only those groups. The groups are `sanitizers`, `clang-tidy`, `cppcheck`, `gcc-analyzer`, `msvc-analyze` and `dependencies`.
+`.github/workflows/nightly.yml` runs the jobs that are too slow or too noisy for every pull request. It runs once a night against `develop`, at 02:37 UTC. By hand, use `gh workflow run nightly.yml --ref <branch>`. Add `-f jobs=cppcheck,clang-tidy` to run only those groups. The groups are `sanitizers`, `clang-tidy`, `cppcheck`, `gcc-analyzer`, `msvc-analyze`, `dependencies` and `xcode-27`.
 
 It is not a required check and cannot block a merge. The per-pull-request sanitizer and coverage jobs stay as they are. `docs/ci.md`, "Nightly", lists the
 jobs with their runners. CodeQL is `codeql.yml`.
