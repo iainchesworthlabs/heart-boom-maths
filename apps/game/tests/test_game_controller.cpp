@@ -525,7 +525,7 @@ TEST_CASE("The missed sums of a level are kept with their answers, the newest th
         rig.answer_wrong();
     }
     REQUIRE(c.missed_sums().size() == LOOK_AGAIN_SUMS);
-    for (int i = 0; i < 3; ++i)
+    for (qsizetype i = 0; i < 3; ++i)
     {
         CHECK(c.missed_sums().at(i).toStringList().join(QStringLiteral(" ")) == asked.at(i + 2));
     }
@@ -1470,109 +1470,109 @@ TEST_CASE("A saved run that is a finished game is refused and spent", "[integrat
     }
 }
 
-TEST_CASE("A game closed on a card continues on the same card", "[integration][controller][journey]")
+TEST_CASE("A game closed on the level-clear card continues on the same card", "[integration][controller][journey]")
 {
-    SECTION("the level-clear card")
+    MemorySaveStore memory;
+    qint64 points = 0;
+    qint64 wallet = 0;
     {
-        MemorySaveStore memory;
-        qint64 points = 0;
-        qint64 wallet = 0;
+        Rig first(memory);
+        first.controller.startGame();
+        first.answer_wrong();
+        for (int i = 0; i < 9; ++i)
         {
-            Rig first(memory);
-            first.controller.startGame();
-            first.answer_wrong();
-            for (int i = 0; i < 9; ++i)
-            {
-                first.answer_right();
-            }
-            REQUIRE(first.controller.state() == State::LevelClear);
-            CHECK_FALSE(saved(memory).device.run.has_value()); // written only when the app leaves the foreground
-            first.controller.on_application_state(false);
-            points = first.controller.points();
-            wallet = first.controller.wallet();
+            first.answer_right();
         }
-        Rig second(memory);
-        GameController& c = second.controller;
-        CHECK(c.saved_run().value(QStringLiteral("level")).toInt() == 1);
-        CHECK(c.saved_run().value(QStringLiteral("levelComplete")).toBool());
-        REQUIRE(c.continueGame());
-        CHECK(c.state() == State::LevelClear);
-        CHECK_FALSE(saved(memory).device.run.has_value());
-        CHECK(c.points() == points);
-        CHECK(c.wallet() == wallet);
-        const QVariantMap card = c.level_clear();
-        CHECK(card.value(QStringLiteral("level")).toInt() == 1);
-        CHECK(card.value(QStringLiteral("correctAnswers")).toInt() == 9);
-        CHECK(card.value(QStringLiteral("totalPoints")).toLongLong() == points);
-        CHECK(card.value(QStringLiteral("wallet")).toLongLong() == wallet);
-        CHECK_FALSE(card.value(QStringLiteral("complete")).toBool());
-        CHECK_FALSE(card.value(QStringLiteral("nextUp")).toString().isEmpty());
+        REQUIRE(first.controller.state() == State::LevelClear);
+        CHECK_FALSE(saved(memory).device.run.has_value()); // written only when the app leaves the foreground
+        first.controller.on_application_state(false);
+        points = first.controller.points();
+        wallet = first.controller.wallet();
+    }
+    Rig second(memory);
+    GameController& c = second.controller;
+    CHECK(c.saved_run().value(QStringLiteral("level")).toInt() == 1);
+    CHECK(c.saved_run().value(QStringLiteral("levelComplete")).toBool());
+    REQUIRE(c.continueGame());
+    CHECK(c.state() == State::LevelClear);
+    CHECK_FALSE(saved(memory).device.run.has_value());
+    CHECK(c.points() == points);
+    CHECK(c.wallet() == wallet);
+    const QVariantMap card = c.level_clear();
+    CHECK(card.value(QStringLiteral("level")).toInt() == 1);
+    CHECK(card.value(QStringLiteral("correctAnswers")).toInt() == 9);
+    CHECK(card.value(QStringLiteral("totalPoints")).toLongLong() == points);
+    CHECK(card.value(QStringLiteral("wallet")).toLongLong() == wallet);
+    CHECK_FALSE(card.value(QStringLiteral("complete")).toBool());
+    CHECK_FALSE(card.value(QStringLiteral("nextUp")).toString().isEmpty());
 
-        // The next level plays on from there, and its own card knows every number again.
-        c.nextLevel();
-        REQUIRE(c.state() == State::Playing);
-        CHECK(c.level() == 2);
+    // The next level plays on from there, and its own card knows every number again.
+    c.nextLevel();
+    REQUIRE(c.state() == State::Playing);
+    CHECK(c.level() == 2);
+    for (int i = 0; i < 10; ++i)
+    {
+        second.answer_right();
+    }
+    REQUIRE(c.state() == State::LevelClear);
+    CHECK(c.level_clear().value(QStringLiteral("complete")).toBool());
+    CHECK(c.points() > points);
+}
+
+TEST_CASE("A game closed on the win screen continues there, and its bonus is not paid again",
+          "[integration][controller][journey]")
+{
+    SaveData data;
+    data.shared.players[0].cleared = 12;
+    MemorySaveStore memory(*serialise(data));
+    qint64 wallet = 0;
+    {
+        Rig first(memory);
+        first.controller.startGame(12);
         for (int i = 0; i < 10; ++i)
         {
-            second.answer_right();
+            first.answer_right();
         }
-        REQUIRE(c.state() == State::LevelClear);
-        CHECK(c.level_clear().value(QStringLiteral("complete")).toBool());
-        CHECK(c.points() > points);
+        REQUIRE(first.controller.state() == State::Won);
+        wallet = first.controller.wallet();
+        first.controller.on_application_state(false);
     }
-    SECTION("the win screen, and its bonus is not paid again")
+    const bool keeps_going = GENERATE(true, false);
+    Rig second(memory);
+    GameController& c = second.controller;
+    REQUIRE(c.continueGame());
+    CHECK(c.state() == State::Won);
+    CHECK(c.wallet() == wallet);
+    CHECK(c.win_bonus() == 0);
+    if (keeps_going)
     {
-        SaveData data;
-        data.shared.players[0].cleared = 12;
-        MemorySaveStore memory(*serialise(data));
-        qint64 wallet = 0;
-        {
-            Rig first(memory);
-            first.controller.startGame(12);
-            for (int i = 0; i < 10; ++i)
-            {
-                first.answer_right();
-            }
-            REQUIRE(first.controller.state() == State::Won);
-            wallet = first.controller.wallet();
-            first.controller.on_application_state(false);
-        }
-        const bool keeps_going = GENERATE(true, false);
-        Rig second(memory);
-        GameController& c = second.controller;
-        REQUIRE(c.continueGame());
-        CHECK(c.state() == State::Won);
-        CHECK(c.wallet() == wallet);
-        CHECK(c.win_bonus() == 0);
-        if (keeps_going)
-        {
-            c.keepGoing();
-            CHECK(c.state() == State::Playing);
-            CHECK(c.level() == 13);
-        }
-        else
-        {
-            c.finish();
-            CHECK(c.state() == State::GameOver);
-        }
-        CHECK(c.wallet() == wallet);
-        CHECK_FALSE(saved(memory).device.run.has_value());
+        c.keepGoing();
+        CHECK(c.state() == State::Playing);
+        CHECK(c.level() == 13);
     }
-    SECTION("a press that the game ignores does not spend the run")
+    else
     {
-        MemorySaveStore memory;
-        Rig rig(memory);
-        rig.controller.startGame();
-        for (int i = 0; i < 10; ++i)
-        {
-            rig.answer_right();
-        }
-        rig.controller.on_application_state(false);
-        rig.controller.on_application_state(true);
-        rig.controller.keepGoing();
-        CHECK(rig.controller.state() == State::LevelClear);
-        CHECK(saved(memory).device.run.has_value());
+        c.finish();
+        CHECK(c.state() == State::GameOver);
     }
+    CHECK(c.wallet() == wallet);
+    CHECK_FALSE(saved(memory).device.run.has_value());
+}
+
+TEST_CASE("A press that the game ignores does not spend the run", "[integration][controller][journey]")
+{
+    MemorySaveStore memory;
+    Rig rig(memory);
+    rig.controller.startGame();
+    for (int i = 0; i < 10; ++i)
+    {
+        rig.answer_right();
+    }
+    rig.controller.on_application_state(false);
+    rig.controller.on_application_state(true);
+    rig.controller.keepGoing();
+    CHECK(rig.controller.state() == State::LevelClear);
+    CHECK(saved(memory).device.run.has_value());
 }
 
 TEST_CASE("The parental gate is closed when the app leaves the foreground", "[integration][controller][journey]")

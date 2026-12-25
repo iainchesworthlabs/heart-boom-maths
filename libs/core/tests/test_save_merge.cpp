@@ -40,7 +40,7 @@ ScoreEntry entry(std::string name, std::int64_t score, std::string_view device, 
     return ScoreEntry{std::move(name), score, std::string(device), seq};
 }
 
-SharedData shared_of(std::vector<Player> players, std::vector<ScoreEntry> top10 = {}) noexcept
+SharedData shared_of(std::vector<Player> players, std::vector<ScoreEntry> top10 = {})
 {
     return SharedData{std::move(players), std::move(top10)};
 }

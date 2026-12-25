@@ -375,11 +375,11 @@ std::string write_replay(const Replay& replay)
         }
         if (c.action == ReplayAction::START_GAME && c.mode != PlayMode::CLASSIC)
         {
-            out += ", \"mode\": \"" + std::string(play_mode_name(c.mode)) + "\"";
+            out += R"(, "mode": ")" + std::string(play_mode_name(c.mode)) + "\"";
         }
         if (c.action == ReplayAction::START_GAME && c.world != World::SUMS)
         {
-            out += ", \"world\": \"" + std::string(world_name(c.world)) + "\"";
+            out += R"(, "world": ")" + std::string(world_name(c.world)) + "\"";
         }
         out += " }";
     }

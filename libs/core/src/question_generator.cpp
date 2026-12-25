@@ -547,7 +547,7 @@ void split_three(int total, int minimum, std::int64_t index, std::array<int, 3>&
 // offsets that make a near miss, 0 for none: for 6 × 7 the products one row and one column away.
 struct TileRule
 {
-    int largest;
+    int largest = 0;
     int stride = 1;
     std::array<int, 2> neighbours{};
 };
@@ -851,6 +851,7 @@ void QuestionGenerator::begin_level(int level, Rng& rng, World world)
     {
         m_Mode = Mode::DECK;
         m_Keys.resize(list_world_level(*m_Tuning, world, m_Level).size());
+        // NOLINTNEXTLINE(modernize-use-ranges): not every libc++ has ranges::iota
         std::iota(m_Keys.begin(), m_Keys.end(), std::int64_t{0});
         rng.shuffle(std::span<std::int64_t>(m_Keys));
         // The rest of a large level is never dealt, and a saved run carries what is kept.
