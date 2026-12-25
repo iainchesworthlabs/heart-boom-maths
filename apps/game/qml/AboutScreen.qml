@@ -353,7 +353,8 @@ FocusScope {
         visible: root.viewer !== ""
         focus: false
         title: root.viewer === "licence" ? qsTr("LICENCE") : qsTr("NOTICES")
-        text: root.viewer === "licence" ? root.licenceText : (root.game.noticesText !== "" ? root.game.noticesText : qsTr("This build does not contain the notices."))
+        // The notices are long, and a hidden Text still lays out its text, which made About slow to open.
+        text: root.viewer === "" ? "" : root.viewer === "licence" ? root.licenceText : (root.game.noticesText !== "" ? root.game.noticesText : qsTr("This build does not contain the notices."))
         onBackClicked: root.viewer = ""
     }
 

@@ -56,6 +56,15 @@ Needs the **Best score** leaderboard to exist in App Store Connect first (the ow
 - [ ] **G3** The iPhone is portrait only and does not rotate. The iPad uses the regular layout, in any orientation, full screen.
 - [ ] **G4** Each screen looks like its board (the owner has the boards). Answer tiles are comfortable for a small child.
 
+## H. The Developer page (iPhone, iPad, from version 1.0.1)
+
+Needs a computer on the same Wi-Fi network with the Tracy 0.15 program. Refer to [Profiling](profiling.md).
+
+- [ ] **H1** On a fresh install, About shows no Developer row. Five taps on the version show it, and the parental gate comes before the page.
+- [ ] **H2** With the Profiler switch off, Tracy cannot connect to the device.
+- [ ] **H3** Turn the switch on, and connect Tracy to the address on the page. A trace arrives, and iOS shows no local network prompt.
+- [ ] **H4** Turn the switch off, close the app and start it again. Tracy cannot connect.
+
 ## Results
 
 | Line | Date | Device | Build | PASS or FAIL | Note |

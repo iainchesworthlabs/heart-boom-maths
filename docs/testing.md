@@ -265,6 +265,7 @@ python tools/ci/perf_report.py --update-budgets --results build/windows-msvc-rel
 | Controller start-up with a full save | 13.9 us | 56 us |
 | Save file: write, read, `persist()` | 1.6 ms, 124 us, 2.1 ms | 6.6 ms, 0.5 ms, 8.3 ms |
 | To first frame: Title (cold engine), Play on a phone, Level clear, Name entry, Top 10, About | 24, 16, 7, 12, 12, 23 ms | four times each |
+| To first frame: Third-party notices (Xeon 2.1 GHz, Linux) | 24 ms | 98 ms |
 | To first frame: Play on a tablet, on a desktop | 21 ms, 29 ms | 84 ms, 120 ms |
 | Play frame time p95: phone, tablet, desktop | 2.0, 3.3, 3.5 ms | 8.1, 14, 14 ms |
 | Play frames over 16.7 ms, of 600 per size | 0, 0, 3 (one of 54 ms, a one-off) | reported only |
