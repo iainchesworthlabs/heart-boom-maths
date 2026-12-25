@@ -734,6 +734,7 @@ TEST_CASE("Licence and Third-party notices open a scrolling text over About and 
     s.tap("settingsButton");
     s.tap("aboutButton");
     REQUIRE_FALSE(s.visible("textViewer"));
+    CHECK(s.text_of("viewerText").isEmpty()); // a hidden text still costs a layout, so About opens without one
 
     SECTION("Licence")
     {

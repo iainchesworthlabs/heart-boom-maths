@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "heart-boom-maths",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "builtin-baseline": "5363acb796e576328288fae60c25304e227e9839",
   "dependencies": [
     { "name": "catch2", "platform": "!(android | ios)" }

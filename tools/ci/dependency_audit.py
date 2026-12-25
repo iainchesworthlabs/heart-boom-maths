@@ -116,6 +116,12 @@ def port_version(port: dict) -> str:
     return "?"
 
 
+def feature_names(features: list) -> set[str]:
+    """The names in a list of features. An entry is a name, or an object with a name and the platforms it is for. The
+    platforms do not count here: the audit covers every platform."""
+    return {feature if isinstance(feature, str) else feature["name"] for feature in features}
+
+
 def resolve(manifest: dict, ports: Path, features: tuple[str, ...] = ()) -> dict[str, dict]:
     """Every port the manifest reaches: its dependencies, the ports' own dependencies and default features, and the
     dependencies of the manifest's features named in `features` (all of them when empty, so the audit sees the
@@ -128,7 +134,7 @@ def resolve(manifest: dict, ports: Path, features: tuple[str, ...] = ()) -> dict
         if isinstance(entry, str):
             name, wanted_features, defaults = entry, set(), True
         else:
-            name, wanted_features, defaults = entry["name"], set(entry.get("features", [])), entry.get("default-features", True)
+            name, wanted_features, defaults = entry["name"], feature_names(entry.get("features", [])), entry.get("default-features", True)
         known = requested.setdefault(name, set())
         grew = not wanted_features <= known or name not in use_defaults
         known |= wanted_features
@@ -152,7 +158,7 @@ def resolve(manifest: dict, ports: Path, features: tuple[str, ...] = ()) -> dict
         found[name] = port
         enabled = set(requested[name])
         if use_defaults[name]:
-            enabled |= set(port.get("default-features", []))
+            enabled |= feature_names(port.get("default-features", []))
         for entry in port.get("dependencies", []):
             want(entry)
         for key in sorted(enabled):
@@ -309,6 +315,8 @@ def self_test() -> int:
             (ports / name / "vcpkg.json").write_text(json.dumps(body), encoding="utf-8")
         found = resolve({"dependencies": ["a"]}, ports)
         expect("transitive ports are found", set(found) == {"a", "b"})
+        by_platform = {"dependencies": [{"name": "a", "features": ["x", {"name": "y", "platform": "ios"}]}]}
+        expect("a feature for one platform is read", set(resolve(by_platform, ports)) == {"a", "b"})
         expect("a bad transitive licence is seen", not licence_ok(found["b"]["license"])[0])
     if failures:
         print("dependency_audit self-test failed: " + "; ".join(failures))
