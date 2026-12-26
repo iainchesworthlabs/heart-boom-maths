@@ -2,9 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "heart-boom-maths",
   "version": "1.0.1",
-  "builtin-baseline": "5363acb796e576328288fae60c25304e227e9839",
+  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
   "dependencies": [
-    { "name": "catch2", "platform": "!(android | ios)" }
+    {
+      "name": "catch2",
+      "platform": "!(android | ios)"
+    }
   ],
   "features": {
     "profiling": {
@@ -17,8 +20,14 @@
           "features": [
             "manual-lifetime",
             "on-demand",
-            { "name": "only-localhost", "platform": "!ios" },
-            { "name": "no-broadcast", "platform": "ios" }
+            {
+              "name": "only-localhost",
+              "platform": "!ios"
+            },
+            {
+              "name": "no-broadcast",
+              "platform": "ios"
+            }
           ]
         }
       ]
@@ -31,7 +40,9 @@
           "version>=": "0.15.0",
           "host": true,
           "default-features": false,
-          "features": [ "cli-tools" ]
+          "features": [
+            "cli-tools"
+          ]
         }
       ]
     }
