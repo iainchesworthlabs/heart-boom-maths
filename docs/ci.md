@@ -93,7 +93,8 @@ gh workflow run ci.yml --ref <branch> -f runner_mode=overflow   # one run only, 
   carries `shared` is never sent to AWS.
 - **`overflow` needs two grants outside this repository.** The repository must be in the *ci-aws-overflow* runner group
   (done), and listed in `repository_white_list` in `ci-runners/terraform-aws/terraform.tfvars`, which takes a Terraform
-  apply. Without the second, a job waits for the on-premises fleet only.
+  apply. Without the second, a job waits for the on-premises fleet only. The owner does the apply on their computer with
+  the AWS profile `ci-runners-terraform`, as the documentation of `ci-runners` describes.
 - **A dead fleet leaves jobs queued, not failed.** Delete the variable and re-run them.
 - **Faster off switches for AWS only:** remove the repository from the *ci-aws-overflow* group (takes effect at once),
   or set `overflow_enabled = false` in `ci-runners` (needs an apply). The AWS budget also cuts launches off by itself at
@@ -236,9 +237,10 @@ Done once, by the owner, in this order. The agent does none of it.
    echo '{"use_default":false,"include_claim_keys":["repo","context","event_name"]}' | gh api --method PUT repos/iainchesworthlabs/heart-boom-maths/actions/oidc/customization/sub --input -
    ```
 
-3. Set the four secrets from the outputs of the stack (PowerShell):
+3. Set the four secrets from the outputs of the stack (PowerShell). Sign in with `aws login --profile icl-deployer` first:
 
    ```powershell
+   $env:AWS_PROFILE = 'icl-site'
    $o = aws cloudformation describe-stacks --stack-name IclSite --region us-east-1 --query "Stacks[0].Outputs" --output json | ConvertFrom-Json
    function Out($k) { ($o | Where-Object OutputKey -eq $k).OutputValue }
    $r = "iainchesworthlabs/heart-boom-maths"
