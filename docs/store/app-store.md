@@ -6,7 +6,7 @@ Each block that follows a `store-field` comment is text to paste into App Store 
 
 ## Before you submit
 
-1. **Attach the final build** to version 1.0, and add the **Best score** leaderboard to the same submission.
+1. **Attach the final build**, which is the build of the version tag, to the new version. The **Best score** leaderboard went with version 1.0.
 2. **Test on a device.** Make sure that the iCloud sync switch shows in the build that you submit. If it does not, remove the iCloud sync parts from three places. These are the description (use the replacement below), the review notes and [the landing page](../site/landing.md).
 3. **The Kids Category cannot be undone** once App Review approves the app ([Kids Category](#kids-category)).
 
@@ -124,20 +124,12 @@ math,mental,arithmetic,addition,subtraction,multiplication,number,bonds,school,p
 
 The words of the name and subtitle are not repeated, because Apple searches those already (verify).
 
-## What's New (version 1.0)
-
-It is possible that App Store Connect does not show this field for a first version (verify).
+## What's New (version 1.0.1)
 
 <!-- store-field: whats-new -->
 ```text
-This is the first version of Heart Boom Maths.
-
-- 4 worlds: Sums, Number Bonds, Times Tables and Sharing.
-- 3 modes: Bomb, Calm and Rush.
-- 12 levels in each world, then endless mode.
-- Coins, hints and a top 10 list for each world.
-- Pictures that help with missed sums.
-- As many as 4 players on one device.
+- The ABOUT page opens faster.
+- We added a tool that measures the speed of the game. It is for developers. It is off, and it is behind the parental gate.
 ```
 
 ## Review notes
@@ -169,11 +161,27 @@ The gate protects these items:
 - The links "Privacy policy" and "Source code" on the ABOUT screen, which you open from Settings.
 - The Game Center switch in Settings.
 - The iCloud sync switch in Settings.
+- The Developer page, which is for developers only. See DEVELOPER TOOL below.
 - The REMOVE button on the PLAYERS screen. To open that screen, tap the player card on the title screen.
 
 NETWORK AND DATA
 
 The game makes no network requests of its own. It has no ads, analytics, crash reports, purchases, accounts, chat or notifications.
+
+DEVELOPER TOOL
+
+The app includes Tracy, an open-source profiler for developers. It measures the speed of the app. It is off by default. When it is off, the app opens no network port.
+
+To see it:
+
+1. On the title screen, tap the gear button. Then tap ABOUT.
+2. Tap the version number 5 times. The list then shows a Developer row.
+3. Tap Developer and pass the parental gate.
+4. Turn on Profiler.
+
+The page then shows the address of the device on its network. The Tracy program on a computer on the same network can connect to that address. The app sends it times, the names of tasks and data about the device. It does not send the names of players.
+
+The app only accepts this connection and makes none, so iOS shows no local network prompt. Nothing goes to the internet or to us. After you turn the switch off, the profiler stops when you close the app.
 
 GAME CENTER
 
@@ -259,6 +267,7 @@ The goal is the lowest rating, 4+. Apple's questionnaire and rating levels chang
 Filed and published as **Data Not Collected** on 10 December 2026 ([Decisions](../DECISIONS.md)). The game has no analytics, advertising or accounts, and the app makes no network requests of its own.
 
 - Game Center. The game sends a score to Apple's own service, only when an adult turns the switch on. Apple says that a developer does not declare data that Apple collects. App Store Connect does show the developer the top scores with player nicknames, and Apple does not say whether that counts. If App Review asks for it, declare Gameplay Content, and make `PrivacyInfo.xcprivacy` and `verify_game_app.sh` say the same.
+- The profiler of the Developer page. Its data goes only to a computer that connects on the same network, never to the developer.
 - iCloud sync. The data stays in the person's own iCloud, where the developer cannot reach it, which on Apple's definition is not collected.
 
 Tracking: No.

@@ -20,6 +20,7 @@ This policy applies from 10 December 2026.
 - All the data that the game saves stays on your device. There is one exception: iCloud sync, which an adult can turn on.
 - The game makes no network requests of its own.
 - On an iPhone or iPad, an adult can turn on Game Center. The game then sends your score to a leaderboard.
+- The game contains a tool for developers, the profiler Tracy. It is off until an adult turns it on. Refer to [The Developer page](#the-developer-page).
 - We never get the file that the game saves.
 
 ## What the game saves on your device
@@ -84,6 +85,23 @@ The game has no account, sign-in or server of its own. Apple's iCloud moves the 
 You can turn off iCloud sync in **Settings**. You do not need the parental gate for this. The game then stops its use of iCloud. The copy in iCloud stays there, and your other devices keep their data.
 
 The game has no function that deletes the copy in iCloud. Apple keeps it in your Apple Account, and we cannot get access to it. If you want help to remove it, send an email to [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com).
+
+## The Developer page
+
+The game contains Tracy, a program that measures the speed of the game. It is for developers. It is off when you install the game. While it is off, the game opens no network port.
+
+To find the switch, open **Settings**, then **ABOUT**, and tap the version number 5 times. Then tap **Developer**. An adult must pass the parental gate before the page opens.
+
+**Profiler** starts Tracy immediately, and each time that you open the game, until you turn it off. **Wait for Tracy** starts it one time, at the next start of the game. After you turn off the switch, Tracy stops when you close the game.
+
+- **On an iPhone or iPad**, all computers on the same network can connect while Tracy is on. There is no password. Turn it on only on a network that is safe, and turn it off after you measure.
+- **On Windows, macOS and Linux**, only a program on the same computer can connect.
+
+The program that connects gets times, counts and the names of the tasks of the game. It also gets data about the device: the processor, the memory and the version of the system. It gets the names that the system gives for the device and the user.
+
+It does not get the names of players, the scores in the top 10 or the file that the game saves.
+
+The game sends nothing to us or to the internet. It never starts a connection for Tracy. The Android and web versions do not have Tracy.
 
 ## The web version
 
