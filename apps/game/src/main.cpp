@@ -74,8 +74,8 @@ void wait_for_the_profiler(const profiling::Session& profiler, const profiling::
 {
     static_cast<void>(
         std::fputs(profiling::LOOPBACK_ONLY
-                       ? "Tracy profiler started: connect a Tracy 0.15 profiler to 127.0.0.1:8086\n"
-                       : "Tracy profiler started: connect a Tracy 0.15 profiler to port 8086 of this device\n",
+                       ? "Tracy profiler started: connect a Tracy 0.15.1 profiler to 127.0.0.1:8086\n"
+                       : "Tracy profiler started: connect a Tracy 0.15.1 profiler to port 8086 of this device\n",
                    stderr));
     if (!decision.wait)
     {
