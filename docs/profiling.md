@@ -20,14 +20,16 @@ default.)
 ## What is listening, when, and how to be sure it is not
 
 A running Tracy client opens one TCP port (8086, `TRACY_PORT` in the environment changes it), and on a desktop it
-sends discovery broadcasts. Three settings of the client library, made by the overlay port in `vcpkg-overlay-ports/tracy`,
-decide when and to whom:
+sends discovery broadcasts. Four settings of the client library, made by the overlay port in `vcpkg-overlay-ports/tracy`,
+decide when, to whom and what:
 
 - **Manual lifetime** (`TRACY_MANUAL_LIFETIME`): By default, Tracy starts its worker thread and opens its socket in a static initialiser, before `main`. It does that in every process that links it. Here the client does not exist until the program calls `tracy::StartupProfiler()`. That call is only in `profile::start()`, and only the switches below call it. Without the switch, a process has no Tracy thread, no socket, no broadcast and no allocation.
 - **Only localhost** (`TRACY_ONLY_LOCALHOST`), but not on [iPhone and iPad](#iphone-and-ipad): the listener and the broadcast are bound to the loopback interface
   (127.0.0.1). The machine's network address does not answer. To profile from another machine, tunnel the port
   (`ssh -L 8086:127.0.0.1:8086 host`).
 - **On demand** (`TRACY_ON_DEMAND`): once started, nothing is collected until a viewer connects.
+- **No code transfer** (`TRACY_NO_CODE_TRANSFER`): without it, a connected viewer can read any file that the game can open
+  and that is older than the game. The viewer cannot show the machine code of a function.
 
 Until `main()` starts the client, every mark of the game is one relaxed atomic load and a branch that is not taken.
 
