@@ -58,7 +58,7 @@ Needs the **Best score** leaderboard to exist in App Store Connect first (the ow
 
 ## H. The Developer page (iPhone, iPad, from version 1.0.1)
 
-Needs a computer on the same Wi-Fi network with the Tracy 0.15 program. Refer to [Profiling](profiling.md).
+Needs a computer on the same Wi-Fi network with the Tracy 0.15.1 program. Refer to [Profiling](profiling.md).
 
 - [ ] **H1** On a fresh install, About shows no Developer row. Five taps on the version show it, and the parental gate comes before the page.
 - [ ] **H2** With the Profiler switch off, Tracy cannot connect to the device.

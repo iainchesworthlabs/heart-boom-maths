@@ -39,7 +39,7 @@ Until `main()` starts the client, every mark of the game is one relaxed atomic l
 4. The build's default: off, except in the profile presets.
 
 The Developer page can also start it later, while the game runs. Nothing else starts it. When it starts, the program prints one line to the error stream:
-`Tracy profiler started: connect a Tracy 0.15 profiler to 127.0.0.1:8086`.
+`Tracy profiler started: connect a Tracy 0.15.1 profiler to 127.0.0.1:8086`.
 
 **To make sure that there is no listener** in a build that has Tracy, look for the line above. It must not be there. While the game runs, `netstat -an | findstr 8086` (Windows) or `ss -ltn | grep 8086` (Linux) must show nothing. The test suite checks the same for the built program:
 
@@ -71,7 +71,7 @@ The App Store app has the client. No viewer can run on the device, so there the 
 
 1. Put the device and the computer on the same network.
 2. Open the Developer page and turn **Profiler** on. The page shows the address of the device.
-3. In Tracy 0.15 on the computer, type that address and press Connect. The device is not in Tracy's list of clients.
+3. In Tracy 0.15.1 on the computer, type that address and press Connect. The device is not in Tracy's list of clients.
 4. Turn the switch off at the end, and close the game.
 
 iOS takes the port from an app that it suspends. When the game comes back, it opens the port again with `tracy::ListenAgain()`, an addition of the overlay port (`listen-again.patch`, from Cubeulator).
@@ -90,7 +90,7 @@ heart-boom-maths.exe --profile            # Windows
 then start the Tracy viewer, press Connect and enter `127.0.0.1`. For the start-up too, use `--profile-wait` and start
 the viewer (or `tracy-capture`) within 30 seconds: the program waits before it builds anything.
 
-Use a viewer of the **same version** as the client (0.15.x). The wire protocol changes between releases.
+Use a viewer of the **same version** as the client (0.15.1). The wire protocol changes between releases.
 
 ## Building
 
@@ -129,7 +129,7 @@ $TOOLS/tracy-csvexport -m game.tracy > messages.csv   # the messages (phases, ba
 $TOOLS/tracy-csvexport -u -p game.tracy > plots.csv   # zone events, then the plot samples
 ```
 
-The capture ends when the program exits. Interactively, run the `tracy-profiler` GUI (0.15.x) and press Connect.
+The capture ends when the program exits. Interactively, run the `tracy-profiler` GUI (0.15.1) and press Connect.
 
 In the GUI: the frame set `UI` is the presentation cadence (one frame per presented picture). Threads `main`
 (the GUI thread) and the scene graph's render thread carry the zones. Plots are listed below. Messages mark the screens and the phases of a scripted run. Sections filter the timeline to the start-up or to play.
