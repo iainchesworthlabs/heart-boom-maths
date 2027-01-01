@@ -5,6 +5,8 @@
 #                                            program start (docs/profiling.md, "Turning it on")
 #   only-localhost   TRACY_ONLY_LOCALHOST    the listener binds the loopback interface
 #   no-broadcast     TRACY_NO_BROADCAST      the client does not announce itself on the network
+# The port also always sets TRACY_NO_CODE_TRANSFER. Without it, a connected profiler can read any file that the
+# program can open and that is older than the program.
 # The patch, listen-again.patch, adds tracy::ListenAgain(), which opens the port again after iOS
 # has suspended the application and taken it.
 # The features are compile-time switches of the CLIENT LIBRARY, which is why they cannot be
@@ -133,6 +135,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH ${SOURCE_PATH}
     OPTIONS
         -DTRACY_ENABLE=ON # upstream default changed to OFF in 0.14.0
+        -DTRACY_NO_CODE_TRANSFER=ON # ours: a connected profiler cannot ask the program for files
         -DLEGACY=ON
         -DCMAKE_FIND_PACKAGE_TARGETS_GLOBAL=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Git=ON # embeds a git hash in the binaries; see build-tools.patch
