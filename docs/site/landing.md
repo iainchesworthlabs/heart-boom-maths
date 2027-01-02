@@ -32,6 +32,7 @@ The game is free, and it has no ads, no purchases and no accounts. It is for chi
 | Button | Label | Target |
 |---|---|---|
 | Web version | Play the free game | `app/` |
+| Windows, Mac and Linux version | Download the game | `https://github.com/iainchesworthlabs/heart-boom-maths/releases/latest` |
 | App Store | App Store version | Open item: the App Store address is not yet known |
 | Support | Get help | `/heart-boom-maths/support/` |
 | Privacy | Read the privacy policy | `/heart-boom-maths/privacy/` |
@@ -213,6 +214,14 @@ Available now
 
 You can play in a recent version of Chrome, Edge, Firefox or Safari. The game is free, and you do not install it. The web version has no sound. It saves your game in your browser.
 
+### Windows, Mac and Linux
+
+Available now
+
+You can download the game from GitHub. It is free, with sound effects and music. You can play without an internet connection.
+
+You must have Windows 11, macOS 26 on a Mac with an Apple processor, or Ubuntu 24.04. You can also use a later version. Windows and macOS show a warning first, because the files have no developer signature. The support page tells you what to do.
+
 ### iPhone and iPad
 
 Not available yet
@@ -241,7 +250,7 @@ Yes, the world Times Tables has the tables from 2 to 12. The world Sharing has d
 
 ### Does the game have sound?
 
-The iPhone and iPad app has sound effects and music, and you can turn them off. The web version has no sound.
+The Windows, Mac and Linux version has sound effects and music, and you can turn them off. The iPhone and iPad app will have them too. The web version has no sound.
 
 ### Does the web version save my game?
 

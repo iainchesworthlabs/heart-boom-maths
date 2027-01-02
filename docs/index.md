@@ -58,19 +58,22 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <li><h3>Endless mode</h3><p>After level 12 of each world, you can play endless mode. The levels become shorter and more difficult until the heart bomb pops.</p></li>
 <li><h3>Hints</h3><p>A hint removes 2 wrong answers. It uses 2 coins. You get coins when you play, and you cannot buy them.</p></li>
 </ul>
-<div class="icl-device"><img src="assets/img/phone-top10.webp" width="540" height="1173" loading="lazy" alt="The top 10 list shows example names and scores. A new score is number 3 in the list."></div>
+<div class="icl-device"><img src="assets/img/phone-top10.webp" width="540" height="1173" loading="lazy" alt="The top 10 list of the world Sums shows example names and scores. A new score is number 3 in the list."></div>
 </div>
 </div></section>
 
 <section class="icl-section" id="levels"><div class="icl-wrap">
 <h2>Play in four worlds</h2>
 <p class="hbm-intro">Each world has 12 levels, and all the worlds are open from the start. When you complete a level, you can start a new game at that level.</p>
+<div class="hbm-chase hbm-world-row">
 <ul class="hbm-ladder hbm-worlds">
 <li><h3>Sums</h3><p class="hbm-sum">8 + 5</p><p>Add and subtract.</p></li>
 <li><h3>Number Bonds</h3><p class="hbm-sum">6 + ? = 10</p><p>Find the missing part of a total.</p></li>
 <li><h3>Times Tables</h3><p class="hbm-sum">6 × 7</p><p>Multiply with the tables from 2 to 12.</p></li>
 <li><h3>Sharing</h3><p class="hbm-sum">12 ÷ 3</p><p>Divide by the numbers from 2 to 12.</p></li>
 </ul>
+<div class="icl-device"><img src="assets/img/phone-new-game.webp" width="540" height="1173" loading="lazy" alt="The NEW GAME page has buttons for 4 worlds, 3 modes and 12 levels, and a START button."></div>
+</div>
 <h2>The sums become more difficult</h2>
 <p class="hbm-intro">These are some of the levels in the world Sums. Some levels have a missing number, or sums with 3 or 4 numbers.</p>
 <ol class="hbm-ladder">
@@ -86,6 +89,7 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <section class="icl-section icl-section--tint" id="parents"><div class="icl-wrap">
 <h2>Information for parents</h2>
 <p class="hbm-intro">Your child can practise mental arithmetic with no ads, no shop and no chat.</p>
+<div class="hbm-chase">
 <ul class="icl-points hbm-cards">
 <li><h3>Practice in mental arithmetic</h3><p>The wrong answers are usually near the correct answer. For example, a wrong answer can be 1 less or 10 more than the correct answer. Your child must solve each sum to be sure.</p></li>
 <li><h3>Help after a wrong answer</h3><p>If your child taps a wrong answer, the screen shows "THE ANSWER IS" with the correct answer. Then the game shows the next sum. After the level, LOOK AGAIN shows the last 3 missed sums, each with a picture.</p></li>
@@ -94,6 +98,8 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <li><h3>No personal information</h3><p>The game collects no personal information. The functions that send data from your device are off until an adult turns them on.</p></li>
 <li><h3>Play with the sound off</h3><p>Each sound also has a picture on the screen. Colour is never the only signal.</p></li>
 </ul>
+<div class="icl-device"><img src="assets/img/phone-look-again.webp" width="540" height="1173" loading="lazy" alt="The LOOK AGAIN page shows 2 missed sums, 2 × 1 = 2 and 2 × 4 = 8. Each sum has a picture with rows of dots."></div>
+</div>
 </div></section>
 
 <section class="icl-section" id="platforms"><div class="icl-wrap">
@@ -104,6 +110,13 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <h3>Web browser</h3>
 <p>You can play in a recent version of Chrome, Edge, Firefox or Safari. The game is free, and you do not install it. The web version has no sound. It saves your game in your browser.</p>
 <a class="icl-button" href="app/">Play the free game</a>
+</li>
+<li>
+<p class="hbm-state">Available now</p>
+<h3>Windows, Mac and Linux</h3>
+<p>You can download the game from GitHub. It is free, with sound effects and music. You can play without an internet connection.</p>
+<p>You must have Windows 11, macOS 26 on a Mac with an Apple processor, or Ubuntu 24.04. You can also use a later version. Windows and macOS show a warning first, because the files have no developer signature. The <a href="support/#install-the-game-on-a-computer">support page</a> tells you what to do.</p>
+<a class="icl-button" href="https://github.com/iainchesworthlabs/heart-boom-maths/releases/latest">Download the game</a>
 </li>
 <li>
 <p class="hbm-state">Not available yet</p>
@@ -121,7 +134,7 @@ description: "Solve 10 sums before the heart bomb pops. This free mental arithme
 <details><summary>My child is 5. Is the game too difficult?</summary><p>Level 1 has only addition, with numbers up to 5. Each correct answer gives your child more time. If the timer is too much for your child, select Calm mode, which has no timer. We recommend that you play the first game together.</p></details>
 <details><summary>What does my child see when the time gets to zero?</summary><p>The cartoon heart bomb pops into a star burst. The screen shows 2 small hearts and the word "BOOM!" in large letters. No person or animal gets an injury.</p></details>
 <details><summary>Does the game have times tables?</summary><p>Yes, the world Times Tables has the tables from 2 to 12. The world Sharing has division with the same numbers.</p></details>
-<details><summary>Does the game have sound?</summary><p>The iPhone and iPad app has sound effects and music, and you can turn them off. The web version has no sound.</p></details>
+<details><summary>Does the game have sound?</summary><p>The Windows, Mac and Linux version has sound effects and music, and you can turn them off. The iPhone and iPad app will have them too. The web version has no sound.</p></details>
 <details><summary>Does the web version save my game?</summary><p>Yes, your browser saves the game on your device. A private window deletes the saved game when you close the window.</p></details>
 <p class="hbm-faq-links"><a href="support/">Get help</a> &middot; <a href="privacy/">Read the privacy policy</a></p>
 </div>
