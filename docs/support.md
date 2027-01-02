@@ -13,6 +13,9 @@ This page helps you with Heart Boom Maths, and tells you how to report a problem
 
 - An iPhone or iPad with iOS 18 or iPadOS 18, or a later version.
 - Or a recent version of Chrome, Edge, Firefox or Safari, for the web version.
+- Or a computer with Windows 11, macOS 26 on an Apple processor, or Ubuntu 24.04, or a later version.
+
+The iPhone and iPad app is not in the App Store yet.
 
 ## How to play
 
@@ -27,6 +30,32 @@ The game has three modes:
 - **BOMB**: a correct answer adds time to the timer, and a wrong answer removes 3 seconds. If the time gets to zero, the game is over.
 - **CALM**: there is no timer and there are no points. You get coins.
 - **RUSH**: you have one timer of 60 seconds, and correct answers do not add time. A wrong answer removes 3 seconds. Answer as many sums as you can.
+
+## Install the game on a computer
+
+> **Warning:** download the game only from the page in step 1. Windows and macOS show a warning when you open the game, because the files have no developer signature.
+
+On Windows:
+
+1. Open the [download page](https://github.com/iainchesworthlabs/heart-boom-maths/releases/latest).
+2. Download the file with **windows** in its name, and extract it.
+3. Open the folder **bin**, then open **heart-boom-maths-unsigned.exe**.
+4. If Windows shows a warning, select **More info**, then **Run anyway**.
+5. If Windows cannot find a DLL file, open **vc_redist.x64.exe** in the same folder. Then do step 3 again.
+
+On a Mac:
+
+1. Open the [download page](https://github.com/iainchesworthlabs/heart-boom-maths/releases/latest).
+2. Download the file with **macos** in its name, and open it.
+3. Open **heart-boom-maths**. macOS shows a warning and does not open the game. Close the warning.
+4. Open **System Settings**, then **Privacy & Security**.
+5. Select **Open Anyway**, and type your password.
+
+On Linux:
+
+1. Open the [download page](https://github.com/iainchesworthlabs/heart-boom-maths/releases/latest).
+2. Download the file with **linux** in its name, and extract it.
+3. Open **heart-boom-maths** in the folder **bin**.
 
 ## Questions and answers
 
@@ -111,6 +140,12 @@ The web version saves in your browser. A private window does not keep the data a
 ### How do I delete my data?
 
 Refer to "How to delete the saved data" in the [privacy policy](privacy.md).
+
+On a computer, delete the folder **heart-boom-maths** that holds the saved data:
+
+- On Windows, it is in `%APPDATA%`.
+- On a Mac, it is in `~/Library/Application Support`.
+- On Linux, it is in `~/.local/share`.
 
 ## Report a problem
 

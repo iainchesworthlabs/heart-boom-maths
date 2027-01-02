@@ -3,8 +3,8 @@
   "name": "Heart Boom Maths",
   "family": "games",
   "summary": "Solve 10 sums before the heart bomb pops. This free game is for children from 5 to 12 years old.",
-  "tags": ["Web", "iPhone", "iPad"],
-  "status": "coming-soon",
+  "tags": ["Web", "Windows", "macOS", "Linux"],
+  "status": "available",
   "icon": "assets/img/icon.png",
   "order": 100
 }
