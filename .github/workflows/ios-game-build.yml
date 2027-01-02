@@ -67,18 +67,18 @@ jobs:
 
       # The Tracy client is the one library that vcpkg builds for the game on iOS (docs/profiling.md).
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           cache-key-suffix: ios-profiling
 
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
       # Qt for iOS is cross-compiled: the iOS kit holds the libraries that are linked, and the macOS desktop kit of the same
       # version holds the tools that run on the build machine (moc, rcc, qmlcachegen, qmlimportscanner), which the iOS
       # toolchain file finds through QT_HOST_PATH. The version is the `qt` key of .github/toolchain-versions.json.
       - name: Set up Qt (the desktop kit, for the host tools)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
       - name: Remember the desktop kit
         id: host-kit
         shell: bash
@@ -97,7 +97,7 @@ jobs:
           python3 -c "import json; print('aqtsource=' + json.load(open('.github/toolchain-versions.json'))['aqtsource'])" >> "$GITHUB_OUTPUT"
 
       - name: Set up Qt (the iOS kit)
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           target: ios
           arch: ios_device
@@ -181,4 +181,4 @@ jobs:
       - name: Save the vcpkg cache
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49

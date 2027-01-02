@@ -56,7 +56,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
       - name: Check the release has notes
-        uses: iainchesworthlabs/icl-common-infra/actions/release-notes@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+        uses: iainchesworthlabs/icl-common-infra/actions/release-notes@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           version: ${{ steps.version.outputs.version }}
           prerelease: ${{ steps.version.outputs.prerelease }}

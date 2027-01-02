@@ -49,7 +49,7 @@ jobs:
     name: Publish the site
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/publish-site.yml@93b7e24f767c315d10ec9536dcb2fe78c00dfa74 # v0.1.46
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/publish-site.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     secrets:
       RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
       RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
